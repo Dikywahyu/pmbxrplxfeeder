@@ -1,3 +1,3 @@
 git add .
-git commit -m "fitur auto deploy webhook github 2"
+git commit -m "perbaiki script auto deploy workflow github action 3"
 git push origin main

@@ -20,13 +20,11 @@ jobs:
             # Masuk ke folder tujuan project di hosting
             cd /home/u668498333/public_html/spmb.cwcu
             
-            # Tarik pembaruan kode terbaru dari GitHub (hanya mengambil file yang berubah)
+            # Amankan perubahan lokal di server agar git pull tidak pernah konflik/gagal
+            git stash
             git pull origin main
             
             # Jalankan perintah optimasi khusus Laravel
             composer install --no-dev --optimize-autoloader
-            php artisan migrate
-            php artisan config:clear
-            php artisan cache:clear
-            php artisan route:clear
-            php artisan view:clear
+            php artisan migrate --force
+            php artisan optimize:clear
