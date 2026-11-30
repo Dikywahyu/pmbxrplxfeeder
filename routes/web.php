@@ -10,6 +10,7 @@ use App\Http\Controllers\PmbClaimController;
 use App\Http\Controllers\PmbMarketingClaimController;
 use App\Http\Controllers\Admin\PmbMarketingController;
 use App\Http\Controllers\CbtController;
+use App\Http\Controllers\PmbTutorialController;
 
 
 use App\Http\Controllers\Admin\{
@@ -225,6 +226,23 @@ Route::get('/informasi-jalur-pmb', function () {
 })->name('pmb.admissions');
 
 Route::view('/', 'pmb.landing')->name('home');
+
+// Panduan & Tutorial PMB (View & Route Resmi)
+Route::get('/tutorial', [PmbTutorialController::class, 'index'])->name('tutorial.index');
+Route::get('/tutorial/{role}', [PmbTutorialController::class, 'show'])->name('tutorial.show');
+Route::get('/panduan', [PmbTutorialController::class, 'index'])->name('panduan.index');
+Route::get('/panduan/{role}', [PmbTutorialController::class, 'show'])->name('panduan.show');
+
+// Redirect kompatibilitas jika mengakses link lama /manuals/*
+Route::get('/manuals', fn() => redirect()->route('tutorial.index'));
+Route::get('/manuals/index.html', fn() => redirect()->route('tutorial.index'));
+Route::get('/manuals/{file}', function ($file) {
+    $role = str_replace(['manual-', '.html'], '', $file);
+    if (config("tutorials.{$role}")) {
+        return redirect()->route('tutorial.show', ['role' => $role]);
+    }
+    return redirect()->route('tutorial.index');
+});
 
 // Halaman Utama setelah lolos semua gerbang keamanan
 Route::get('/dashboard', function () {

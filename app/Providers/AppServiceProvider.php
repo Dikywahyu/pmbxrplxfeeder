@@ -224,7 +224,7 @@ class AppServiceProvider extends ServiceProvider
                 [
                     'title' => 'Panduan & Tutorial',
                     'icon' => 'solar:book-bookmark-line-duotone',
-                    'url' => asset('manuals/index.html'),
+                    'url' => route('tutorial.index'),
                     'category' => 'Panduan & Bantuan',
                     'apps_menu' => true,
                     'active' => false,

@@ -634,26 +634,7 @@ $pmbStructuredData = [
             <a class="nav-extra" href="#tentang">Tentang</a>
             <a class="nav-extra" href="{{ route('pmb.admissions') }}">Jalur PMB</a>
             <a class="nav-extra" href="#alur">Alur PMB</a>
-            <div class="dropdown d-inline-block">
-                <a class="nav-extra dropdown-toggle text-decoration-none" href="#" role="button" id="tutorialMenu" data-bs-toggle="dropdown" aria-expanded="false">
-                    <i class="ti ti-book me-1"></i>Tutorial
-                </a>
-                <ul class="dropdown-menu dropdown-menu-end shadow border-0 py-2" aria-labelledby="tutorialMenu" style="min-width: 270px; font-size: .88rem; border-radius: .75rem;">
-                    <li><h6 class="dropdown-header text-uppercase fw-bold text-muted pb-1" style="font-size: .7rem; letter-spacing: .08em;">Pusat Dokumentasi</h6></li>
-                    <li><a class="dropdown-item py-2 fw-semibold text-danger d-flex align-items-center gap-2" href="{{ asset('manuals/index.html') }}" target="_blank"><i class="ti ti-layout-grid fs-5"></i> Semua Panduan & Tutorial</a></li>
-                    <li><hr class="dropdown-divider my-1"></li>
-                    <li><h6 class="dropdown-header text-uppercase fw-bold text-muted pb-1" style="font-size: .7rem; letter-spacing: .08em;">Panduan Per Role</h6></li>
-                    <li><a class="dropdown-item py-1.5 d-flex align-items-center gap-2" href="{{ asset('manuals/manual-calon-mahasiswa.html') }}" target="_blank"><i class="ti ti-user text-primary"></i> Calon Mahasiswa</a></li>
-                    <li><a class="dropdown-item py-1.5 d-flex align-items-center gap-2" href="{{ asset('manuals/manual-marketing-pmb.html') }}" target="_blank"><i class="ti ti-speakerphone text-success"></i> Marketing PMB</a></li>
-                    <li><a class="dropdown-item py-1.5 d-flex align-items-center gap-2" href="{{ asset('manuals/manual-petugas-pendaftaran.html') }}" target="_blank"><i class="ti ti-user-check text-info"></i> Petugas Pendaftaran</a></li>
-                    <li><a class="dropdown-item py-1.5 d-flex align-items-center gap-2" href="{{ asset('manuals/manual-verifikator-berkas.html') }}" target="_blank"><i class="ti ti-file-check text-warning"></i> Verifikator Berkas</a></li>
-                    <li><a class="dropdown-item py-1.5 d-flex align-items-center gap-2" href="{{ asset('manuals/manual-petugas-keuangan.html') }}" target="_blank"><i class="ti ti-wallet text-success"></i> Petugas Keuangan</a></li>
-                    <li><a class="dropdown-item py-1.5 d-flex align-items-center gap-2" href="{{ asset('manuals/manual-pengelola-cbt.html') }}" target="_blank"><i class="ti ti-device-laptop text-danger"></i> Pengelola CBT</a></li>
-                    <li><a class="dropdown-item py-1.5 d-flex align-items-center gap-2" href="{{ asset('manuals/manual-admin-pmb.html') }}" target="_blank"><i class="ti ti-settings text-secondary"></i> Admin PMB</a></li>
-                    <li><a class="dropdown-item py-1.5 d-flex align-items-center gap-2" href="{{ asset('manuals/manual-pimpinan-pmb.html') }}" target="_blank"><i class="ti ti-chart-dots text-primary"></i> Pimpinan PMB</a></li>
-                    <li><a class="dropdown-item py-1.5 d-flex align-items-center gap-2" href="{{ asset('manuals/manual-super-admin.html') }}" target="_blank"><i class="ti ti-shield-lock text-dark"></i> Super Admin</a></li>
-                </ul>
-            </div>
+            <a class="nav-extra fw-bold text-danger" href="{{ route('tutorial.index') }}"><i class="ti ti-book me-1"></i>Tutorial</a>
             <a class="btn btn-sm btn-cwcu rounded-pill px-3" href="{{ $startUrl }}">{{ auth()->check() ? 'Lanjutkan' : 'Daftar' }}</a>
         </nav>
     </div>
@@ -760,7 +741,7 @@ $pmbStructuredData = [
             </div>
             <div class="row g-3">
                 <div class="col-12 col-md-6 col-lg-4">
-                    <a href="{{ asset('manuals/manual-calon-mahasiswa.html') }}" target="_blank" class="text-decoration-none text-dark">
+                    <a href="{{ route('tutorial.show', ['role' => 'calon-mahasiswa']) }}" class="text-decoration-none text-dark">
                         <div class="card h-100 border shadow-sm rounded-3 p-3">
                             <div class="d-flex align-items-center gap-3">
                                 <div class="rounded-circle bg-primary bg-opacity-10 text-primary p-3 d-flex align-items-center justify-content-center" style="width: 48px; height: 48px;">
@@ -775,7 +756,7 @@ $pmbStructuredData = [
                     </a>
                 </div>
                 <div class="col-12 col-md-6 col-lg-4">
-                    <a href="{{ asset('manuals/manual-marketing-pmb.html') }}" target="_blank" class="text-decoration-none text-dark">
+                    <a href="{{ route('tutorial.show', ['role' => 'marketing-pmb']) }}" class="text-decoration-none text-dark">
                         <div class="card h-100 border shadow-sm rounded-3 p-3">
                             <div class="d-flex align-items-center gap-3">
                                 <div class="rounded-circle bg-success bg-opacity-10 text-success p-3 d-flex align-items-center justify-content-center" style="width: 48px; height: 48px;">
@@ -790,7 +771,7 @@ $pmbStructuredData = [
                     </a>
                 </div>
                 <div class="col-12 col-md-6 col-lg-4">
-                    <a href="{{ asset('manuals/manual-petugas-pendaftaran.html') }}" target="_blank" class="text-decoration-none text-dark">
+                    <a href="{{ route('tutorial.show', ['role' => 'petugas-pendaftaran']) }}" class="text-decoration-none text-dark">
                         <div class="card h-100 border shadow-sm rounded-3 p-3">
                             <div class="d-flex align-items-center gap-3">
                                 <div class="rounded-circle bg-info bg-opacity-10 text-info p-3 d-flex align-items-center justify-content-center" style="width: 48px; height: 48px;">
@@ -805,7 +786,7 @@ $pmbStructuredData = [
                     </a>
                 </div>
                 <div class="col-12 col-md-6 col-lg-4">
-                    <a href="{{ asset('manuals/manual-verifikator-berkas.html') }}" target="_blank" class="text-decoration-none text-dark">
+                    <a href="{{ route('tutorial.show', ['role' => 'verifikator-berkas']) }}" class="text-decoration-none text-dark">
                         <div class="card h-100 border shadow-sm rounded-3 p-3">
                             <div class="d-flex align-items-center gap-3">
                                 <div class="rounded-circle bg-warning bg-opacity-10 text-warning p-3 d-flex align-items-center justify-content-center" style="width: 48px; height: 48px;">
@@ -820,7 +801,7 @@ $pmbStructuredData = [
                     </a>
                 </div>
                 <div class="col-12 col-md-6 col-lg-4">
-                    <a href="{{ asset('manuals/manual-petugas-keuangan.html') }}" target="_blank" class="text-decoration-none text-dark">
+                    <a href="{{ route('tutorial.show', ['role' => 'petugas-keuangan']) }}" class="text-decoration-none text-dark">
                         <div class="card h-100 border shadow-sm rounded-3 p-3">
                             <div class="d-flex align-items-center gap-3">
                                 <div class="rounded-circle bg-success bg-opacity-10 text-success p-3 d-flex align-items-center justify-content-center" style="width: 48px; height: 48px;">
@@ -835,7 +816,7 @@ $pmbStructuredData = [
                     </a>
                 </div>
                 <div class="col-12 col-md-6 col-lg-4">
-                    <a href="{{ asset('manuals/manual-pengelola-cbt.html') }}" target="_blank" class="text-decoration-none text-dark">
+                    <a href="{{ route('tutorial.show', ['role' => 'pengelola-cbt']) }}" class="text-decoration-none text-dark">
                         <div class="card h-100 border shadow-sm rounded-3 p-3">
                             <div class="d-flex align-items-center gap-3">
                                 <div class="rounded-circle bg-danger bg-opacity-10 text-danger p-3 d-flex align-items-center justify-content-center" style="width: 48px; height: 48px;">
@@ -850,7 +831,7 @@ $pmbStructuredData = [
                     </a>
                 </div>
                 <div class="col-12 col-md-6 col-lg-4">
-                    <a href="{{ asset('manuals/manual-admin-pmb.html') }}" target="_blank" class="text-decoration-none text-dark">
+                    <a href="{{ route('tutorial.show', ['role' => 'admin-pmb']) }}" class="text-decoration-none text-dark">
                         <div class="card h-100 border shadow-sm rounded-3 p-3">
                             <div class="d-flex align-items-center gap-3">
                                 <div class="rounded-circle bg-secondary bg-opacity-10 text-secondary p-3 d-flex align-items-center justify-content-center" style="width: 48px; height: 48px;">
@@ -865,7 +846,7 @@ $pmbStructuredData = [
                     </a>
                 </div>
                 <div class="col-12 col-md-6 col-lg-4">
-                    <a href="{{ asset('manuals/manual-pimpinan-pmb.html') }}" target="_blank" class="text-decoration-none text-dark">
+                    <a href="{{ route('tutorial.show', ['role' => 'pimpinan-pmb']) }}" class="text-decoration-none text-dark">
                         <div class="card h-100 border shadow-sm rounded-3 p-3">
                             <div class="d-flex align-items-center gap-3">
                                 <div class="rounded-circle bg-primary bg-opacity-10 text-primary p-3 d-flex align-items-center justify-content-center" style="width: 48px; height: 48px;">
@@ -880,7 +861,7 @@ $pmbStructuredData = [
                     </a>
                 </div>
                 <div class="col-12 col-md-6 col-lg-4">
-                    <a href="{{ asset('manuals/manual-super-admin.html') }}" target="_blank" class="text-decoration-none text-dark">
+                    <a href="{{ route('tutorial.show', ['role' => 'super-admin']) }}" class="text-decoration-none text-dark">
                         <div class="card h-100 border shadow-sm rounded-3 p-3">
                             <div class="d-flex align-items-center gap-3">
                                 <div class="rounded-circle bg-dark bg-opacity-10 text-dark p-3 d-flex align-items-center justify-content-center" style="width: 48px; height: 48px;">
@@ -896,7 +877,7 @@ $pmbStructuredData = [
                 </div>
             </div>
             <div class="text-center mt-4">
-                <a href="{{ asset('manuals/index.html') }}" target="_blank" class="btn btn-outline-danger rounded-pill px-4 py-2 fw-semibold">
+                <a href="{{ route('tutorial.index') }}" class="btn btn-outline-danger rounded-pill px-4 py-2 fw-semibold">
                     <i class="ti ti-layout-grid me-1"></i> Buka Halaman Pusat Panduan Lengkap
                 </a>
             </div>

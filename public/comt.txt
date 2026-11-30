@@ -1,4 +1,4 @@
 git add .
-git commit -m "revisi tabel marketing 3"
+git commit -m "revisi tabel marketing Tutorial"
 git push origin main
  
