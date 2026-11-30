@@ -1,3 +1,9 @@
+@php
+    $referralOptions = ($referrals ?? collect())->map(fn($ref) => [
+        (string) $ref->id,
+        $ref->kode_referral . ' (' . ($ref->owner?->name ?? $ref->marketing_name ?? 'Marketing') . ')'
+    ])->prepend(['', 'Tanpa Referral / Mandiri'])->values();
+@endphp
 @foreach($registrations as $registration)
     <tr>
         <td data-label="Pendaftar">
@@ -29,6 +35,9 @@
             </small>
             @if($registration->nominal_spp !== null)
                 <br><small class="text-primary fw-semibold">SPP/semester: Rp {{ number_format((float) $registration->nominal_spp, 0, ',', '.') }}</small>
+            @endif
+            @if($registration->referral)
+                <br><span class="badge bg-info-subtle text-info mt-1"><i class="ti ti-user-check me-1"></i>Ref: {{ $registration->referral->kode_referral }} ({{ $registration->referral->owner?->name ?? $registration->referral->marketing_name ?? 'Marketing' }})</span>
             @endif
         </td>
         <td data-label="Status seleksi">
@@ -106,7 +115,7 @@
         </td>
         <td class="text-nowrap" data-label="Aksi">
             @can('pmb-registration-manage')
-                <button type="button" class="btn btn-sm btn-light-primary text-primary" data-pmb-edit data-update-url="{{ route('admin.pmb.registrations.update', $registration->id) }}" data-payload="{{ json_encode(['record' => ['nama_mahasiswa' => $registration->candidate?->nama_mahasiswa, 'nik' => $registration->candidate?->nik, 'jenis_kelamin' => $registration->candidate?->jenis_kelamin, 'handphone' => $registration->candidate?->handphone, 'desil' => $registration->candidate?->desil, 'status' => $registration->status]]) }}"><i class="ti ti-edit"></i> Edit</button>
+                <button type="button" class="btn btn-sm btn-light-primary text-primary" data-pmb-edit data-update-url="{{ route('admin.pmb.registrations.update', $registration->id) }}" data-payload="{{ json_encode(['record' => ['nama_mahasiswa' => $registration->candidate?->nama_mahasiswa, 'nik' => $registration->candidate?->nik, 'jenis_kelamin' => $registration->candidate?->jenis_kelamin, 'handphone' => $registration->candidate?->handphone, 'desil' => $registration->candidate?->desil, 'referral_id' => $registration->referral_id ? (string) $registration->referral_id : '', 'status' => $registration->status], 'options' => ['referral_id' => $referralOptions]]) }}"><i class="ti ti-edit"></i> Edit</button>
                 <button type="button" class="btn btn-sm btn-light-danger text-danger" data-pmb-delete data-delete-url="{{ route('admin.pmb.registrations.destroy', $registration->id) }}"><i class="ti ti-trash"></i> Hapus</button>
             @else
                 <span class="text-muted">—</span>

@@ -289,6 +289,7 @@
             ['jenis_kelamin', 'Jenis kelamin', 'select', [['', 'Belum diisi'], ['L', 'Laki-laki'], ['P', 'Perempuan']]],
             ['handphone', 'Nomor handphone', 'text'],
             ['desil', 'Kategori desil', 'select', [['', 'Belum ditentukan'], ...Array.from({ length: 10 }, (_, index) => [String(index + 1), `Desil ${index + 1}`])]],
+            ['referral_id', 'Marketing / Referral', 'select'],
             ['status', 'Status pendaftaran', 'select', [['draft', 'Draft'], ['berkas_masuk', 'Berkas masuk'], ['review', 'Dalam review'], ['sudah_ujian', 'Sudah ujian'], ['lulus', 'Lulus'], ['diterima', 'Diterima'], ['ditolak', 'Ditolak'], ['mundur', 'Mundur']]],
         ],
         fees: [

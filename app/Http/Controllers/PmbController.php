@@ -530,10 +530,11 @@ class PmbController extends Controller
         if ($section === 'registrations') {
             abort_unless($canViewRegistrations, 403);
             $registrations = Registration::with([
-                'candidate.user', 'period', 'path', 'program1', 'payments', 'documents.requirement',
+                'candidate.user', 'period', 'path', 'program1', 'payments', 'documents.requirement', 'referral.owner',
             ])->latest()->get();
+            $referrals = Referral::with('owner')->where('is_active', true)->orderBy('kode_referral')->get();
             return response()->json([
-                'html' => view('admin.pmb.sections.registrations', compact('registrations'))->render(),
+                'html' => view('admin.pmb.sections.registrations', compact('registrations', 'referrals'))->render(),
             ]);
         }
 
@@ -1277,11 +1278,14 @@ class PmbController extends Controller
             'jenis_kelamin' => ['nullable', Rule::in(['L', 'P'])],
             'handphone' => ['nullable', 'string', 'max:20'],
             'desil' => ['nullable', 'integer', 'between:1,10'],
+            'referral_id' => ['nullable', 'exists:pmb_referrals,id'],
             'status' => ['required', Rule::in(['draft', 'berkas_masuk', 'review', 'sudah_ujian', 'lulus', 'diterima', 'ditolak', 'mundur'])],
         ]);
 
         $registration = Registration::with('candidate')->findOrFail($registrationId);
-        DB::transaction(function () use ($registration, $data) {
+        $referral = ! empty($data['referral_id']) ? Referral::find($data['referral_id']) : null;
+
+        DB::transaction(function () use ($registration, $data, $referral) {
             $registration->candidate->update([
                 'nama_mahasiswa' => $data['nama_mahasiswa'],
                 'nik' => $data['nik'] ?? null,
@@ -1289,7 +1293,11 @@ class PmbController extends Controller
                 'handphone' => $data['handphone'] ?? null,
                 'desil' => $data['desil'] ?? null,
             ]);
-            $registration->update(['status' => $data['status']]);
+            $registration->update([
+                'status' => $data['status'],
+                'referral_id' => $referral?->id,
+                'referral_by' => $referral?->owner_id,
+            ]);
         });
 
         return $this->mutationResponse($request, 'Data pendaftar berhasil diperbarui.');
