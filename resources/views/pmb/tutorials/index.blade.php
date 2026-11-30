@@ -251,7 +251,7 @@ $colorMap = [
 
 <section class="tutorial-hero">
     <div class="container">
-        <div style="color: #8d1118;" class="d-inline-flex align-items-center gap-2 px-3 py-1 rounded-pill bg-white bg-opacity-20 text-white small fw-bold mb-2">
+        <div style="color: #8d1118;" class="d-inline-flex align-items-center gap-2 px-3 py-1 rounded-pill bg-white bg-opacity-20  small fw-bold mb-2">
             <i class="ti ti-book"></i> User Manual &amp; Panduan Operasional
         </div>
         <h1>Panduan Penggunaan Sistem PMB</h1>
