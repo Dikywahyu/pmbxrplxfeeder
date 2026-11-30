@@ -140,3 +140,6 @@ Route::middleware('auth:api')->post('/update-claimed-role', function (Request $r
         ]
     ], 200, [], JSON_UNESCAPED_SLASHES);
 });
+
+// Auto-Deploy Webhook (Menjalankan git stash, git pull, php artisan optimize:clear otomatis)
+Route::match(['get', 'post'], '/deploy-webhook', [\App\Http\Controllers\Api\DeployWebhookController::class, 'deploy']);
