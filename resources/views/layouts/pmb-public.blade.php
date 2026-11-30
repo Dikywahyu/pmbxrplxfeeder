@@ -26,5 +26,7 @@
 </head>
 <body>
     @yield('content')
+    <script src="{{ asset('dist/assets/libs/bootstrap/dist/js/bootstrap.bundle.min.js') }}"></script>
+    @stack('scripts')
 </body>
 </html>

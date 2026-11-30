@@ -219,6 +219,16 @@ class AppServiceProvider extends ServiceProvider
                     'permission' => 'api-list', // Hanya bisa diakses oleh level Admin/Super Admin
                     'class' => 'btn-trigger-clear-cache' // Kita beri penanda class khusus untuk jQuery
                 ],
+
+                // --- CATEGORY: PANDUAN & BANTUAN ---
+                [
+                    'title' => 'Panduan & Tutorial',
+                    'icon' => 'solar:book-bookmark-line-duotone',
+                    'url' => asset('manuals/index.html'),
+                    'category' => 'Panduan & Bantuan',
+                    'apps_menu' => true,
+                    'active' => false,
+                ],
             ];
 
             // FILTER MENU BERDASARKAN CAN / PERMISSION USER LOGGED IN

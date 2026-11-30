@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>User Manual — Pimpinan PMB | PMB XRPL Feeder</title>
+    <link rel="stylesheet" href="manual-style.css">
+</head>
+<body>
+    <div class="manual-hero">
+        <div style="margin-bottom:1rem;">
+            <a href="index.html" style="display:inline-flex;align-items:center;gap:.4rem;color:#fff;text-decoration:none;font-size:.85rem;background:rgba(255,255,255,.2);padding:.35rem 1rem;border-radius:2rem;font-weight:600;">← Semua Role</a>
+            <a href="/" style="display:inline-flex;align-items:center;gap:.4rem;color:#fff;text-decoration:none;font-size:.85rem;background:rgba(255,255,255,.2);padding:.35rem 1rem;border-radius:2rem;font-weight:600;margin-left:.5rem;">🏠 Ke Aplikasi</a>
+        </div>
+        <div class="hero-icon">👔</div>
+        <div class="role-badge">📖 User Manual</div>
+        <h1>Pimpinan PMB</h1>
+        <p>Panduan Pemantauan Statistik & Ringkasan Penerimaan</p>
+    </div>
+    <nav class="manual-nav no-print">
+        <div class="manual-nav-inner">
+            <span class="nav-brand">PMB Manual</span>
+            <a href="index.html" style="color:var(--pmb-primary);font-weight:700">← Indeks</a><a href="#section-1">Melihat Dashboard Ringkasan PMB</a><a href="#section-2">Melihat Data Pendaftar (Read-Only)</a><a href="#section-tips">Tips</a>
+        </div>
+    </nav>
+    <div class="manual-container">
+        <div class="manual-section">
+            <h2><span class="section-number">ℹ️</span> Tentang Role Ini</h2>
+            <div class="step-card" data-step="👤" style="padding-left:4.5rem">
+                <h3>Deskripsi</h3>
+                <p>Pimpinan PMB (Rektor, Dekan, BAAK) memiliki hak akses untuk memantau ringkasan dan statistik penerimaan mahasiswa baru secara real-time. Halaman ini bersifat read-only dan menampilkan data agregat.</p>
+                <div style="margin-top:.8rem"><span class="perm-badge">pmb-access</span></div>
+            </div>
+        </div>
+        <div class="manual-section"><h2><span class="section-number">🔗</span> Halaman yang Dapat Diakses</h2><div class="access-grid"><div class="access-card ac-blue"><div class="ac-icon">📊</div><h4>Ringkasan PMB</h4><p>Dashboard statistik</p><code>/admin/pmb</code></div><div class="access-card ac-green"><div class="ac-icon">👤</div><h4>Data Pendaftar</h4><p>Lihat data pendaftar</p><code>/admin/pmb/section/registrations</code></div></div></div>
+        <div class="manual-section" id="section-1"><h2><span class="section-number">1</span> Melihat Dashboard Ringkasan PMB</h2><div class="step-card" data-step="1"><h3>Buka Halaman Ringkasan PMB</h3><p>Akses dashboard overview penerimaan.</p><div class="step-detail">Masuk ke menu <strong>Admin PMB</strong>. Halaman default yang muncul adalah <strong>Ringkasan PMB</strong> yang menampilkan seluruh statistik penerimaan.</div><div class="step-path">📍 /admin/pmb</div></div><div class="step-card" data-step="2"><h3>Baca Kartu Statistik</h3><p>Periksa angka-angka kunci penerimaan.</p><div class="step-detail">Dashboard menampilkan kartu statistik berwarna:<br>• <strong>Total Pendaftar</strong> — jumlah seluruh calon mahasiswa yang mendaftar<br>• <strong>Berkas Masuk</strong> — pendaftar yang berkasnya sudah diterima<br>• <strong>Pembayaran Lunas</strong> — total pendapatan pendaftaran yang terverifikasi<br>• <strong>Lulus Seleksi</strong> — jumlah yang dinyatakan lulus<br>• <strong>Diterima</strong> — jumlah yang resmi diterima</div></div><div class="step-card" data-step="3"><h3>Analisis Grafik Sebaran</h3><p>Periksa tren dan distribusi pendaftar.</p><div class="step-detail">Grafik menampilkan distribusi pendaftar berdasarkan tahapan seleksi (Draft, Berkas Masuk, Review, Sudah Ujian, Lulus, Diterima, Ditolak, Mundur). Gunakan data ini untuk menilai efektivitas proses seleksi.</div></div></div><div class="manual-section" id="section-2"><h2><span class="section-number">2</span> Melihat Data Pendaftar (Read-Only)</h2><div class="step-card" data-step="1"><h3>Buka Tab Data Pendaftar</h3><p>Lihat detail pendaftar secara individual.</p><div class="step-detail">Klik tab <strong>Data Pendaftar</strong> di menu navigasi PMB.</div><div class="step-path">📍 /admin/pmb/section/registrations</div></div><div class="step-card" data-step="2"><h3>Telusuri Data per Pendaftar</h3><p>Lihat biodata, jalur, prodi, status seleksi, dan berkas.</p><div class="step-detail">Tabel menampilkan seluruh informasi pendaftar. Sebagai Pimpinan, Anda dapat <strong>melihat</strong> data namun <strong>tidak dapat mengubah</strong> status seleksi, berkas, atau pembayaran. Perubahan hanya dapat dilakukan oleh petugas yang berwenang.</div></div></div>
+        <div class="manual-section" id="section-tips"><h2><span class="section-number">💡</span> Tips & Catatan Penting</h2><div class="tip-box tip-info"><span class="tip-icon">💡</span><div><strong>Tips:</strong> Pantau dashboard secara berkala untuk memastikan proses penerimaan berjalan lancar. Jika terdapat jumlah pendaftar yang tinggi pada status <em>Menunggu Verifikasi</em> dalam waktu lama, koordinasikan dengan Petugas Keuangan dan Verifikator Berkas.</div></div></div>
+    </div>
+    <div class="manual-footer">
+        <p>📘 User Manual <strong>PMB XRPL Feeder</strong> — Role: Pimpinan PMB</p>
+        <p>Dokumen ini dapat dicetak atau dibagikan dalam format HTML. Hubungi administrator jika memerlukan bantuan lebih lanjut.</p>
+    </div>
+</body>
+</html>

@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>User Manual — Pengelola CBT | PMB XRPL Feeder</title>
+    <link rel="stylesheet" href="manual-style.css">
+</head>
+<body>
+    <div class="manual-hero">
+        <div style="margin-bottom:1rem;">
+            <a href="index.html" style="display:inline-flex;align-items:center;gap:.4rem;color:#fff;text-decoration:none;font-size:.85rem;background:rgba(255,255,255,.2);padding:.35rem 1rem;border-radius:2rem;font-weight:600;">← Semua Role</a>
+            <a href="/" style="display:inline-flex;align-items:center;gap:.4rem;color:#fff;text-decoration:none;font-size:.85rem;background:rgba(255,255,255,.2);padding:.35rem 1rem;border-radius:2rem;font-weight:600;margin-left:.5rem;">🏠 Ke Aplikasi</a>
+        </div>
+        <div class="hero-icon">📝</div>
+        <div class="role-badge">📖 User Manual</div>
+        <h1>Pengelola CBT</h1>
+        <p>Panduan Pembuatan Ujian, Bank Soal, dan Penilaian</p>
+    </div>
+    <nav class="manual-nav no-print">
+        <div class="manual-nav-inner">
+            <span class="nav-brand">PMB Manual</span>
+            <a href="index.html" style="color:var(--pmb-primary);font-weight:700">← Indeks</a><a href="#section-1">Membuat Paket Ujian Baru</a><a href="#section-2">Menyusun Bank Soal</a><a href="#section-3">Menerbitkan Ujian</a><a href="#section-4">Menilai Jawaban Esai</a><a href="#section-tips">Tips</a>
+        </div>
+    </nav>
+    <div class="manual-container">
+        <div class="manual-section">
+            <h2><span class="section-number">ℹ️</span> Tentang Role Ini</h2>
+            <div class="step-card" data-step="👤" style="padding-left:4.5rem">
+                <h3>Deskripsi</h3>
+                <p>Pengelola CBT bertanggung jawab membuat dan mengelola ujian seleksi online (Computer-Based Test), menyusun bank soal pilihan ganda dan esai, serta melakukan penilaian manual untuk jawaban esai.</p>
+                <div style="margin-top:.8rem"><span class="perm-badge">pmb-cbt-manage</span></div>
+            </div>
+        </div>
+        <div class="manual-section"><h2><span class="section-number">🔗</span> Halaman yang Dapat Diakses</h2><div class="access-grid"><div class="access-card ac-violet"><div class="ac-icon">📝</div><h4>Manajemen CBT</h4><p>Daftar & buat ujian</p><code>/admin/cbt</code></div><div class="access-card ac-blue"><div class="ac-icon">❓</div><h4>Kelola Soal</h4><p>Bank soal ujian</p><code>/admin/cbt/exams/{id}/questions</code></div><div class="access-card ac-green"><div class="ac-icon">📊</div><h4>Hasil Ujian</h4><p>Lihat & nilai</p><code>/admin/cbt/exams/{id}/attempts</code></div></div></div>
+        <div class="manual-section" id="section-1"><h2><span class="section-number">1</span> Membuat Paket Ujian Baru</h2><div class="step-card" data-step="1"><h3>Buka Halaman Manajemen CBT</h3><p>Akses halaman utama pengelolaan ujian.</p><div class="step-detail">Navigasi ke menu <strong>Manajemen CBT</strong> melalui sidebar.</div><div class="step-path">📍 /admin/cbt</div></div><div class="step-card" data-step="2"><h3>Isi Form Pembuatan Ujian</h3><p>Masukkan detail ujian yang akan dibuat.</p><div class="step-detail">Isi form berikut:<br>• <strong>Nama ujian</strong> — judul yang deskriptif (misal: <em>Tes Potensi Akademik Gel. 1</em>)<br>• <strong>Durasi (menit)</strong> — waktu pengerjaan (misal: 60 menit)<br>• <strong>Mulai</strong> — kapan ujian mulai bisa dikerjakan<br>• <strong>Berakhir</strong> — batas waktu terakhir memulai ujian<br>• <strong>Petunjuk</strong> — keterangan atau aturan ujian</div></div><div class="step-card" data-step="3"><h3>Pilih Jalur Peserta Ujian</h3><p>Tentukan jalur masuk yang wajib mengikuti ujian ini.</p><div class="step-detail">Klik tombol <strong>Pilih jalur</strong>. Pada modal yang muncul, centang satu atau lebih jalur pendaftaran. Hanya pendaftar dari jalur yang dipilih yang akan melihat ujian ini di dashboard mereka. Klik <strong>Terapkan pilihan</strong>.</div></div><div class="step-card" data-step="4"><h3>Klik Buat Ujian</h3><p>Simpan paket ujian baru.</p><div class="step-detail">Klik tombol biru <strong>Buat ujian</strong>. Ujian baru akan muncul di tabel dengan status <strong>Draft</strong>. Ujian belum bisa dikerjakan peserta sampai Anda menerbitkannya.</div></div></div><div class="manual-section" id="section-2"><h2><span class="section-number">2</span> Menyusun Bank Soal</h2><div class="step-card" data-step="1"><h3>Klik Tombol Kelola Soal</h3><p>Buka halaman bank soal untuk ujian yang telah dibuat.</p><div class="step-detail">Pada baris ujian di tabel, klik tombol <strong>Kelola soal</strong>. Anda akan masuk ke halaman manajemen soal.</div></div><div class="step-card" data-step="2"><h3>Tambah Soal Pilihan Ganda</h3><p>Buat soal dengan opsi jawaban A s.d. E.</p><div class="step-detail">Isi form soal:<br>• <strong>Teks pertanyaan</strong> — tulis soal dengan jelas<br>• <strong>Gambar soal</strong> (opsional) — unggah gambar pendukung jika diperlukan<br>• <strong>Opsi A s.d. E</strong> — tulis pilihan jawaban, bisa disertai gambar per opsi<br>• <strong>Kunci jawaban</strong> — pilih opsi yang benar<br><br>Soal pilihan ganda akan <strong>dinilai otomatis</strong> oleh sistem.</div></div><div class="step-card" data-step="3"><h3>Tambah Soal Esai</h3><p>Buat soal uraian dengan bobot nilai.</p><div class="step-detail">Pilih tipe soal <strong>Esai</strong>, lalu masukkan teks pertanyaan dan <strong>bobot nilai maksimal</strong>. Jawaban esai memerlukan <strong>penilaian manual</strong> oleh petugas.</div></div><div class="step-card" data-step="4"><h3>Ulangi untuk Semua Soal</h3><p>Tambahkan soal sebanyak yang diperlukan.</p><div class="step-detail">Tambahkan seluruh soal yang dibutuhkan untuk ujian ini. Periksa kembali kunci jawaban pilihan ganda agar tidak ada kesalahan.</div></div></div><div class="manual-section" id="section-3"><h2><span class="section-number">3</span> Menerbitkan Ujian</h2><div class="step-card" data-step="1"><h3>Kembali ke Daftar Ujian</h3><p>Kembali ke halaman utama Manajemen CBT.</p><div class="step-path">📍 /admin/cbt</div></div><div class="step-card" data-step="2"><h3>Klik Tombol Terbitkan</h3><p>Ubah status ujian dari Draft menjadi Terbit.</p><div class="step-detail">Pada baris ujian yang sudah selesai disusun soalnya, klik tombol hijau <strong>Terbitkan</strong>. Status ujian berubah menjadi <strong>Terbit</strong> dan peserta dari jalur yang dipilih dapat mulai mengerjakan ujian sesuai jadwal.</div></div></div><div class="manual-section" id="section-4"><h2><span class="section-number">4</span> Menilai Jawaban Esai</h2><div class="step-card" data-step="1"><h3>Klik Tombol Hasil</h3><p>Buka halaman hasil ujian.</p><div class="step-detail">Pada baris ujian di tabel, klik tombol biru <strong>Hasil</strong>. Halaman ini menampilkan daftar peserta yang telah mengerjakan ujian beserta skor pilihan gandanya.</div></div><div class="step-card" data-step="2"><h3>Periksa Jawaban Esai Peserta</h3><p>Buka jawaban esai yang perlu dinilai.</p><div class="step-detail">Pada baris peserta, cari jawaban esai yang belum dinilai. Klik untuk membuka jawaban peserta. Baca jawaban uraian yang ditulis oleh peserta.</div></div><div class="step-card" data-step="3"><h3>Berikan Nilai Manual</h3><p>Masukkan nilai sesuai rubrik penilaian.</p><div class="step-detail">Masukkan nilai pada kolom <strong>Nilai</strong> (0 sampai bobot maksimal soal). Klik <strong>Simpan</strong>. Nilai akan dijumlahkan dengan skor pilihan ganda untuk menghitung total nilai ujian peserta.</div></div></div>
+        <div class="manual-section" id="section-tips"><h2><span class="section-number">💡</span> Tips & Catatan Penting</h2><div class="tip-box tip-warning"><span class="tip-icon">⚠️</span><div><strong>Perhatian:</strong> Pastikan seluruh soal sudah lengkap dan kunci jawaban pilihan ganda sudah benar <strong>sebelum</strong> menerbitkan ujian. Mengubah soal setelah peserta mulai mengerjakan dapat menyebabkan ketidakadilan penilaian.</div></div><div class="tip-box tip-info"><span class="tip-icon">💡</span><div><strong>Tips:</strong> Gunakan gambar pada soal untuk mata pelajaran yang memerlukan diagram, grafik, atau ilustrasi. Gambar disimpan di public storage dan perlu <code>php artisan storage:link</code> agar dapat diakses.</div></div></div>
+    </div>
+    <div class="manual-footer">
+        <p>📘 User Manual <strong>PMB XRPL Feeder</strong> — Role: Pengelola CBT</p>
+        <p>Dokumen ini dapat dicetak atau dibagikan dalam format HTML. Hubungi administrator jika memerlukan bantuan lebih lanjut.</p>
+    </div>
+</body>
+</html>

@@ -1,4 +1,4 @@
-@extends('layouts.pmb-public')
+﻿@extends('layouts.pmb-public')
 
 @section('title', 'PMB Universitas (Uk) Cipta Wacana | Pendaftaran Mahasiswa Baru')
 @section('meta_description', 'Daftar kuliah di Universitas (UK) Cipta Wacana. Temukan informasi jalur dan jadwal PMB, persyaratan, program studi, serta alur pendaftaran mahasiswa baru online.')
@@ -634,6 +634,26 @@ $pmbStructuredData = [
             <a class="nav-extra" href="#tentang">Tentang</a>
             <a class="nav-extra" href="{{ route('pmb.admissions') }}">Jalur PMB</a>
             <a class="nav-extra" href="#alur">Alur PMB</a>
+            <div class="dropdown d-inline-block">
+                <a class="nav-extra dropdown-toggle text-decoration-none" href="#" role="button" id="tutorialMenu" data-bs-toggle="dropdown" aria-expanded="false">
+                    <i class="ti ti-book me-1"></i>Tutorial
+                </a>
+                <ul class="dropdown-menu dropdown-menu-end shadow border-0 py-2" aria-labelledby="tutorialMenu" style="min-width: 270px; font-size: .88rem; border-radius: .75rem;">
+                    <li><h6 class="dropdown-header text-uppercase fw-bold text-muted pb-1" style="font-size: .7rem; letter-spacing: .08em;">Pusat Dokumentasi</h6></li>
+                    <li><a class="dropdown-item py-2 fw-semibold text-danger d-flex align-items-center gap-2" href="{{ asset('manuals/index.html') }}" target="_blank"><i class="ti ti-layout-grid fs-5"></i> Semua Panduan & Tutorial</a></li>
+                    <li><hr class="dropdown-divider my-1"></li>
+                    <li><h6 class="dropdown-header text-uppercase fw-bold text-muted pb-1" style="font-size: .7rem; letter-spacing: .08em;">Panduan Per Role</h6></li>
+                    <li><a class="dropdown-item py-1.5 d-flex align-items-center gap-2" href="{{ asset('manuals/manual-calon-mahasiswa.html') }}" target="_blank"><i class="ti ti-user text-primary"></i> Calon Mahasiswa</a></li>
+                    <li><a class="dropdown-item py-1.5 d-flex align-items-center gap-2" href="{{ asset('manuals/manual-marketing-pmb.html') }}" target="_blank"><i class="ti ti-speakerphone text-success"></i> Marketing PMB</a></li>
+                    <li><a class="dropdown-item py-1.5 d-flex align-items-center gap-2" href="{{ asset('manuals/manual-petugas-pendaftaran.html') }}" target="_blank"><i class="ti ti-user-check text-info"></i> Petugas Pendaftaran</a></li>
+                    <li><a class="dropdown-item py-1.5 d-flex align-items-center gap-2" href="{{ asset('manuals/manual-verifikator-berkas.html') }}" target="_blank"><i class="ti ti-file-check text-warning"></i> Verifikator Berkas</a></li>
+                    <li><a class="dropdown-item py-1.5 d-flex align-items-center gap-2" href="{{ asset('manuals/manual-petugas-keuangan.html') }}" target="_blank"><i class="ti ti-wallet text-success"></i> Petugas Keuangan</a></li>
+                    <li><a class="dropdown-item py-1.5 d-flex align-items-center gap-2" href="{{ asset('manuals/manual-pengelola-cbt.html') }}" target="_blank"><i class="ti ti-device-laptop text-danger"></i> Pengelola CBT</a></li>
+                    <li><a class="dropdown-item py-1.5 d-flex align-items-center gap-2" href="{{ asset('manuals/manual-admin-pmb.html') }}" target="_blank"><i class="ti ti-settings text-secondary"></i> Admin PMB</a></li>
+                    <li><a class="dropdown-item py-1.5 d-flex align-items-center gap-2" href="{{ asset('manuals/manual-pimpinan-pmb.html') }}" target="_blank"><i class="ti ti-chart-dots text-primary"></i> Pimpinan PMB</a></li>
+                    <li><a class="dropdown-item py-1.5 d-flex align-items-center gap-2" href="{{ asset('manuals/manual-super-admin.html') }}" target="_blank"><i class="ti ti-shield-lock text-dark"></i> Super Admin</a></li>
+                </ul>
+            </div>
             <a class="btn btn-sm btn-cwcu rounded-pill px-3" href="{{ $startUrl }}">{{ auth()->check() ? 'Lanjutkan' : 'Daftar' }}</a>
         </nav>
     </div>
@@ -727,6 +747,158 @@ $pmbStructuredData = [
                         <p>Pantau perkembangan pendaftaran dan informasi tahapan berikutnya.</p>
                     </article>
                 </div>
+            </div>
+        </div>
+    </section>
+
+    <section class="pb-5" id="tutorial">
+        <div class="container">
+            <div class="pmb-section-heading">
+                <span class="eyebrow">PANDUAN &amp; TUTORIAL</span>
+                <h2>Petunjuk Penggunaan Berdasarkan Peran</h2>
+                <p>Panduan langkah demi langkah menjalankan sistem PMB untuk masing-masing peran pengguna.</p>
+            </div>
+            <div class="row g-3">
+                <div class="col-12 col-md-6 col-lg-4">
+                    <a href="{{ asset('manuals/manual-calon-mahasiswa.html') }}" target="_blank" class="text-decoration-none text-dark">
+                        <div class="card h-100 border shadow-sm rounded-3 p-3">
+                            <div class="d-flex align-items-center gap-3">
+                                <div class="rounded-circle bg-primary bg-opacity-10 text-primary p-3 d-flex align-items-center justify-content-center" style="width: 48px; height: 48px;">
+                                    <i class="ti ti-user fs-4"></i>
+                                </div>
+                                <div>
+                                    <h4 class="h6 mb-1 fw-bold">Calon Mahasiswa</h4>
+                                    <p class="small text-muted mb-0">Biodata, pilih jalur, upload berkas &amp; CBT</p>
+                                </div>
+                            </div>
+                        </div>
+                    </a>
+                </div>
+                <div class="col-12 col-md-6 col-lg-4">
+                    <a href="{{ asset('manuals/manual-marketing-pmb.html') }}" target="_blank" class="text-decoration-none text-dark">
+                        <div class="card h-100 border shadow-sm rounded-3 p-3">
+                            <div class="d-flex align-items-center gap-3">
+                                <div class="rounded-circle bg-success bg-opacity-10 text-success p-3 d-flex align-items-center justify-content-center" style="width: 48px; height: 48px;">
+                                    <i class="ti ti-speakerphone fs-4"></i>
+                                </div>
+                                <div>
+                                    <h4 class="h6 mb-1 fw-bold">Marketing PMB</h4>
+                                    <p class="small text-muted mb-0">Tautan referral, input calon &amp; klaim akun</p>
+                                </div>
+                            </div>
+                        </div>
+                    </a>
+                </div>
+                <div class="col-12 col-md-6 col-lg-4">
+                    <a href="{{ asset('manuals/manual-petugas-pendaftaran.html') }}" target="_blank" class="text-decoration-none text-dark">
+                        <div class="card h-100 border shadow-sm rounded-3 p-3">
+                            <div class="d-flex align-items-center gap-3">
+                                <div class="rounded-circle bg-info bg-opacity-10 text-info p-3 d-flex align-items-center justify-content-center" style="width: 48px; height: 48px;">
+                                    <i class="ti ti-user-check fs-4"></i>
+                                </div>
+                                <div>
+                                    <h4 class="h6 mb-1 fw-bold">Petugas Pendaftaran</h4>
+                                    <p class="small text-muted mb-0">Kelola data pendaftar &amp; pemeringkatan desil</p>
+                                </div>
+                            </div>
+                        </div>
+                    </a>
+                </div>
+                <div class="col-12 col-md-6 col-lg-4">
+                    <a href="{{ asset('manuals/manual-verifikator-berkas.html') }}" target="_blank" class="text-decoration-none text-dark">
+                        <div class="card h-100 border shadow-sm rounded-3 p-3">
+                            <div class="d-flex align-items-center gap-3">
+                                <div class="rounded-circle bg-warning bg-opacity-10 text-warning p-3 d-flex align-items-center justify-content-center" style="width: 48px; height: 48px;">
+                                    <i class="ti ti-file-check fs-4"></i>
+                                </div>
+                                <div>
+                                    <h4 class="h6 mb-1 fw-bold">Verifikator Berkas</h4>
+                                    <p class="small text-muted mb-0">Pemeriksaan dokumen &amp; validasi kelengkapan</p>
+                                </div>
+                            </div>
+                        </div>
+                    </a>
+                </div>
+                <div class="col-12 col-md-6 col-lg-4">
+                    <a href="{{ asset('manuals/manual-petugas-keuangan.html') }}" target="_blank" class="text-decoration-none text-dark">
+                        <div class="card h-100 border shadow-sm rounded-3 p-3">
+                            <div class="d-flex align-items-center gap-3">
+                                <div class="rounded-circle bg-success bg-opacity-10 text-success p-3 d-flex align-items-center justify-content-center" style="width: 48px; height: 48px;">
+                                    <i class="ti ti-wallet fs-4"></i>
+                                </div>
+                                <div>
+                                    <h4 class="h6 mb-1 fw-bold">Petugas Keuangan</h4>
+                                    <p class="small text-muted mb-0">Verifikasi bukti bayar pendaftaran &amp; SPP</p>
+                                </div>
+                            </div>
+                        </div>
+                    </a>
+                </div>
+                <div class="col-12 col-md-6 col-lg-4">
+                    <a href="{{ asset('manuals/manual-pengelola-cbt.html') }}" target="_blank" class="text-decoration-none text-dark">
+                        <div class="card h-100 border shadow-sm rounded-3 p-3">
+                            <div class="d-flex align-items-center gap-3">
+                                <div class="rounded-circle bg-danger bg-opacity-10 text-danger p-3 d-flex align-items-center justify-content-center" style="width: 48px; height: 48px;">
+                                    <i class="ti ti-device-laptop fs-4"></i>
+                                </div>
+                                <div>
+                                    <h4 class="h6 mb-1 fw-bold">Pengelola CBT</h4>
+                                    <p class="small text-muted mb-0">Bank soal, paket ujian &amp; penilaian otomatis/esai</p>
+                                </div>
+                            </div>
+                        </div>
+                    </a>
+                </div>
+                <div class="col-12 col-md-6 col-lg-4">
+                    <a href="{{ asset('manuals/manual-admin-pmb.html') }}" target="_blank" class="text-decoration-none text-dark">
+                        <div class="card h-100 border shadow-sm rounded-3 p-3">
+                            <div class="d-flex align-items-center gap-3">
+                                <div class="rounded-circle bg-secondary bg-opacity-10 text-secondary p-3 d-flex align-items-center justify-content-center" style="width: 48px; height: 48px;">
+                                    <i class="ti ti-settings fs-4"></i>
+                                </div>
+                                <div>
+                                    <h4 class="h6 mb-1 fw-bold">Admin PMB</h4>
+                                    <p class="small text-muted mb-0">Pengaturan periode, jalur, prodi &amp; syarat</p>
+                                </div>
+                            </div>
+                        </div>
+                    </a>
+                </div>
+                <div class="col-12 col-md-6 col-lg-4">
+                    <a href="{{ asset('manuals/manual-pimpinan-pmb.html') }}" target="_blank" class="text-decoration-none text-dark">
+                        <div class="card h-100 border shadow-sm rounded-3 p-3">
+                            <div class="d-flex align-items-center gap-3">
+                                <div class="rounded-circle bg-primary bg-opacity-10 text-primary p-3 d-flex align-items-center justify-content-center" style="width: 48px; height: 48px;">
+                                    <i class="ti ti-chart-dots fs-4"></i>
+                                </div>
+                                <div>
+                                    <h4 class="h6 mb-1 fw-bold">Pimpinan PMB</h4>
+                                    <p class="small text-muted mb-0">Monitoring statistik, konversi &amp; laporan</p>
+                                </div>
+                            </div>
+                        </div>
+                    </a>
+                </div>
+                <div class="col-12 col-md-6 col-lg-4">
+                    <a href="{{ asset('manuals/manual-super-admin.html') }}" target="_blank" class="text-decoration-none text-dark">
+                        <div class="card h-100 border shadow-sm rounded-3 p-3">
+                            <div class="d-flex align-items-center gap-3">
+                                <div class="rounded-circle bg-dark bg-opacity-10 text-dark p-3 d-flex align-items-center justify-content-center" style="width: 48px; height: 48px;">
+                                    <i class="ti ti-shield-lock fs-4"></i>
+                                </div>
+                                <div>
+                                    <h4 class="h6 mb-1 fw-bold">Super Admin</h4>
+                                    <p class="small text-muted mb-0">Role user, pindah marketing &amp; kendali penuh</p>
+                                </div>
+                            </div>
+                        </div>
+                    </a>
+                </div>
+            </div>
+            <div class="text-center mt-4">
+                <a href="{{ asset('manuals/index.html') }}" target="_blank" class="btn btn-outline-danger rounded-pill px-4 py-2 fw-semibold">
+                    <i class="ti ti-layout-grid me-1"></i> Buka Halaman Pusat Panduan Lengkap
+                </a>
             </div>
         </div>
     </section>

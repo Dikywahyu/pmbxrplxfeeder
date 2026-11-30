@@ -50,7 +50,10 @@
             <img class="admissions-logo" src="{{ asset('logo.png') }}" alt="Logo Universitas Cipta Wacana">
             <span class="admissions-title">Universitas Cipta Wacana<small>INFORMASI PENERIMAAN MAHASISWA BARU</small></span>
         </a>
-        <a class="btn btn-danger rounded-pill px-3" href="{{ $startUrl }}">{{ auth()->check() ? 'Pendaftaran saya' : 'Masuk / Daftar' }}</a>
+        <div class="d-flex align-items-center gap-2">
+            <a class="btn btn-outline-secondary rounded-pill px-3" href="{{ asset('manuals/index.html') }}" target="_blank"><i class="ti ti-book me-1"></i>Tutorial</a>
+            <a class="btn btn-danger rounded-pill px-3" href="{{ $startUrl }}">{{ auth()->check() ? 'Pendaftaran saya' : 'Masuk / Daftar' }}</a>
+        </div>
     </div>
 </header>
 <section class="admissions-hero">

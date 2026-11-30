@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>User Manual — Petugas Pendaftaran PMB | PMB XRPL Feeder</title>
+    <link rel="stylesheet" href="manual-style.css">
+</head>
+<body>
+    <div class="manual-hero">
+        <div style="margin-bottom:1rem;">
+            <a href="index.html" style="display:inline-flex;align-items:center;gap:.4rem;color:#fff;text-decoration:none;font-size:.85rem;background:rgba(255,255,255,.2);padding:.35rem 1rem;border-radius:2rem;font-weight:600;">← Semua Role</a>
+            <a href="/" style="display:inline-flex;align-items:center;gap:.4rem;color:#fff;text-decoration:none;font-size:.85rem;background:rgba(255,255,255,.2);padding:.35rem 1rem;border-radius:2rem;font-weight:600;margin-left:.5rem;">🏠 Ke Aplikasi</a>
+        </div>
+        <div class="hero-icon">📋</div>
+        <div class="role-badge">📖 User Manual</div>
+        <h1>Petugas Pendaftaran PMB</h1>
+        <p>Panduan Pengelolaan Data & Status Pendaftar</p>
+    </div>
+    <nav class="manual-nav no-print">
+        <div class="manual-nav-inner">
+            <span class="nav-brand">PMB Manual</span>
+            <a href="index.html" style="color:var(--pmb-primary);font-weight:700">← Indeks</a><a href="#section-1">Memeriksa Daftar Calon Mahasiswa</a><a href="#section-2">Memperbarui Status Seleksi Pendaftar</a><a href="#section-3">Menetapkan Desil Ekonomi (KIP)</a><a href="#section-4">Mengedit Data Pendaftar</a><a href="#section-tips">Tips</a>
+        </div>
+    </nav>
+    <div class="manual-container">
+        <div class="manual-section">
+            <h2><span class="section-number">ℹ️</span> Tentang Role Ini</h2>
+            <div class="step-card" data-step="👤" style="padding-left:4.5rem">
+                <h3>Deskripsi</h3>
+                <p>Petugas Pendaftaran bertugas mengelola data administratif calon mahasiswa, menetapkan status seleksi, mengatur desil ekonomi (KIP), dan melakukan koreksi data pendaftar.</p>
+                <div style="margin-top:.8rem"><span class="perm-badge">pmb-access</span><span class="perm-badge">pmb-registration-manage</span><span class="perm-badge">pmb-review</span></div>
+            </div>
+        </div>
+        <div class="manual-section"><h2><span class="section-number">🔗</span> Halaman yang Dapat Diakses</h2><div class="access-grid"><div class="access-card ac-green"><div class="ac-icon">👤</div><h4>Data Pendaftar</h4><p>Daftar calon mahasiswa</p><code>/admin/pmb/section/registrations</code></div><div class="access-card ac-blue"><div class="ac-icon">📊</div><h4>Ringkasan PMB</h4><p>Overview statistik</p><code>/admin/pmb</code></div></div></div>
+        <div class="manual-section" id="section-1"><h2><span class="section-number">1</span> Memeriksa Daftar Calon Mahasiswa</h2><div class="step-card" data-step="1"><h3>Buka Halaman Data Pendaftar</h3><p>Akses tabel daftar seluruh pendaftar.</p><div class="step-detail">Masuk ke menu <strong>Admin PMB</strong>, lalu pilih tab <strong>Data Pendaftar</strong>. Tabel menampilkan seluruh calon mahasiswa beserta status seleksi, berkas, dan pembayarannya.</div><div class="step-path">📍 /admin/pmb/section/registrations</div></div><div class="step-card" data-step="2"><h3>Gunakan Pencarian & Filter</h3><p>Temukan pendaftar berdasarkan nama, nomor pendaftaran, atau email.</p><div class="step-detail">Ketik kata kunci di kolom pencarian tabel untuk menemukan pendaftar yang diinginkan. Tabel dapat diurutkan berdasarkan kolom apa pun.</div></div></div><div class="manual-section" id="section-2"><h2><span class="section-number">2</span> Memperbarui Status Seleksi Pendaftar</h2><div class="step-card" data-step="1"><h3>Temukan Pendaftar di Tabel</h3><p>Cari nama atau nomor pendaftaran calon mahasiswa.</p></div><div class="step-card" data-step="2"><h3>Ubah Status Seleksi</h3><p>Pilih status baru dari dropdown.</p><div class="step-detail">Pada kolom <strong>Status Seleksi</strong>, klik dropdown dan pilih status yang sesuai:<br>• <strong>Berkas masuk</strong> — berkas awal diterima<br>• <strong>Dalam review</strong> — sedang dalam proses peninjauan<br>• <strong>Sudah ujian</strong> — telah mengikuti ujian CBT<br>• <strong>Lulus</strong> — lolos seleksi<br>• <strong>Diterima</strong> — resmi diterima<br>• <strong>Ditolak</strong> — tidak lolos seleksi<br>• <strong>Mundur</strong> — mengundurkan diri</div></div><div class="step-card" data-step="3"><h3>Status Otomatis Tersimpan</h3><p>Perubahan status langsung tersimpan ke database.</p><div class="step-detail">Setelah memilih status baru, perubahan akan otomatis disimpan. Calon mahasiswa akan melihat perubahan status ini di dashboard akun mereka.</div></div></div><div class="manual-section" id="section-3"><h2><span class="section-number">3</span> Menetapkan Desil Ekonomi (KIP)</h2><div class="step-card" data-step="1"><h3>Temukan Pendaftar Jalur KIP/Beasiswa</h3><p>Cari calon mahasiswa yang mendaftar melalui jalur KIP atau beasiswa.</p></div><div class="step-card" data-step="2"><h3>Pilih Kategori Desil</h3><p>Gunakan dropdown Desil di kolom pendaftar.</p><div class="step-detail">Pada baris pendaftar yang bersangkutan, klik dropdown <strong>Desil</strong> dan pilih nilai desil (1 sampai 10) berdasarkan verifikasi data ekonomi keluarga. Desil 1 menunjukkan kondisi ekonomi paling rendah.</div></div></div><div class="manual-section" id="section-4"><h2><span class="section-number">4</span> Mengedit Data Pendaftar</h2><div class="step-card" data-step="1"><h3>Klik Tombol Edit</h3><p>Buka form edit pada kolom Aksi.</p><div class="step-detail">Pada kolom <strong>Aksi</strong> di baris pendaftar, klik tombol <strong>Edit</strong> (ikon pensil biru). Modal form edit akan terbuka.</div></div><div class="step-card" data-step="2"><h3>Perbaiki Data yang Diperlukan</h3><p>Ubah nama, NIK, jenis kelamin, nomor HP, desil, atau status.</p><div class="step-detail">Form edit menampilkan seluruh data yang dapat diubah:<br>• <strong>Nama pendaftar</strong> — perbaiki jika ada typo<br>• <strong>NIK</strong> — pastikan 16 digit<br>• <strong>Jenis kelamin</strong><br>• <strong>Nomor handphone</strong><br>• <strong>Kategori desil</strong><br>• <strong>Marketing / Referral</strong> — untuk memindahkan ke agen marketing<br>• <strong>Status pendaftaran</strong></div></div><div class="step-card" data-step="3"><h3>Simpan Perubahan</h3><p>Klik tombol Simpan perubahan.</p><div class="step-detail">Setelah selesai mengedit, klik <strong>Simpan perubahan</strong>. Data akan langsung terperbarui di seluruh sistem.</div></div></div>
+        <div class="manual-section" id="section-tips"><h2><span class="section-number">💡</span> Tips & Catatan Penting</h2><div class="tip-box tip-warning"><span class="tip-icon">⚠️</span><div><strong>Perhatian:</strong> Perubahan status dari <em>Diterima</em> menjadi <em>Ditolak</em> atau <em>Mundur</em> bersifat signifikan. Pastikan sudah berkonsultasi dengan pimpinan PMB sebelum mengubah status final seleksi.</div></div><div class="tip-box tip-info"><span class="tip-icon">💡</span><div><strong>Tips:</strong> Jika calon mahasiswa mendaftar tanpa link referral marketing yang seharusnya, Anda dapat memindahkan pendaftar tersebut ke marketing terkait melalui form Edit pada kolom <strong>Marketing / Referral</strong>.</div></div></div>
+    </div>
+    <div class="manual-footer">
+        <p>📘 User Manual <strong>PMB XRPL Feeder</strong> — Role: Petugas Pendaftaran PMB</p>
+        <p>Dokumen ini dapat dicetak atau dibagikan dalam format HTML. Hubungi administrator jika memerlukan bantuan lebih lanjut.</p>
+    </div>
+</body>
+</html>

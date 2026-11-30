@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>User Manual — Petugas Keuangan PMB | PMB XRPL Feeder</title>
+    <link rel="stylesheet" href="manual-style.css">
+</head>
+<body>
+    <div class="manual-hero">
+        <div style="margin-bottom:1rem;">
+            <a href="index.html" style="display:inline-flex;align-items:center;gap:.4rem;color:#fff;text-decoration:none;font-size:.85rem;background:rgba(255,255,255,.2);padding:.35rem 1rem;border-radius:2rem;font-weight:600;">← Semua Role</a>
+            <a href="/" style="display:inline-flex;align-items:center;gap:.4rem;color:#fff;text-decoration:none;font-size:.85rem;background:rgba(255,255,255,.2);padding:.35rem 1rem;border-radius:2rem;font-weight:600;margin-left:.5rem;">🏠 Ke Aplikasi</a>
+        </div>
+        <div class="hero-icon">💰</div>
+        <div class="role-badge">📖 User Manual</div>
+        <h1>Petugas Keuangan PMB</h1>
+        <p>Panduan Verifikasi Pembayaran Pendaftaran & SPP</p>
+    </div>
+    <nav class="manual-nav no-print">
+        <div class="manual-nav-inner">
+            <span class="nav-brand">PMB Manual</span>
+            <a href="index.html" style="color:var(--pmb-primary);font-weight:700">← Indeks</a><a href="#section-1">Melihat Status Pembayaran Pendaftar</a><a href="#section-2">Memverifikasi Bukti Pembayaran</a><a href="#section-3">Menyetujui Pembayaran yang Valid</a><a href="#section-4">Menolak Pembayaran yang Tidak Valid</a><a href="#section-tips">Tips</a>
+        </div>
+    </nav>
+    <div class="manual-container">
+        <div class="manual-section">
+            <h2><span class="section-number">ℹ️</span> Tentang Role Ini</h2>
+            <div class="step-card" data-step="👤" style="padding-left:4.5rem">
+                <h3>Deskripsi</h3>
+                <p>Petugas Keuangan bertanggung jawab memeriksa dan memvalidasi seluruh bukti pembayaran yang diunggah oleh calon mahasiswa. Validasi pembayaran mempengaruhi kelanjutan proses seleksi pendaftar.</p>
+                <div style="margin-top:.8rem"><span class="perm-badge">pmb-access</span><span class="perm-badge">pmb-payment-review</span></div>
+            </div>
+        </div>
+        <div class="manual-section"><h2><span class="section-number">🔗</span> Halaman yang Dapat Diakses</h2><div class="access-grid"><div class="access-card ac-amber"><div class="ac-icon">👤</div><h4>Data Pendaftar</h4><p>Review pembayaran</p><code>/admin/pmb/section/registrations</code></div></div></div>
+        <div class="manual-section" id="section-1"><h2><span class="section-number">1</span> Melihat Status Pembayaran Pendaftar</h2><div class="step-card" data-step="1"><h3>Buka Halaman Data Pendaftar</h3><p>Akses daftar pendaftar untuk memeriksa pembayaran.</p><div class="step-detail">Masuk ke menu <strong>Admin PMB</strong>, lalu pilih tab <strong>Data Pendaftar</strong>. Kolom <strong>Pembayaran</strong> menampilkan rincian tagihan setiap pendaftar.</div><div class="step-path">📍 /admin/pmb/section/registrations</div></div><div class="step-card" data-step="2"><h3>Identifikasi Pembayaran yang Menunggu Verifikasi</h3><p>Cari pendaftar dengan status pembayaran Menunggu Verifikasi.</p><div class="step-detail">Perhatikan kolom <strong>Pembayaran</strong>. Tagihan yang telah diunggah buktinya oleh pendaftar akan memiliki status <strong>Menunggu verifikasi</strong> dan menampilkan tombol aksi <strong>Setujui</strong> dan <strong>Tolak</strong>.</div></div></div><div class="manual-section" id="section-2"><h2><span class="section-number">2</span> Memverifikasi Bukti Pembayaran</h2><div class="step-card" data-step="1"><h3>Unduh Bukti Bayar</h3><p>Lihat bukti transfer yang dikirim pendaftar.</p><div class="step-detail">Pada baris pendaftar, klik tautan <strong>Unduh bukti bayar</strong> di kolom Pembayaran. File bukti transfer akan terunduh atau ditampilkan. Periksa detail berikut:<br>• <strong>Nominal transfer</strong> — sesuai dengan tagihan<br>• <strong>Tanggal transaksi</strong> — masih dalam periode aktif<br>• <strong>Nama pengirim</strong> — cocok dengan nama pendaftar atau wali<br>• <strong>Rekening tujuan</strong> — rekening resmi kampus</div></div><div class="step-card" data-step="2"><h3>Cocokkan dengan Mutasi Rekening Koran</h3><p>Pastikan transaksi terverifikasi di sisi bank.</p><div class="step-detail">Bandingkan data pada bukti transfer dengan mutasi rekening koran kampus. Pastikan nominal, tanggal, dan nomor referensi transaksi cocok.</div></div></div><div class="manual-section" id="section-3"><h2><span class="section-number">3</span> Menyetujui Pembayaran yang Valid</h2><div class="step-card" data-step="1"><h3>Klik Tombol Setujui</h3><p>Validasi pembayaran yang sudah terverifikasi.</p><div class="step-detail">Jika bukti pembayaran valid dan cocok dengan mutasi rekening, klik tombol hijau <strong>Setujui</strong> pada baris tagihan tersebut. Status pembayaran akan berubah menjadi <strong>Lunas</strong>.</div></div><div class="step-card" data-step="2"><h3>Konfirmasi Perubahan</h3><p>Status lunas langsung tersimpan di sistem.</p><div class="step-detail">Setelah disetujui, pendaftar akan melihat status pembayaran <strong>Lunas</strong> di dashboard mereka dan proses seleksi dapat dilanjutkan ke tahap berikutnya.</div></div></div><div class="manual-section" id="section-4"><h2><span class="section-number">4</span> Menolak Pembayaran yang Tidak Valid</h2><div class="step-card" data-step="1"><h3>Identifikasi Masalah Pembayaran</h3><p>Tentukan alasan penolakan bukti bayar.</p><div class="step-detail">Contoh alasan penolakan:<br>• Bukti transfer palsu atau diedit<br>• Nominal tidak sesuai dengan tagihan<br>• Transfer ke rekening yang salah<br>• Bukti transfer tidak terbaca</div></div><div class="step-card" data-step="2"><h3>Klik Tombol Tolak</h3><p>Tolak pembayaran yang bermasalah.</p><div class="step-detail">Klik tombol merah <strong>Tolak</strong> pada baris tagihan tersebut. Status pembayaran akan berubah menjadi <strong>Ditolak</strong> dan pendaftar perlu mengunggah ulang bukti bayar yang benar.</div></div></div>
+        <div class="manual-section" id="section-tips"><h2><span class="section-number">💡</span> Tips & Catatan Penting</h2><div class="tip-box tip-danger"><span class="tip-icon">🚫</span><div><strong>Peringatan:</strong> Pembayaran yang sudah berstatus <strong>Lunas</strong> atau <strong>Ditolak</strong> tidak dapat diubah kembali menjadi <em>Menunggu Verifikasi</em>. Pastikan keputusan Anda sudah benar sebelum mengklik tombol aksi.</div></div><div class="tip-box tip-info"><span class="tip-icon">💡</span><div><strong>Tips:</strong> Verifikasi pembayaran sebaiknya dilakukan setiap hari kerja agar pendaftar tidak menunggu terlalu lama. Prioritaskan tagihan yang sudah lama berstatus <em>Menunggu Verifikasi</em>.</div></div></div>
+    </div>
+    <div class="manual-footer">
+        <p>📘 User Manual <strong>PMB XRPL Feeder</strong> — Role: Petugas Keuangan PMB</p>
+        <p>Dokumen ini dapat dicetak atau dibagikan dalam format HTML. Hubungi administrator jika memerlukan bantuan lebih lanjut.</p>
+    </div>
+</body>
+</html>

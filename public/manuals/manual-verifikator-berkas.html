@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>User Manual — Verifikator Berkas PMB | PMB XRPL Feeder</title>
+    <link rel="stylesheet" href="manual-style.css">
+</head>
+<body>
+    <div class="manual-hero">
+        <div style="margin-bottom:1rem;">
+            <a href="index.html" style="display:inline-flex;align-items:center;gap:.4rem;color:#fff;text-decoration:none;font-size:.85rem;background:rgba(255,255,255,.2);padding:.35rem 1rem;border-radius:2rem;font-weight:600;">← Semua Role</a>
+            <a href="/" style="display:inline-flex;align-items:center;gap:.4rem;color:#fff;text-decoration:none;font-size:.85rem;background:rgba(255,255,255,.2);padding:.35rem 1rem;border-radius:2rem;font-weight:600;margin-left:.5rem;">🏠 Ke Aplikasi</a>
+        </div>
+        <div class="hero-icon">📂</div>
+        <div class="role-badge">📖 User Manual</div>
+        <h1>Verifikator Berkas PMB</h1>
+        <p>Panduan Pemeriksaan & Verifikasi Dokumen Pendaftar</p>
+    </div>
+    <nav class="manual-nav no-print">
+        <div class="manual-nav-inner">
+            <span class="nav-brand">PMB Manual</span>
+            <a href="index.html" style="color:var(--pmb-primary);font-weight:700">← Indeks</a><a href="#section-1">Membuka Panel Review Berkas</a><a href="#section-2">Menyetujui Berkas yang Valid</a><a href="#section-3">Menolak Berkas yang Perlu Perbaikan</a><a href="#section-tips">Tips</a>
+        </div>
+    </nav>
+    <div class="manual-container">
+        <div class="manual-section">
+            <h2><span class="section-number">ℹ️</span> Tentang Role Ini</h2>
+            <div class="step-card" data-step="👤" style="padding-left:4.5rem">
+                <h3>Deskripsi</h3>
+                <p>Verifikator Berkas bertugas memastikan kelengkapan dan keabsahan setiap dokumen persyaratan yang diunggah oleh calon mahasiswa. Anda memeriksa kejelasan, keaslian, dan kesesuaian berkas dengan data pendaftar.</p>
+                <div style="margin-top:.8rem"><span class="perm-badge">pmb-access</span><span class="perm-badge">pmb-review</span></div>
+            </div>
+        </div>
+        <div class="manual-section"><h2><span class="section-number">🔗</span> Halaman yang Dapat Diakses</h2><div class="access-grid"><div class="access-card ac-cyan"><div class="ac-icon">👤</div><h4>Data Pendaftar</h4><p>Lihat & review berkas</p><code>/admin/pmb/section/registrations</code></div></div></div>
+        <div class="manual-section" id="section-1"><h2><span class="section-number">1</span> Membuka Panel Review Berkas</h2><div class="step-card" data-step="1"><h3>Buka Halaman Data Pendaftar</h3><p>Akses daftar pendaftar yang berkas-nya perlu diperiksa.</p><div class="step-detail">Masuk ke menu <strong>Admin PMB</strong>, lalu pilih tab <strong>Data Pendaftar</strong>.</div><div class="step-path">📍 /admin/pmb/section/registrations</div></div><div class="step-card" data-step="2"><h3>Identifikasi Berkas yang Perlu Review</h3><p>Perhatikan kolom Berkas pada setiap pendaftar.</p><div class="step-detail">Setiap pendaftar memiliki chip/badge berwarna yang menunjukkan jenis dan status berkas:<br>• <strong style='color:#2459a6'>Biru</strong> — Berkas identitas (KTP)<br>• <strong style='color:#6842ad'>Ungu</strong> — Berkas keluarga (KK)<br>• <strong style='color:#147653'>Hijau</strong> — Ijazah/SKL<br>• <strong style='color:#9a5a00'>Kuning</strong> — SKTM<br>• Status: <strong>Menunggu</strong> (belum direview), <strong>Disetujui</strong> (valid), <strong>Perbaikan</strong> (invalid)</div></div><div class="step-card" data-step="3"><h3>Klik Chip Berkas untuk Membuka Pratinjau</h3><p>Klik chip dokumen yang ingin diperiksa.</p><div class="step-detail">Klik salah satu chip berkas (misal: <em>KTP</em> atau <em>Ijazah</em>). Modal pratinjau akan terbuka dan menampilkan gambar atau dokumen PDF yang diunggah pendaftar.</div></div></div><div class="manual-section" id="section-2"><h2><span class="section-number">2</span> Menyetujui Berkas yang Valid</h2><div class="step-card" data-step="1"><h3>Periksa Kejelasan Dokumen</h3><p>Pastikan berkas terbaca dengan jelas.</p><div class="step-detail">Periksa hal-hal berikut:<br>• Foto/scan tidak buram atau terpotong<br>• Data pada dokumen terbaca (nama, NIK, tanggal lahir)<br>• Dokumen sesuai dengan jenis yang diminta (KTP memang KTP, bukan KK)</div></div><div class="step-card" data-step="2"><h3>Klik Tombol Setujui Berkas</h3><p>Validasi berkas yang memenuhi syarat.</p><div class="step-detail">Jika dokumen sudah sesuai dan valid, klik tombol hijau <strong>Setujui berkas</strong> di bagian bawah modal. Status chip berkas akan berubah menjadi <strong>Disetujui</strong> (hijau).</div></div></div><div class="manual-section" id="section-3"><h2><span class="section-number">3</span> Menolak Berkas yang Perlu Perbaikan</h2><div class="step-card" data-step="1"><h3>Identifikasi Masalah pada Berkas</h3><p>Tentukan alasan berkas tidak diterima.</p><div class="step-detail">Contoh masalah umum:<br>• Foto KTP buram atau tidak terbaca<br>• Berkas yang diunggah salah (mengunggah KK di slot KTP)<br>• Dokumen sudah kedaluwarsa<br>• Nama pada dokumen tidak sesuai dengan data pendaftaran</div></div><div class="step-card" data-step="2"><h3>Tulis Catatan Perbaikan</h3><p>Berikan instruksi yang jelas kepada pendaftar.</p><div class="step-detail">Pada kolom <strong>Catatan perbaikan</strong>, tulis instruksi yang spesifik agar pendaftar tahu persis apa yang harus diperbaiki. Contoh:<br>• <em>"Foto KTP buram, mohon unggah ulang scan yang lebih jelas"</em><br>• <em>"Berkas yang diunggah adalah KK, bukan KTP. Mohon unggah scan KTP asli"</em><br>• <em>"Nama pada ijazah berbeda dengan data pendaftaran, mohon klarifikasi"</em></div></div><div class="step-card" data-step="3"><h3>Klik Tombol Perlu Perbaikan</h3><p>Tandai berkas sebagai invalid.</p><div class="step-detail">Klik tombol merah <strong>Perlu perbaikan</strong>. Status berkas akan berubah menjadi <strong>Perbaikan</strong> (merah) dan catatan Anda akan ditampilkan ke pendaftar sehingga mereka dapat mengunggah ulang berkas yang benar.</div></div></div>
+        <div class="manual-section" id="section-tips"><h2><span class="section-number">💡</span> Tips & Catatan Penting</h2><div class="tip-box tip-success"><span class="tip-icon">✅</span><div><strong>Tips:</strong> Periksa berkas dari yang paling mudah terlebih dahulu (KTP dengan foto jelas) agar proses review berjalan lebih cepat. Prioritaskan pendaftar yang berstatus <em>Menunggu</em>.</div></div><div class="tip-box tip-warning"><span class="tip-icon">⚠️</span><div><strong>Perhatian:</strong> Pastikan catatan perbaikan ditulis dengan bahasa yang sopan dan instruksi yang jelas. Catatan ini akan langsung ditampilkan kepada calon mahasiswa di dashboard pendaftaran mereka.</div></div></div>
+    </div>
+    <div class="manual-footer">
+        <p>📘 User Manual <strong>PMB XRPL Feeder</strong> — Role: Verifikator Berkas PMB</p>
+        <p>Dokumen ini dapat dicetak atau dibagikan dalam format HTML. Hubungi administrator jika memerlukan bantuan lebih lanjut.</p>
+    </div>
+</body>
+</html>
