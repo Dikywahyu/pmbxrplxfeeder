@@ -313,7 +313,7 @@
     <div class="container">
         <div class="d-flex flex-wrap align-items-center justify-content-between gap-3">
             <div>
-                <div class="d-inline-flex align-items-center gap-2 px-3 py-1 rounded-pill bg-white bg-opacity-20  small fw-bold mb-2">
+                <div class="d-inline-flex align-items-center gap-2 px-3 py-1 rounded-pill bg-white bg-opacity-20  small fw-bold mb-2" style="color: #8d1118;">
                     <span class="fs-6">{{ $tutorial['icon'] }}</span> User Manual Role
                 </div>
                 <h1>{{ $tutorial['role'] }}</h1>
