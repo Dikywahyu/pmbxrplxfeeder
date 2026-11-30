@@ -999,7 +999,7 @@ return array(
           array(
             'title' => 'Salin Link Referral',
             'desc' => 'Salin tautan referral unik Anda.',
-            'detail' => 'Klik tombol <strong>Salin</strong> pada widget referral. Tautan ini berformat:<br><code>http://kampus.ac.id/pmb?ref=KODEANDA</code><br>Bagikan tautan ini ke calon mahasiswa melalui WhatsApp, media sosial, brosur, atau secara langsung.',
+            'detail' => 'Klik tombol <strong>Salin</strong> pada widget referral. Tautan ini berformat:<br><code>https://spmb.cwcu.ac.id/pmb?ref=KODEANDA</code><br>Bagikan tautan ini ke calon mahasiswa melalui WhatsApp, media sosial, brosur, atau secara langsung.',
           ),
           2 =>
           array(
