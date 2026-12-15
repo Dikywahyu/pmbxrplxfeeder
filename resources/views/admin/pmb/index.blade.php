@@ -163,6 +163,10 @@
     .pmb-mini-success:hover { background: #d6f7e7; color: #0a5c3a; }
     .pmb-mini-danger { background: #fff0f1; border-color: #ffd0d5; color: #c92a3e; }
     .pmb-mini-danger:hover { background: #ffe0e4; color: #a11c2d; }
+    #pmb-assign-referral-modal .select2-container { width: 100% !important; }
+    #pmb-assign-referral-modal .select2-container .select2-selection--single { height: 38px; border: 1px solid #dfe5ef; border-radius: .375rem; }
+    #pmb-assign-referral-modal .select2-container--default .select2-selection--single .select2-selection__rendered { line-height: 36px; padding-left: .75rem; color: #344054; }
+    #pmb-assign-referral-modal .select2-container--default .select2-selection--single .select2-selection__arrow { height: 36px; }
 </style>
 @endpush
 <div class="container-fluid" id="pmb-admin"
@@ -613,6 +617,14 @@
         const bulkBar = content.querySelector('#pmb-bulk-referral-bar');
         const bulkCountBadge = content.querySelector('#pmb-bulk-selected-count');
         const bulkForm = content.querySelector('#pmb-bulk-referral-form');
+
+        const bulkSelect = content.querySelector('#pmb-bulk-referral-select');
+        if (bulkSelect && window.jQuery && jQuery.fn.select2) {
+            jQuery(bulkSelect).select2({
+                width: '100%',
+                placeholder: 'Cari nama atau No. WhatsApp marketing...',
+            });
+        }
 
         const rowMatchesFilter = (row) => {
             if (!row) return true;
@@ -1314,6 +1326,9 @@
             assignReferralForm.action = assignReferralButton.dataset.assignUrl;
             assignReferralStudent.textContent = `Mahasiswa: ${assignReferralButton.dataset.studentName || '-'}`;
             const options = JSON.parse(assignReferralButton.dataset.referralOptions || '[]');
+            if (window.jQuery && jQuery.fn.select2 && jQuery(assignReferralSelect).hasClass('select2-hidden-accessible')) {
+                jQuery(assignReferralSelect).select2('destroy');
+            }
             assignReferralSelect.innerHTML = '';
             options.forEach(([value, label]) => {
                 const opt = document.createElement('option');
@@ -1322,6 +1337,13 @@
                 assignReferralSelect.append(opt);
             });
             assignReferralSelect.value = assignReferralButton.dataset.currentReferral || '';
+            if (window.jQuery && jQuery.fn.select2) {
+                jQuery(assignReferralSelect).select2({
+                    dropdownParent: jQuery(assignReferralModalElement),
+                    width: '100%',
+                    placeholder: 'Cari nama atau nomor WhatsApp marketing...',
+                });
+            }
             assignReferralModal.show();
             return;
         }

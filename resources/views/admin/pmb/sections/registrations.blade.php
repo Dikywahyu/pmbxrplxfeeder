@@ -150,7 +150,7 @@
                             <select class="form-select form-select-sm" name="referral_id" id="pmb-bulk-referral-select">
                                 <option value="">Tanpa Referral / Mandiri</option>
                                 @foreach(($referrals ?? collect()) as $ref)
-                                    <option value="{{ $ref->id }}">{{ $ref->kode_referral }} ({{ $ref->owner?->name ?? $ref->marketing_name ?? 'Marketing' }})</option>
+                                    <option value="{{ $ref->id }}">{{ $ref->owner?->name ?? $ref->marketing_name ?? 'Marketing' }}{{ $ref->whatsapp ? ' — ' . $ref->whatsapp : '' }}</option>
                                 @endforeach
                             </select>
                         </div>
@@ -216,7 +216,7 @@
                     $profileRequiredFields = ['nama_mahasiswa', 'nik', 'jenis_kelamin', 'tempat_lahir', 'tanggal_lahir', 'handphone', 'jalan', 'kelurahan'];
                     $candReferralOptions = ($referrals ?? collect())->map(fn($ref) => [
                         (string) $ref->id,
-                        $ref->kode_referral . ' (' . ($ref->owner?->name ?? $ref->marketing_name ?? 'Marketing') . ')'
+                        ($ref->owner?->name ?? $ref->marketing_name ?? 'Marketing') . ($ref->whatsapp ? ' — ' . $ref->whatsapp : '')
                     ])->prepend(['', 'Tanpa Referral / Mandiri'])->values();
                 @endphp
                 <div class="table-responsive">

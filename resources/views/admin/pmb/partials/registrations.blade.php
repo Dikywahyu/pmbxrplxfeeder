@@ -1,7 +1,7 @@
 @php
     $referralOptions = ($referrals ?? collect())->map(fn($ref) => [
         (string) $ref->id,
-        $ref->kode_referral . ' (' . ($ref->owner?->name ?? $ref->marketing_name ?? 'Marketing') . ')'
+        ($ref->owner?->name ?? $ref->marketing_name ?? 'Marketing') . ($ref->whatsapp ? ' — ' . $ref->whatsapp : '')
     ])->prepend(['', 'Tanpa Referral / Mandiri'])->values();
 @endphp
 @foreach($registrations as $registration)
