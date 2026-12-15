@@ -214,6 +214,10 @@
             <div class="card-body">
                 @php
                     $profileRequiredFields = ['nama_mahasiswa', 'nik', 'jenis_kelamin', 'tempat_lahir', 'tanggal_lahir', 'handphone', 'jalan', 'kelurahan'];
+                    $candReferralOptions = ($referrals ?? collect())->map(fn($ref) => [
+                        (string) $ref->id,
+                        $ref->kode_referral . ' (' . ($ref->owner?->name ?? $ref->marketing_name ?? 'Marketing') . ')'
+                    ])->prepend(['', 'Tanpa Referral / Mandiri'])->values();
                 @endphp
                 <div class="table-responsive">
                     <table class="table table-sm table-hover align-middle w-100 pmb-data-table">
@@ -222,6 +226,7 @@
                                 <th>Nama &amp; Akun</th>
                                 <th>NIK &amp; Kontak</th>
                                 <th>Kelengkapan Data Diri</th>
+                                <th>Marketing &amp; Sumber Input</th>
                                 <th>Status Pendaftaran</th>
                                 <th>Terakhir Diperbarui</th>
                                 <th class="text-end" data-orderable="false" data-searchable="false">Aksi</th>
@@ -234,6 +239,7 @@
                                     $totalFields = count($profileRequiredFields);
                                     $isProfileFull = $filledCount === $totalFields;
                                     $latestReg = $cand->registrations->first();
+                                    $isInputByMarketing = $latestReg && $latestReg->inputBy && (int) $latestReg->input_by !== (int) $cand->user_id;
                                 @endphp
                                 <tr>
                                     <td>
@@ -257,6 +263,25 @@
                                         @endif
                                     </td>
                                     <td>
+                                        @if($latestReg?->referral)
+                                            <span class="badge bg-info-subtle text-info">
+                                                <i class="ti ti-speakerphone me-1"></i>{{ $latestReg->referral->kode_referral }} ({{ $latestReg->referral->owner?->name ?? $latestReg->referral->marketing_name ?? 'Marketing' }})
+                                            </span>
+                                        @else
+                                            <span class="badge bg-light text-muted border">Mandiri / Tanpa Marketing</span>
+                                        @endif
+                                        @if($isInputByMarketing)
+                                            <div class="mt-1">
+                                                <span class="badge bg-warning-subtle text-warning"><i class="ti ti-user-plus me-1"></i>Diinput oleh: {{ $latestReg->inputBy->name }}</span>
+                                            </div>
+                                        @endif
+                                        @if(!$cand->user_id && $cand->claim)
+                                            <div class="mt-1">
+                                                <span class="badge bg-secondary-subtle text-secondary"><i class="ti ti-link me-1"></i>Belum diklaim mahasiswa</span>
+                                            </div>
+                                        @endif
+                                    </td>
+                                    <td>
                                         @if($latestReg)
                                             <span class="badge bg-primary-subtle text-primary"><i class="ti ti-check me-1"></i>Sudah Mendaftar</span>
                                             <div class="small text-muted mt-1">{{ $latestReg->nomor_pendaftaran }} · {{ $latestReg->path?->nama_jalur ?? '-' }}</div>
@@ -268,13 +293,23 @@
                                         <small class="text-muted">{{ $cand->updated_at ? $cand->updated_at->format('d/m/Y H:i') : '-' }}</small>
                                     </td>
                                     <td class="text-end text-nowrap">
-                                        @if(auth()->user()->can('pmb-access') || auth()->user()->can('pmb-manage') || auth()->user()->can('pmb-registration-manage'))
-                                            <a href="{{ route('pmb.index', ['act_as_candidate' => $cand->id]) }}" class="btn btn-sm btn-light-success text-success" title="Login / berperan sebagai mahasiswa ini di menu PMB">
-                                                <i class="ti ti-login me-1"></i>Masuk sbg Mhs
-                                            </a>
-                                        @else
-                                            <span class="text-muted">—</span>
-                                        @endif
+                                        <div class="d-inline-flex flex-wrap gap-1 justify-content-end">
+                                            @if($latestReg && auth()->user()->can('pmb-registration-manage'))
+                                                <button type="button" class="btn btn-sm btn-light-info text-info" data-pmb-assign-referral data-assign-url="{{ route('admin.pmb.registrations.referral', $latestReg->id) }}" data-student-name="{{ $cand->nama_mahasiswa }}" data-current-referral="{{ $latestReg->referral_id ? (string) $latestReg->referral_id : '' }}" data-referral-options="{{ json_encode($candReferralOptions) }}" title="Alihkan atau plotting ke marketing tertentu">
+                                                    <i class="ti ti-arrows-exchange me-1"></i>Alihkan Marketing
+                                                </button>
+                                            @endif
+                                            @if(auth()->user()->can('pmb-access') || auth()->user()->can('pmb-manage') || auth()->user()->can('pmb-registration-manage'))
+                                                <a href="{{ route('pmb.index', ['act_as_candidate' => $cand->id]) }}" class="btn btn-sm btn-light-success text-success" title="Login / berperan sebagai mahasiswa ini di menu PMB">
+                                                    <i class="ti ti-login me-1"></i>Masuk sbg Mhs
+                                                </a>
+                                            @endif
+                                            @can('pmb-registration-manage')
+                                                <button type="button" class="btn btn-sm btn-light-danger text-danger" data-pmb-delete data-delete-url="{{ route('admin.pmb.candidates.destroy', $cand->id) }}" title="Hapus data diri calon mahasiswa">
+                                                    <i class="ti ti-trash"></i> Hapus
+                                                </button>
+                                            @endcan
+                                        </div>
                                     </td>
                                 </tr>
                             @endforeach

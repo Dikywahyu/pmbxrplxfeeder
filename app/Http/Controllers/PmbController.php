@@ -678,7 +678,8 @@ class PmbController extends Controller
             ])->latest()->get();
             $candidates = Candidate::with([
                 'user',
-                'registrations' => fn ($q) => $q->with(['period', 'path', 'program1'])->latest(),
+                'claim',
+                'registrations' => fn ($q) => $q->with(['period', 'path', 'program1', 'referral.owner', 'inputBy'])->latest(),
             ])->latest('updated_at')->get();
             $referrals = Referral::with('owner')->where('is_active', true)->orderBy('kode_referral')->get();
             $periods = Period::orderByDesc('tanggal_mulai')->get();
@@ -1662,6 +1663,44 @@ class PmbController extends Controller
         Storage::disk('local')->delete($files);
 
         return $this->mutationResponse($request, 'Data pendaftar dan berkas terkait berhasil dihapus.');
+    }
+
+    public function destroyCandidate(Request $request, int $candidateId)
+    {
+        $candidate = Candidate::with(['registrations.payments', 'claim'])->findOrFail($candidateId);
+        $registrationIds = $candidate->registrations->pluck('id')->all();
+
+        $files = $candidate->registrations
+            ->flatMap(fn ($reg) => $reg->payments->pluck('file_bukti_bayar'))
+            ->filter()
+            ->all();
+
+        if (! empty($registrationIds)) {
+            $files = array_merge(
+                $files,
+                CandidateDocument::whereIn('registration_id', $registrationIds)->pluck('file_path')->filter()->all()
+            );
+        }
+
+        if ($candidate->file_ktp_path) {
+            $files[] = $candidate->file_ktp_path;
+        }
+
+        DB::transaction(function () use ($candidate, $registrationIds) {
+            if (! empty($registrationIds)) {
+                CandidateDocument::whereIn('registration_id', $registrationIds)->delete();
+                Payment::whereIn('registration_id', $registrationIds)->delete();
+                Registration::whereIn('id', $registrationIds)->delete();
+            }
+            $candidate->claim()?->delete();
+            $candidate->delete();
+        });
+
+        if (! empty($files)) {
+            Storage::disk('local')->delete($files);
+        }
+
+        return $this->mutationResponse($request, 'Data diri calon mahasiswa beserta pendaftaran terkait berhasil dihapus.');
     }
 
     public function verifyPayment(Request $request, int $paymentId)

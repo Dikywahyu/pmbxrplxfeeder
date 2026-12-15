@@ -206,6 +206,9 @@ Route::prefix('admin/pmb')->name('admin.pmb.')->middleware(['auth', 'verified', 
     Route::delete('/registrations/{registrationId}', [PmbController::class, 'destroyRegistration'])
         ->middleware('can:pmb-registration-manage')
         ->name('registrations.destroy');
+    Route::delete('/candidates/{candidateId}', [PmbController::class, 'destroyCandidate'])
+        ->middleware('can:pmb-registration-manage')
+        ->name('candidates.destroy');
     Route::patch('/payments/{paymentId}', [PmbController::class, 'verifyPayment'])
         ->middleware('can:pmb-payment-review')
         ->name('payments.verify');
