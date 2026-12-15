@@ -110,6 +110,8 @@ Route::prefix('auth')->group(function () {
 
 Route::middleware(['auth'])->prefix('pmb')->name('pmb.')->group(function () {
     Route::get('/', [PmbController::class, 'index'])->name('index');
+    Route::post('/act-as', [PmbController::class, 'startActingAsCandidate'])->name('act-as.start');
+    Route::post('/act-as/stop', [PmbController::class, 'stopActingAsCandidate'])->name('act-as.stop');
     Route::get('/reference/wilayahs', [PmbController::class, 'searchWilayah'])->name('reference.wilayahs');
     Route::get('/exams', [CbtController::class, 'index'])->name('exams.index');
     Route::post('/exams/{examId}/registrations/{registrationId}/start', [CbtController::class, 'start'])->name('exams.start');
@@ -167,6 +169,7 @@ Route::prefix('admin/pmb')->name('admin.pmb.')->middleware(['auth', 'verified', 
     Route::patch('/referrals/{referralId}/status', [PmbController::class, 'updateReferralStatus'])->middleware('can:pmb-manage')->name('referrals.status');
     Route::delete('/referrals/{referralId}', [PmbController::class, 'destroyReferral'])->middleware('can:pmb-manage')->name('referrals.destroy');
     Route::post('/periods', [PmbController::class, 'storePeriod'])->middleware('can:pmb-manage')->name('periods.store');
+    Route::post('/periods/wizard', [PmbController::class, 'storePeriodWizard'])->middleware('can:pmb-manage')->name('periods.wizard');
     Route::put('/periods/{periodId}', [PmbController::class, 'updatePeriod'])->middleware('can:pmb-manage')->name('periods.update');
     Route::delete('/periods/{periodId}', [PmbController::class, 'destroyPeriod'])->middleware('can:pmb-manage')->name('periods.destroy');
     Route::patch('/periods/{periodId}/status', [PmbController::class, 'updatePeriodStatus'])
@@ -193,6 +196,9 @@ Route::prefix('admin/pmb')->name('admin.pmb.')->middleware(['auth', 'verified', 
     Route::put('/registrations/{registrationId}', [PmbController::class, 'updateRegistrationDetails'])
         ->middleware('can:pmb-registration-manage')
         ->name('registrations.update');
+    Route::patch('/registrations/{registrationId}/referral', [PmbController::class, 'assignRegistrationReferral'])
+        ->middleware('can:pmb-registration-manage')
+        ->name('registrations.referral');
     Route::delete('/registrations/{registrationId}', [PmbController::class, 'destroyRegistration'])
         ->middleware('can:pmb-registration-manage')
         ->name('registrations.destroy');

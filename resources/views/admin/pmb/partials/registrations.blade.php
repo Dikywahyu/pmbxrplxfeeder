@@ -114,12 +114,26 @@
             @endforelse
         </td>
         <td class="text-nowrap" data-label="Aksi">
-            @can('pmb-registration-manage')
-                <button type="button" class="btn btn-sm btn-light-primary text-primary" data-pmb-edit data-update-url="{{ route('admin.pmb.registrations.update', $registration->id) }}" data-payload="{{ json_encode(['record' => ['nama_mahasiswa' => $registration->candidate?->nama_mahasiswa, 'nik' => $registration->candidate?->nik, 'jenis_kelamin' => $registration->candidate?->jenis_kelamin, 'handphone' => $registration->candidate?->handphone, 'desil' => $registration->candidate?->desil, 'referral_id' => $registration->referral_id ? (string) $registration->referral_id : '', 'status' => $registration->status], 'options' => ['referral_id' => $referralOptions]]) }}"><i class="ti ti-edit"></i> Edit</button>
-                <button type="button" class="btn btn-sm btn-light-danger text-danger" data-pmb-delete data-delete-url="{{ route('admin.pmb.registrations.destroy', $registration->id) }}"><i class="ti ti-trash"></i> Hapus</button>
-            @else
-                <span class="text-muted">—</span>
-            @endcan
+            <div class="d-flex flex-wrap gap-1">
+                @if(auth()->user()->can('pmb-access') || auth()->user()->can('pmb-manage') || auth()->user()->can('pmb-registration-manage'))
+                    @if($registration->candidate_id)
+                        <a href="{{ route('pmb.index', ['act_as_candidate' => $registration->candidate_id]) }}" class="btn btn-sm btn-light-success text-success" title="Login / berperan sebagai mahasiswa ini di menu PMB">
+                            <i class="ti ti-login"></i> Masuk sbg Mhs
+                        </a>
+                    @endif
+                @endif
+                @can('pmb-registration-manage')
+                    <button type="button" class="btn btn-sm btn-light-info text-info" data-pmb-assign-referral data-assign-url="{{ route('admin.pmb.registrations.referral', $registration->id) }}" data-student-name="{{ $registration->candidate?->nama_mahasiswa }}" data-current-referral="{{ $registration->referral_id ? (string) $registration->referral_id : '' }}" data-referral-options="{{ json_encode($referralOptions) }}" title="Pindahkan atau klaim ke marketing tertentu">
+                        <i class="ti ti-arrows-exchange"></i> Pindah Marketing
+                    </button>
+                    <button type="button" class="btn btn-sm btn-light-primary text-primary" data-pmb-edit data-update-url="{{ route('admin.pmb.registrations.update', $registration->id) }}" data-payload="{{ json_encode(['record' => ['nama_mahasiswa' => $registration->candidate?->nama_mahasiswa, 'nik' => $registration->candidate?->nik, 'jenis_kelamin' => $registration->candidate?->jenis_kelamin, 'handphone' => $registration->candidate?->handphone, 'desil' => $registration->candidate?->desil, 'referral_id' => $registration->referral_id ? (string) $registration->referral_id : '', 'status' => $registration->status], 'options' => ['referral_id' => $referralOptions]]) }}"><i class="ti ti-edit"></i> Edit</button>
+                    <button type="button" class="btn btn-sm btn-light-danger text-danger" data-pmb-delete data-delete-url="{{ route('admin.pmb.registrations.destroy', $registration->id) }}"><i class="ti ti-trash"></i> Hapus</button>
+                @else
+                    @unless(auth()->user()->can('pmb-access') || auth()->user()->can('pmb-manage'))
+                        <span class="text-muted">—</span>
+                    @endunless
+                @endcan
+            </div>
         </td>
     </tr>
 @endforeach

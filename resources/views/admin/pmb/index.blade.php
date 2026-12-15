@@ -137,6 +137,22 @@
         #pmb-content .pmb-fee-tabs { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: thin; }
         #pmb-content .pmb-fee-tabs .nav-link { padding: .55rem .7rem; font-size: .78rem; }
     }
+    #pmb-admin { overflow-x: hidden; max-width: 100%; }
+    #pmb-admin .pmb-shell-card { overflow: hidden; }
+    #pmb-content { min-width: 0; max-width: 100%; overflow-wrap: anywhere; }
+    #pmb-content .card { max-width: 100%; overflow: hidden; }
+    #pmb-content .pmb-roadmap-banner { position: relative; border: 1px solid #e3ebff; border-radius: 1rem; background: linear-gradient(135deg, #ffffff 0%, #f4f7ff 55%, #f9f3ff 100%); }
+    #pmb-content .pmb-roadmap-banner::after { position: absolute; width: 220px; height: 220px; right: -70px; top: -110px; border-radius: 50%; background: radial-gradient(circle, rgba(93,135,255,.16), transparent 70%); pointer-events: none; content: ''; }
+    #pmb-content .pmb-roadmap-badge-icon { display: grid; width: 46px; height: 46px; flex: 0 0 46px; place-items: center; border-radius: .9rem; background: linear-gradient(135deg, #3b66f5, #7b4ce2); color: #fff; font-size: 1.4rem; box-shadow: 0 6px 16px rgba(67, 102, 245, .28); }
+    #pmb-content .pmb-roadmap-step { border: 1px solid #e6ebf5 !important; background: #fff; transition: transform .16s ease, box-shadow .16s ease, border-color .16s ease; }
+    #pmb-content .pmb-roadmap-step:hover { transform: translateY(-2px); box-shadow: 0 8px 18px rgba(35, 58, 108, .08); border-color: #b7ccff !important; }
+    #pmb-content .pmb-roadmap-step.is-done { border-color: #a9e5c9 !important; background: linear-gradient(145deg, #fff, #effcf6); }
+    #pmb-content .pmb-roadmap-step.is-active { border-color: #93b4ff !important; background: linear-gradient(145deg, #fff, #f0f5ff); }
+    #pmb-content .pmb-roadmap-step.is-pending { border-color: #ffe0a3 !important; background: linear-gradient(145deg, #fff, #fffaf0); }
+    #pmb-content .pmb-roadmap-step.is-optional { border-color: #bce5f5 !important; background: linear-gradient(145deg, #fff, #f2fbff); }
+    #pmb-content .pmb-step-pill { display: inline-block; padding: .2rem .55rem; border-radius: 999px; background: #eef3ff; color: #3659d8; font-size: .7rem; font-weight: 700; }
+    #pmb-content .pmb-wizard-path-card { border-radius: .85rem; transition: border-color .15s ease, background .15s ease; }
+    #pmb-content .pmb-wizard-path-card.is-selected { border-color: #4f73f8 !important; background: #f5f8ff; }
 </style>
 @endpush
 <div class="container-fluid" id="pmb-admin"
@@ -223,6 +239,36 @@
     </div></div>
 </div>
 
+<div class="modal fade" id="pmb-assign-referral-modal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered"><div class="modal-content">
+        <form id="pmb-assign-referral-form">
+            @csrf
+            <div class="modal-header">
+                <div>
+                    <h5 class="modal-title"><i class="ti ti-arrows-exchange me-1 text-info"></i>Pindahkan ke Marketing / Referral</h5>
+                    <small class="text-muted" id="pmb-assign-referral-student"></small>
+                </div>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Tutup"></button>
+            </div>
+            <div class="modal-body">
+                <div class="mb-3">
+                    <label class="form-label fw-semibold" for="pmb-assign-referral-select">Pilih Marketing / Kode Referral</label>
+                    <select class="form-select" id="pmb-assign-referral-select" name="referral_id"></select>
+                    <small class="text-muted">Gunakan ini bila marketing mengklaim mahasiswa tersebut adalah hasil rekrutmennya.</small>
+                </div>
+                <div class="form-check">
+                    <input class="form-check-input" type="checkbox" id="pmb-assign-apply-spp" name="apply_marketing_spp" value="1" checked>
+                    <label class="form-check-label small" for="pmb-assign-apply-spp">Terapkan tarif SPP khusus marketing (jika tersedia pada periode &amp; jalur ini)</label>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-light" data-bs-dismiss="modal">Batal</button>
+                <button type="submit" class="btn btn-info text-white"><i class="ti ti-check me-1"></i>Simpan Pemindahan</button>
+            </div>
+        </form>
+    </div></div>
+</div>
+
 <div class="modal fade" id="pmb-marketing-spp-modal" tabindex="-1" aria-hidden="true">
     <div class="modal-dialog modal-dialog-centered"><div class="modal-content">
         <form id="pmb-marketing-spp-form" action="{{ route('admin.pmb.referrals.spp-rates.bulk') }}" method="POST">
@@ -263,6 +309,11 @@
     const editModal = new bootstrap.Modal(document.getElementById('pmb-edit-modal'));
     const editForm = document.getElementById('pmb-edit-form');
     const editFields = document.getElementById('pmb-edit-fields');
+    const assignReferralModalElement = document.getElementById('pmb-assign-referral-modal');
+    const assignReferralModal = new bootstrap.Modal(assignReferralModalElement);
+    const assignReferralForm = document.getElementById('pmb-assign-referral-form');
+    const assignReferralSelect = document.getElementById('pmb-assign-referral-select');
+    const assignReferralStudent = document.getElementById('pmb-assign-referral-student');
     const marketingSppModalElement = document.getElementById('pmb-marketing-spp-modal');
     const marketingSppModal = new bootstrap.Modal(marketingSppModalElement);
     const marketingSppForm = document.getElementById('pmb-marketing-spp-form');
@@ -428,6 +479,114 @@
         updateRows();
     };
 
+    const setupPeriodWizard = () => {
+        const form = content.querySelector('#pmb-period-wizard-form');
+        if (!form) return;
+
+        const panels = form.querySelectorAll('.pmb-wizard-panel');
+        const pills = content.querySelectorAll('#pmb-wizard-pills [data-wizard-jump]');
+        const startInput = form.querySelector('#wizard-tanggal-mulai');
+        const endInput = form.querySelector('#wizard-tanggal-selesai');
+        const pathToggles = form.querySelectorAll('.wizard-path-toggle');
+        const feeFilter = form.querySelector('#wizard-fee-path-filter');
+
+        const goToStep = (stepNumber) => {
+            const targetStep = Number(stepNumber);
+            if (targetStep > 1) {
+                const nameEl = form.querySelector('#wizard-nama-periode');
+                if (nameEl && !nameEl.value.trim()) {
+                    nameEl.focus();
+                    message('Isi nama periode terlebih dahulu sebelum lanjut.', true);
+                    return;
+                }
+                if (startInput && !startInput.value) {
+                    startInput.focus();
+                    message('Pilih tanggal mulai periode terlebih dahulu.', true);
+                    return;
+                }
+                if (endInput && !endInput.value) {
+                    endInput.focus();
+                    message('Pilih tanggal selesai periode terlebih dahulu.', true);
+                    return;
+                }
+            }
+            panels.forEach((p) => {
+                p.classList.toggle('d-none', Number(p.dataset.wizardStep) !== targetStep);
+            });
+            pills.forEach((pill) => {
+                const isActive = Number(pill.dataset.wizardJump) === targetStep;
+                pill.classList.toggle('btn-primary', isActive);
+                pill.classList.toggle('btn-outline-primary', !isActive);
+            });
+            if (targetStep === 3) refreshFeeRows();
+        };
+
+        const syncDefaultDates = () => {
+            form.querySelectorAll('.wizard-path-start').forEach((el) => {
+                if (!el.value && startInput?.value) el.value = startInput.value;
+            });
+            form.querySelectorAll('.wizard-path-end').forEach((el) => {
+                if (!el.value && endInput?.value) el.value = endInput.value;
+            });
+        };
+
+        const refreshPathCards = () => {
+            pathToggles.forEach((toggle) => {
+                const card = toggle.closest('.pmb-wizard-path-card');
+                const dates = card?.querySelector('.wizard-path-dates');
+                if (card) card.classList.toggle('is-selected', toggle.checked);
+                if (dates) dates.style.opacity = toggle.checked ? '1' : '.55';
+            });
+            syncDefaultDates();
+        };
+
+        const refreshFeeRows = () => {
+            const selectedIds = new Set([...pathToggles].filter((t) => t.checked).map((t) => String(t.dataset.pathId)));
+            const filterMode = feeFilter?.value || 'selected';
+            form.querySelectorAll('.wizard-fee-row').forEach((row) => {
+                const show = filterMode === 'all' || selectedIds.has(String(row.dataset.pathId));
+                row.classList.toggle('d-none', !show);
+            });
+        };
+
+        startInput?.addEventListener('change', syncDefaultDates);
+        endInput?.addEventListener('change', syncDefaultDates);
+        pathToggles.forEach((t) => t.addEventListener('change', refreshPathCards));
+        feeFilter?.addEventListener('change', refreshFeeRows);
+
+        content.querySelectorAll('[data-wizard-jump], [data-wizard-next]').forEach((btn) => {
+            btn.addEventListener('click', () => {
+                goToStep(btn.dataset.wizardNext || btn.dataset.wizardJump);
+            });
+        });
+
+        form.querySelector('#wizard-select-all-paths')?.addEventListener('click', () => {
+            pathToggles.forEach((t) => { t.checked = true; });
+            refreshPathCards();
+        });
+        form.querySelector('#wizard-clear-all-paths')?.addEventListener('click', () => {
+            pathToggles.forEach((t) => { t.checked = false; });
+            refreshPathCards();
+        });
+        form.querySelector('#wizard-apply-quick-fee')?.addEventListener('click', () => {
+            const quickReg = form.querySelector('#wizard-quick-reg-fee')?.value;
+            const quickSpp = form.querySelector('#wizard-quick-spp-fee')?.value;
+            form.querySelectorAll('.wizard-fee-row:not(.d-none)').forEach((row) => {
+                if (quickReg !== '' && quickReg !== undefined) {
+                    const regInput = row.querySelector('.wizard-fee-reg');
+                    if (regInput) regInput.value = quickReg;
+                }
+                if (quickSpp !== '' && quickSpp !== undefined) {
+                    const sppInput = row.querySelector('.wizard-fee-spp');
+                    if (sppInput) sppInput.value = quickSpp;
+                }
+            });
+            message('Nominal cepat diterapkan ke baris yang tampil.');
+        });
+
+        refreshPathCards();
+    };
+
     const loadSection = async (section = activeSection, url = null) => {
         if (!section) return;
         if (activeSection === 'fees') {
@@ -457,6 +616,9 @@
             setupFeeBulk();
             const activeTab = content.querySelector(`.pmb-fee-tabs [data-bs-target="${feeActiveTab}"]`);
             if (activeTab) bootstrap.Tab.getOrCreateInstance(activeTab).show();
+        }
+        if (section === 'periods') {
+            setupPeriodWizard();
         }
         if (section === 'referrals') {
             const activeTab = content.querySelector(`.pmb-fee-tabs [data-bs-target="${referralActiveTab}"]`);
@@ -956,6 +1118,23 @@
             return;
         }
 
+        const assignReferralButton = event.target.closest('[data-pmb-assign-referral]');
+        if (assignReferralButton) {
+            assignReferralForm.action = assignReferralButton.dataset.assignUrl;
+            assignReferralStudent.textContent = `Mahasiswa: ${assignReferralButton.dataset.studentName || '-'}`;
+            const options = JSON.parse(assignReferralButton.dataset.referralOptions || '[]');
+            assignReferralSelect.innerHTML = '';
+            options.forEach(([value, label]) => {
+                const opt = document.createElement('option');
+                opt.value = value;
+                opt.textContent = label;
+                assignReferralSelect.append(opt);
+            });
+            assignReferralSelect.value = assignReferralButton.dataset.currentReferral || '';
+            assignReferralModal.show();
+            return;
+        }
+
         const editButton = event.target.closest('[data-pmb-edit]');
         if (editButton) {
             const payload = JSON.parse(editButton.dataset.payload);
@@ -1198,6 +1377,32 @@
             message(result.message || 'Harga SPP marketing berhasil disimpan.');
         } catch (error) { message(error.message || 'Harga SPP gagal disimpan.', true); }
         finally { submit.disabled = false; }
+    });
+
+    assignReferralForm.addEventListener('submit', async (event) => {
+        event.preventDefault();
+        const submit = assignReferralForm.querySelector('[type="submit"]'); submit.disabled = true;
+        const body = new FormData(assignReferralForm);
+        body.append('_method', 'PATCH');
+        try {
+            const response = await fetch(assignReferralForm.action, {
+                method: 'POST', body,
+                headers: { Accept: 'application/json', 'X-Requested-With': 'XMLHttpRequest', 'X-CSRF-TOKEN': csrf },
+                credentials: 'same-origin',
+            });
+            const result = await response.json();
+            if (!response.ok) {
+                const errors = Object.values(result.errors || {}).flat();
+                throw new Error(errors.join(' ') || result.message || 'Pemindahan marketing gagal.');
+            }
+            assignReferralModal.hide();
+            await loadSection();
+            message(result.message || 'Pendaftar berhasil dipindahkan ke marketing.');
+        } catch (error) {
+            message(error.message || 'Pemindahan marketing gagal.', true);
+        } finally {
+            submit.disabled = false;
+        }
     });
 
     editForm.addEventListener('submit', async (event) => {

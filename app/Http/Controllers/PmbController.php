@@ -30,7 +30,36 @@ class PmbController extends Controller
         if ($referralCode && Referral::where('kode_referral', $referralCode)->where('is_active', true)->exists()) {
             session(['pmb_referral_code' => $referralCode]);
         }
-        $candidate = Candidate::where('user_id', auth()->id())->first();
+
+        if ($request->filled('act_as_candidate')) {
+            $requestedCandidate = Candidate::find((int) $request->query('act_as_candidate'));
+            if ($requestedCandidate && $this->canManageCandidate($request->user(), $requestedCandidate)) {
+                session(['pmb_acting_candidate_id' => $requestedCandidate->id]);
+                return redirect()->route('pmb.index')->with('success', "Sekarang Anda berperan sebagai mahasiswa: {$requestedCandidate->nama_mahasiswa}.");
+            }
+            return redirect()->route('pmb.index')->withErrors(['act_as' => 'Anda tidak memiliki akses untuk berperan sebagai mahasiswa tersebut.']);
+        }
+
+        $actingContext = $this->resolveActingContext($request);
+        $candidate = $actingContext['candidate'];
+        $isActingAsCandidate = $actingContext['isActing'];
+        $actingTargetEmail = $actingContext['targetEmail'];
+        $actingTargetName = $actingContext['targetName'];
+
+        $user = $request->user();
+        $canActAsAnyCandidate = $this->canActAsAnyCandidate($user);
+        $canActAsReferralCandidate = $this->canActAsReferralCandidate($user);
+        $actableCandidates = collect();
+        if ($canActAsAnyCandidate) {
+            $actableCandidates = Candidate::with(['user', 'registrations' => fn ($q) => $q->with(['period', 'path', 'program1', 'referral.owner'])->latest()])
+                ->orderBy('nama_mahasiswa')
+                ->get();
+        } elseif ($canActAsReferralCandidate) {
+            $actableCandidates = Candidate::with(['user', 'registrations' => fn ($q) => $q->with(['period', 'path', 'program1', 'referral.owner'])->latest()])
+                ->whereHas('registrations', fn ($q) => $q->where('referral_by', $user->id))
+                ->orderBy('nama_mahasiswa')
+                ->get();
+        }
 
         $openPathSchedules = PeriodPathSchedule::query()
             ->where('is_active', true)
@@ -71,18 +100,17 @@ class PmbController extends Controller
                 }
                 foreach ($programs as $program) {
                     $fee = $fees->get("{$period->id}:{$path->id}:{$program->id}");
-                    if ($fee) {
-                        $options->push([
-                            'period_id' => $period->id,
-                            'period_name' => $period->nama_periode,
-                            'schedule_start' => $schedule->tanggal_mulai->format('d/m/Y'),
-                            'schedule_end' => $schedule->tanggal_selesai->format('d/m/Y'),
-                            'program_id' => $program->id,
-                            'program_name' => $program->nama_prodi.' ('.$program->jenjang.')',
-                            'amount' => (float) $fee->nominal_pendaftaran,
-                            'amount_spp' => (float) ($referralSppRates->get($fee->id) ?? $fee->nominal_spp),
-                        ]);
-                    }
+                    $options->push([
+                        'period_id' => $period->id,
+                        'period_name' => $period->nama_periode,
+                        'schedule_start' => $schedule->tanggal_mulai->format('d/m/Y'),
+                        'schedule_end' => $schedule->tanggal_selesai->format('d/m/Y'),
+                        'program_id' => $program->id,
+                        'program_name' => $program->nama_prodi.' ('.$program->jenjang.')',
+                        'fee_configured' => (bool) $fee,
+                        'amount' => $fee ? (float) $fee->nominal_pendaftaran : null,
+                        'amount_spp' => $fee ? (float) ($referralSppRates->get($fee->id) ?? $fee->nominal_spp) : null,
+                    ]);
                 }
             }
             return ['path' => $path, 'options' => $options];
@@ -118,8 +146,88 @@ class PmbController extends Controller
             'agamaOptions',
             'transportOptions',
             'incomeOptions',
-            'candidateRegion'
+            'candidateRegion',
+            'isActingAsCandidate',
+            'actingTargetEmail',
+            'actingTargetName',
+            'canActAsAnyCandidate',
+            'canActAsReferralCandidate',
+            'actableCandidates'
         ));
+    }
+
+    public function startActingAsCandidate(Request $request)
+    {
+        $data = $request->validate([
+            'candidate_id' => ['required', 'integer', 'exists:pmb_candidates,id'],
+        ]);
+
+        $candidate = Candidate::findOrFail($data['candidate_id']);
+        abort_unless($this->canManageCandidate($request->user(), $candidate), 403);
+
+        session(['pmb_acting_candidate_id' => $candidate->id]);
+
+        return redirect()->route('pmb.index')->with('success', "Anda sekarang login/berperan sebagai mahasiswa: {$candidate->nama_mahasiswa}.");
+    }
+
+    public function stopActingAsCandidate()
+    {
+        session()->forget('pmb_acting_candidate_id');
+
+        return redirect()->route('pmb.index')->with('success', 'Anda telah keluar dari mode mahasiswa dan kembali ke akun sendiri.');
+    }
+
+    private function canActAsAnyCandidate(User $user): bool
+    {
+        return $user->can('pmb-access') || $user->can('pmb-manage') || $user->can('pmb-registration-manage');
+    }
+
+    private function canActAsReferralCandidate(User $user): bool
+    {
+        return $user->can('pmb-marketing');
+    }
+
+    private function canManageCandidate(User $user, Candidate $candidate): bool
+    {
+        if ($this->canActAsAnyCandidate($user)) {
+            return true;
+        }
+
+        if ($this->canActAsReferralCandidate($user)) {
+            return $candidate->registrations()->where('referral_by', $user->id)->exists();
+        }
+
+        return false;
+    }
+
+    private function resolveActingContext(Request $request): array
+    {
+        $user = $request->user();
+        $actingId = session('pmb_acting_candidate_id');
+
+        if ($actingId) {
+            $target = Candidate::with('user')->find($actingId);
+            if ($target && $this->canManageCandidate($user, $target)) {
+                return [
+                    'isActing' => true,
+                    'candidate' => $target,
+                    'targetUserId' => $target->user_id,
+                    'targetEmail' => $target->user?->email ?? $target->email ?? $user->email,
+                    'targetName' => $target->nama_mahasiswa,
+                ];
+            }
+            session()->forget('pmb_acting_candidate_id');
+        }
+
+        $ownCandidate = Candidate::where('user_id', $user->id)->first();
+
+        return [
+            'isActing' => false,
+            'candidate' => $ownCandidate,
+            'targetUserId' => $user->id,
+            'targetEmail' => $user->email,
+            'targetName' => $ownCandidate?->nama_mahasiswa ?? $user->name,
+        ];
     }
 
     public function searchWilayah(Request $request)
@@ -214,10 +322,15 @@ class PmbController extends Controller
                 : null;
         }
 
-        Candidate::updateOrCreate(
-            ['user_id' => $request->user()->id],
-            array_merge($data, ['email' => $request->user()->email])
-        );
+        $actingContext = $this->resolveActingContext($request);
+        if ($actingContext['isActing'] && $actingContext['candidate']) {
+            $actingContext['candidate']->update($data);
+        } else {
+            Candidate::updateOrCreate(
+                ['user_id' => $request->user()->id],
+                array_merge($data, ['email' => $request->user()->email])
+            );
+        }
 
         return redirect()->route('pmb.index')->with('success', 'Data diri berhasil disimpan. Anda dapat melanjutkan ke tahap pendaftaran.');
     }
@@ -236,7 +349,8 @@ class PmbController extends Controller
             'period_id.exists' => 'Periode pendaftaran tidak aktif atau sudah di luar jadwal.',
         ]);
 
-        $candidate = Candidate::where('user_id', $request->user()->id)->first();
+        $actingContext = $this->resolveActingContext($request);
+        $candidate = $actingContext['candidate'];
         $profileFields = ['nama_mahasiswa', 'nik', 'jenis_kelamin', 'tempat_lahir', 'tanggal_lahir', 'handphone', 'jalan', 'kelurahan'];
         if (! $candidate || ! collect($profileFields)->every(fn ($field) => filled($candidate->{$field}))) {
             return back()->withErrors(['profile' => 'Lengkapi dan simpan data diri terlebih dahulu sebelum memilih jalur pendaftaran.']);
@@ -261,20 +375,17 @@ class PmbController extends Controller
             ->where('program_id', $data['prodi_id'])
             ->first();
 
-        if (! $fee) {
-            return back()->withInput()->withErrors([
-                'prodi_id' => 'Biaya untuk periode, jalur, dan program studi yang dipilih belum tersedia.',
-            ]);
-        }
-
         $referralCode = $data['referral_code'] ?? $request->session()->get('pmb_referral_code');
         $pricingReferral = $referralCode
             ? Referral::where('kode_referral', $referralCode)->where('is_active', true)->first()
             : null;
-        $nominalSpp = $pricingReferral
+        if (! $pricingReferral && $actingContext['isActing'] && $this->canActAsReferralCandidate($request->user())) {
+            $pricingReferral = Referral::where('owner_id', $request->user()->id)->where('is_active', true)->first();
+        }
+        $nominalSpp = ($fee && $pricingReferral)
             ? ReferralSppRate::where('referral_id', $pricingReferral->id)->where('fee_id', $fee->id)->value('nominal_spp')
             : null;
-        $nominalSpp = $nominalSpp ?? $fee->nominal_spp;
+        $nominalSpp = $fee ? ($nominalSpp ?? $fee->nominal_spp) : null;
 
         $pathSchedule = PeriodPathSchedule::where('period_id', $data['period_id'])
             ->where('path_id', $data['path_id'])
@@ -314,15 +425,23 @@ class PmbController extends Controller
                         'prodi_id_1' => $data['prodi_id'],
                         'nominal_spp' => $nominalSpp,
                     ]);
-                    $existingRegistration->payments()->updateOrCreate(
-                        ['jenis_tagihan' => 'pendaftaran'],
-                        [
-                            'nominal_tagihan' => $fee->nominal_pendaftaran,
-                            'status' => (float) $fee->nominal_pendaftaran === 0.0 ? 'lunas' : 'pending',
-                            'file_bukti_bayar' => null,
-                            'verified_by' => null,
-                        ]
-                    );
+                    if ($fee) {
+                        $existingRegistration->payments()->updateOrCreate(
+                            ['jenis_tagihan' => 'pendaftaran'],
+                            [
+                                'nominal_tagihan' => $fee->nominal_pendaftaran,
+                                'status' => (float) $fee->nominal_pendaftaran === 0.0 ? 'lunas' : 'pending',
+                                'file_bukti_bayar' => null,
+                                'verified_by' => null,
+                            ]
+                        );
+                    } else {
+                        $existingRegistration->payments()
+                            ->where('jenis_tagihan', 'pendaftaran')
+                            ->where('status', 'pending')
+                            ->whereNull('file_bukti_bayar')
+                            ->delete();
+                    }
                 }
                 return $existingRegistration;
             }
@@ -347,11 +466,13 @@ class PmbController extends Controller
                 'referral_by' => $pricingReferral?->owner_id,
             ]);
 
-            $registration->payments()->create([
-                'jenis_tagihan' => 'pendaftaran',
-                'nominal_tagihan' => $fee->nominal_pendaftaran,
-                'status' => (float) $fee->nominal_pendaftaran === 0.0 ? 'lunas' : 'pending',
-            ]);
+            if ($fee) {
+                $registration->payments()->create([
+                    'jenis_tagihan' => 'pendaftaran',
+                    'nominal_tagihan' => $fee->nominal_pendaftaran,
+                    'status' => (float) $fee->nominal_pendaftaran === 0.0 ? 'lunas' : 'pending',
+                ]);
+            }
 
             return $registration;
         });
@@ -373,8 +494,15 @@ class PmbController extends Controller
             'bukti_bayar' => ['required', 'file', 'mimes:pdf,jpg,jpeg,png', 'max:5120'],
         ]);
 
+        $actingContext = $this->resolveActingContext($request);
         $registration = Registration::whereKey($registrationId)
-            ->whereHas('candidate', fn ($query) => $query->where('user_id', auth()->id()))
+            ->where(function ($query) use ($actingContext) {
+                if ($actingContext['isActing'] && $actingContext['candidate']) {
+                    $query->where('candidate_id', $actingContext['candidate']->id);
+                } else {
+                    $query->whereHas('candidate', fn ($q) => $q->where('user_id', auth()->id()));
+                }
+            })
             ->firstOrFail();
         $payment = $registration->payments()->findOrFail($paymentId);
 
@@ -509,8 +637,21 @@ class PmbController extends Controller
                 ->groupBy('status')
                 ->pluck('total', 'status');
 
+            $activePeriod = Period::where('is_active', true)->first();
+            $openSchedulesCount = $activePeriod
+                ? PeriodPathSchedule::where('period_id', $activePeriod->id)->where('is_active', true)->count()
+                : 0;
+            $configuredFeesCount = $activePeriod
+                ? Fee::where('period_id', $activePeriod->id)->count()
+                : 0;
+            $requirementsCount = DocumentRequirement::count();
+            $pathsCount = PmbPath::count();
+
             return response()->json([
-                'html' => view('admin.pmb.sections.overview', compact('registrationCounts', 'paymentCounts'))->render(),
+                'html' => view('admin.pmb.sections.overview', compact(
+                    'registrationCounts', 'paymentCounts', 'activePeriod',
+                    'openSchedulesCount', 'configuredFeesCount', 'requirementsCount', 'pathsCount'
+                ))->render(),
                 'chart' => [
                     'labels' => ['Draft', 'Berkas masuk', 'Review', 'Sudah ujian', 'Lulus', 'Diterima', 'Ditolak', 'Mundur'],
                     'series' => [
@@ -543,6 +684,10 @@ class PmbController extends Controller
         $html = match ($section) {
             'periods' => view('admin.pmb.sections.periods', [
                 'periods' => Period::orderByDesc('tanggal_mulai')->get(),
+                'paths' => PmbPath::orderBy('nama_jalur')->get(),
+                'programs' => StudyProgram::where('is_active', true)->orderBy('nama_prodi')->get(),
+                'schedulesByPeriod' => PeriodPathSchedule::with('path')->get()->groupBy('period_id'),
+                'feesByPeriod' => Fee::all()->groupBy('period_id'),
             ])->render(),
             'paths' => view('admin.pmb.sections.paths', [
                 'paths' => PmbPath::orderBy('nama_jalur')->get(),
@@ -588,6 +733,90 @@ class PmbController extends Controller
         };
 
         return response()->json(['html' => $html]);
+    }
+
+    public function storePeriodWizard(Request $request)
+    {
+        $data = $request->validate([
+            'nama_periode' => ['required', 'string', 'max:255'],
+            'tanggal_mulai' => ['required', 'date'],
+            'tanggal_selesai' => ['required', 'date', 'after_or_equal:tanggal_mulai'],
+            'is_active' => ['nullable', 'boolean'],
+            'schedules' => ['nullable', 'array'],
+            'schedules.*.enabled' => ['nullable', 'boolean'],
+            'schedules.*.path_id' => ['required_with:schedules', 'integer', 'exists:pmb_paths,id'],
+            'schedules.*.tanggal_mulai' => ['nullable', 'date'],
+            'schedules.*.tanggal_selesai' => ['nullable', 'date'],
+            'fees' => ['nullable', 'array'],
+            'fees.*.path_id' => ['required_with:fees', 'integer', 'exists:pmb_paths,id'],
+            'fees.*.program_id' => ['required_with:fees', 'integer', 'exists:pmb_study_programs,id'],
+            'fees.*.nominal_pendaftaran' => ['nullable', 'numeric', 'min:0'],
+            'fees.*.nominal_spp' => ['nullable', 'numeric', 'min:0'],
+        ]);
+
+        $openedPathsCount = 0;
+        $savedFeesCount = 0;
+
+        DB::transaction(function () use ($data, &$openedPathsCount, &$savedFeesCount) {
+            if (! empty($data['is_active'])) {
+                Period::query()->update(['is_active' => false]);
+            }
+
+            $period = Period::create([
+                'nama_periode' => $data['nama_periode'],
+                'tanggal_mulai' => $data['tanggal_mulai'],
+                'tanggal_selesai' => $data['tanggal_selesai'],
+                'is_active' => ! empty($data['is_active']),
+            ]);
+
+            foreach ($data['schedules'] ?? [] as $sched) {
+                if (empty($sched['enabled'])) {
+                    continue;
+                }
+                $start = $sched['tanggal_mulai'] ?: $data['tanggal_mulai'];
+                $end = $sched['tanggal_selesai'] ?: $data['tanggal_selesai'];
+                if ($end < $start) {
+                    $end = $start;
+                }
+                PeriodPathSchedule::updateOrCreate(
+                    ['period_id' => $period->id, 'path_id' => $sched['path_id']],
+                    ['tanggal_mulai' => $start, 'tanggal_selesai' => $end, 'is_active' => true]
+                );
+                $openedPathsCount++;
+            }
+
+            foreach ($data['fees'] ?? [] as $feeRow) {
+                $hasReg = isset($feeRow['nominal_pendaftaran']) && $feeRow['nominal_pendaftaran'] !== '';
+                $hasSpp = isset($feeRow['nominal_spp']) && $feeRow['nominal_spp'] !== '';
+                if (! $hasReg && ! $hasSpp) {
+                    continue;
+                }
+                Fee::updateOrCreate(
+                    [
+                        'period_id' => $period->id,
+                        'path_id' => $feeRow['path_id'],
+                        'program_id' => $feeRow['program_id'],
+                    ],
+                    [
+                        'nominal_pendaftaran' => $hasReg ? $feeRow['nominal_pendaftaran'] : 0,
+                        'nominal_spp' => $hasSpp ? $feeRow['nominal_spp'] : 0,
+                    ]
+                );
+                $savedFeesCount++;
+            }
+        });
+
+        $msg = "Periode '{$data['nama_periode']}' berhasil dibuat";
+        if ($openedPathsCount > 0) {
+            $msg .= ", {$openedPathsCount} jalur dibuka";
+        }
+        if ($savedFeesCount > 0) {
+            $msg .= ", {$savedFeesCount} tarif biaya disimpan";
+        } else {
+            $msg .= " (biaya dapat ditetapkan menyusul)";
+        }
+
+        return $this->mutationResponse($request, $msg.'.');
     }
 
     public function storePeriod(Request $request)
@@ -726,8 +955,15 @@ class PmbController extends Controller
 
     public function uploadCandidateDocument(Request $request, int $registrationId, int $requirementId)
     {
+        $actingContext = $this->resolveActingContext($request);
         $registration = Registration::whereKey($registrationId)
-            ->whereHas('candidate', fn ($query) => $query->where('user_id', auth()->id()))->firstOrFail();
+            ->where(function ($query) use ($actingContext) {
+                if ($actingContext['isActing'] && $actingContext['candidate']) {
+                    $query->where('candidate_id', $actingContext['candidate']->id);
+                } else {
+                    $query->whereHas('candidate', fn ($q) => $q->where('user_id', auth()->id()));
+                }
+            })->firstOrFail();
         $requirement = DocumentRequirement::whereKey($requirementId)->where('path_id', $registration->path_id)->firstOrFail();
         $allowed = collect(explode(',', strtolower($requirement->format_file)))
             ->map(fn ($format) => ltrim(trim($format), '.'))
@@ -751,7 +987,8 @@ class PmbController extends Controller
         $user = auth()->user();
         abort_unless(
             $document->registration?->candidate?->user_id === $user->id
-                || $user->can('pmb-manage') || $user->can('pmb-review') || $user->can('pmb-access'),
+                || (int) $document->registration?->referral_by === (int) $user->id
+                || $user->can('pmb-manage') || $user->can('pmb-review') || $user->can('pmb-access') || $user->can('pmb-registration-manage'),
             403
         );
         abort_unless(Storage::disk('local')->exists($document->file_path), 404);
@@ -764,7 +1001,8 @@ class PmbController extends Controller
         $user = auth()->user();
         abort_unless(
             $document->registration?->candidate?->user_id === $user->id
-                || $user->can('pmb-manage') || $user->can('pmb-review') || $user->can('pmb-access'),
+                || (int) $document->registration?->referral_by === (int) $user->id
+                || $user->can('pmb-manage') || $user->can('pmb-review') || $user->can('pmb-access') || $user->can('pmb-registration-manage'),
             403
         );
         abort_unless(Storage::disk('local')->exists($document->file_path), 404);
@@ -1208,8 +1446,6 @@ class PmbController extends Controller
             'is_active' => ['required', 'boolean'],
         ]);
 
-        abort_unless(Fee::where('period_id', $data['period_id'])->where('path_id', $data['path_id'])->exists(), 422, 'Atur biaya untuk kombinasi periode dan jalur ini terlebih dahulu.');
-
         PeriodPathSchedule::updateOrCreate(
             ['period_id' => $data['period_id'], 'path_id' => $data['path_id']],
             ['tanggal_mulai' => $data['tanggal_mulai'], 'tanggal_selesai' => $data['tanggal_selesai'], 'is_active' => $data['is_active']]
@@ -1303,6 +1539,45 @@ class PmbController extends Controller
         return $this->mutationResponse($request, 'Data pendaftar berhasil diperbarui.');
     }
 
+    public function assignRegistrationReferral(Request $request, int $registrationId)
+    {
+        $data = $request->validate([
+            'referral_id' => ['nullable', 'exists:pmb_referrals,id'],
+            'apply_marketing_spp' => ['nullable', 'boolean'],
+        ]);
+
+        $registration = Registration::findOrFail($registrationId);
+        $referral = ! empty($data['referral_id']) ? Referral::with('owner')->find($data['referral_id']) : null;
+
+        $updatePayload = [
+            'referral_id' => $referral?->id,
+            'referral_by' => $referral?->owner_id,
+        ];
+
+        if ($request->boolean('apply_marketing_spp') && $referral) {
+            $fee = Fee::where('period_id', $registration->period_id)
+                ->where('path_id', $registration->path_id)
+                ->where('program_id', $registration->prodi_id_1)
+                ->first();
+            if ($fee) {
+                $customSpp = ReferralSppRate::where('referral_id', $referral->id)
+                    ->where('fee_id', $fee->id)
+                    ->value('nominal_spp');
+                if ($customSpp !== null) {
+                    $updatePayload['nominal_spp'] = $customSpp;
+                }
+            }
+        }
+
+        $registration->update($updatePayload);
+
+        $targetLabel = $referral
+            ? ($referral->owner?->name ?? $referral->marketing_name).' ('.$referral->kode_referral.')'
+            : 'Tanpa Referral / Mandiri';
+
+        return $this->mutationResponse($request, "Pendaftar berhasil dipindahkan ke marketing: {$targetLabel}.");
+    }
+
     public function destroyRegistration(Request $request, int $registrationId)
     {
         $registration = Registration::with('payments')->findOrFail($registrationId);
@@ -1363,10 +1638,12 @@ class PmbController extends Controller
         $candidateUserId = $payment->registration->candidate->user_id;
         abort_unless(
             (int) $candidateUserId === (int) auth()->id()
+                || (int) $payment->registration->referral_by === (int) auth()->id()
                 || auth()->user()->can('pmb-access')
                 || auth()->user()->can('pmb-payment-review')
                 || auth()->user()->can('pmb-review')
-                || auth()->user()->can('pmb-manage'),
+                || auth()->user()->can('pmb-manage')
+                || auth()->user()->can('pmb-registration-manage'),
             403
         );
         abort_unless(Storage::disk('local')->exists($payment->file_bukti_bayar), 404);

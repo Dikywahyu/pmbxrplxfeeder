@@ -3,6 +3,26 @@
 @push('styles')
 <link rel="stylesheet" href="{{ asset('dist/assets/libs/select2/dist/css/select2.min.css') }}">
 <style>
+    #pmb-student-portal { overflow-x: hidden; max-width: 100%; }
+    #pmb-student-portal .card { max-width: 100%; overflow: hidden; border-radius: 1rem; }
+    #pmb-student-portal .pmb-student-hero { position: relative; overflow: hidden; border: 0; border-radius: 1.15rem; background: linear-gradient(118deg, #2563eb 0%, #6366f1 50%, #ec4899 100%); box-shadow: 0 14px 32px rgba(79, 70, 229, .22); }
+    #pmb-student-portal .pmb-student-hero::before,
+    #pmb-student-portal .pmb-student-hero::after { position: absolute; content: ''; border: 1px solid rgba(255,255,255,.18); border-radius: 50%; pointer-events: none; }
+    #pmb-student-portal .pmb-student-hero::before { width: 280px; height: 280px; right: 5%; top: -180px; }
+    #pmb-student-portal .pmb-student-hero::after { width: 180px; height: 180px; right: -2%; bottom: -120px; background: rgba(255,255,255,.06); }
+    #pmb-student-portal .pmb-hero-ornament { display: grid; width: 62px; height: 62px; flex: 0 0 62px; place-items: center; border: 1px solid rgba(255,255,255,.32); border-radius: 1.1rem; background: rgba(255,255,255,.16); color: #fff; font-size: 1.9rem; backdrop-filter: blur(6px); }
+    #pmb-student-portal .pmb-acting-card { border: 1px solid #d6e4ff; background: linear-gradient(135deg, #f5f8ff 0%, #fff7fc 100%); }
+    #pmb-student-portal .pmb-acting-banner { border: 0; background: linear-gradient(110deg, #0ea5e9, #6366f1); color: #fff; box-shadow: 0 10px 24px rgba(14, 165, 233, .22); }
+    #pmb-student-portal .pmb-roadmap-card { border: 1px solid #e9eef8; background: linear-gradient(150deg, #ffffff 60%, #f7f9ff 100%); }
+    #pmb-student-portal .pmb-roadmap-btn { transition: transform .16s ease, box-shadow .16s ease; min-width: 0; overflow-wrap: anywhere; }
+    #pmb-student-portal .pmb-roadmap-btn:hover { transform: translateY(-2px); box-shadow: 0 8px 18px rgba(31, 49, 81, .08); }
+    #pmb-student-portal .pmb-path-card { border: 1px solid #e8edf6; transition: transform .18s ease, box-shadow .18s ease; }
+    #pmb-student-portal .pmb-path-card:hover { transform: translateY(-3px); box-shadow: 0 12px 26px rgba(42, 65, 115, .1) !important; }
+    #pmb-student-portal .pmb-path-card .card-header-accent { height: 6px; background: linear-gradient(90deg, #3b82f6, #8b5cf6, #ec4899); }
+    #pmb-student-portal .form-control,
+    #pmb-student-portal .form-select,
+    #pmb-student-portal .select2-container { max-width: 100%; }
+    #pmb-student-portal .d-flex > * { min-width: 0; }
     .pmb-select2-wrap .select2-container { width:100%!important; }
     .pmb-select2-wrap .select2-container .select2-selection--single { height:38px; border:1px solid #dfe5ef; border-radius:.375rem; }
     .pmb-select2-wrap .select2-container--default .select2-selection--single .select2-selection__rendered { line-height:36px; color:#5a6a85; padding-left:.75rem; }
@@ -16,22 +36,32 @@
     document.addEventListener('DOMContentLoaded', () => {
         if (!window.jQuery || !jQuery.fn.select2) return;
         const $wilayah = jQuery('[data-wilayah-select]');
-        if (!$wilayah.length) return;
-        $wilayah.select2({
-            width: '100%',
-            placeholder: 'Cari nama kecamatan...',
-            allowClear: true,
-            minimumInputLength: 2,
-            ajax: {
-                url: $wilayah.data('ajax-url'),
-                dataType: 'json',
-                delay: 250,
-                data: (params) => ({ q: params.term || '', page: params.page || 1 }),
-                processResults: (data) => data,
-                cache: true,
-            },
-            language: { inputTooShort: () => 'Ketik minimal 2 karakter untuk mencari kecamatan.' },
-        });
+        if ($wilayah.length) {
+            $wilayah.select2({
+                width: '100%',
+                placeholder: 'Cari nama kecamatan...',
+                allowClear: true,
+                minimumInputLength: 2,
+                ajax: {
+                    url: $wilayah.data('ajax-url'),
+                    dataType: 'json',
+                    delay: 250,
+                    data: (params) => ({ q: params.term || '', page: params.page || 1 }),
+                    processResults: (data) => data,
+                    cache: true,
+                },
+                language: { inputTooShort: () => 'Ketik minimal 2 karakter untuk mencari kecamatan.' },
+            });
+        }
+
+        const $actAsSelect = jQuery('[data-act-as-select]');
+        if ($actAsSelect.length) {
+            $actAsSelect.select2({
+                width: '100%',
+                placeholder: 'Cari nama, NIK, atau email mahasiswa...',
+                allowClear: true,
+            });
+        }
 
         document.querySelectorAll('[data-income-select]').forEach((select) => {
             const syncIncomeName = () => {
@@ -46,13 +76,94 @@
 @endpush
 
 @section('content')
-<div class="container-fluid">
-    <div class="card bg-primary-subtle shadow-none mb-4">
-        <div class="card-body px-4 py-3">
-            <h4 class="fw-semibold mb-1">Penerimaan Mahasiswa Baru</h4>
-            <p class="mb-0 text-muted">Daftar, kirim bukti pembayaran, dan pantau proses penerimaan Anda.</p>
+<div class="container-fluid" id="pmb-student-portal">
+    <div class="card pmb-student-hero mb-4">
+        <div class="card-body px-4 py-4 position-relative" style="z-index:1">
+            <div class="d-flex flex-wrap align-items-center justify-content-between gap-3">
+                <div class="d-flex align-items-center gap-3">
+                    <span class="pmb-hero-ornament"><i class="ti ti-school"></i></span>
+                    <div>
+                        <span class="d-inline-block text-uppercase fw-bold small mb-1" style="color:rgba(255,255,255,.82);letter-spacing:.12em;font-size:.7rem;">Portal Calon Mahasiswa</span>
+                        <h4 class="fw-bold text-white mb-1">Penerimaan Mahasiswa Baru</h4>
+                        <p class="mb-0" style="color:rgba(255,255,255,.86);">Lengkapi biodata, pilih jalur pendaftaran, unggah berkas, dan pantau hasil seleksi Anda.</p>
+                    </div>
+                </div>
+                <div class="d-flex flex-wrap gap-2">
+                    <span class="badge bg-white bg-opacity-25 text-white rounded-pill px-3 py-2 fw-semibold">
+                        <i class="ti ti-sparkles me-1"></i>Universitas Cipta Wacana
+                    </span>
+                </div>
+            </div>
         </div>
     </div>
+
+    @if($isActingAsCandidate ?? false)
+        <div class="card pmb-acting-banner mb-4">
+            <div class="card-body px-4 py-3 d-flex flex-wrap align-items-center justify-content-between gap-3">
+                <div class="d-flex align-items-center gap-3">
+                    <span class="rounded-circle bg-white bg-opacity-25 d-grid" style="width:42px;height:42px;place-items:center"><i class="ti ti-user-check fs-5 text-white"></i></span>
+                    <div>
+                        <div class="small fw-semibold" style="color:rgba(255,255,255,.85)">Mode Operator / Marketing Aktif</div>
+                        <div class="fw-bold text-white">Anda sedang berperan sebagai Mahasiswa: {{ $actingTargetName }} <span class="fw-normal opacity-75">({{ $actingTargetEmail ?: 'Belum ada email' }})</span></div>
+                    </div>
+                </div>
+                <form method="POST" action="{{ route('pmb.act-as.stop') }}">
+                    @csrf
+                    <button type="submit" class="btn btn-light btn-sm rounded-pill px-3 fw-semibold text-primary">
+                        <i class="ti ti-logout me-1"></i>Kembali ke Akun Sendiri
+                    </button>
+                </form>
+            </div>
+        </div>
+    @endif
+
+    @if(($canActAsAnyCandidate ?? false) || ($canActAsReferralCandidate ?? false))
+        <div class="card pmb-acting-card shadow-sm mb-4">
+            <div class="card-body p-3 p-md-4">
+                <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-3">
+                    <div>
+                        <h6 class="fw-bold text-primary mb-1">
+                            <i class="ti ti-users-group me-1"></i>
+                            {{ ($canActAsAnyCandidate ?? false) ? 'Mode Petugas / Admin: Login Sebagai Mahasiswa' : 'Mode Marketing: Berperan Sebagai Mahasiswa Referral Anda' }}
+                        </h6>
+                        <p class="small text-muted mb-0">
+                            {{ ($canActAsAnyCandidate ?? false)
+                                ? 'Pilih calon mahasiswa untuk membantu mengisi biodata, memilih jalur, mengunggah berkas, atau mengirim bukti bayar langsung dari halaman ini.'
+                                : 'Pilih calon mahasiswa yang menjadi referral Anda untuk membantu melengkapi pendaftaran mereka di menu Penerimaan Mahasiswa Baru.' }}
+                        </p>
+                    </div>
+                    <span class="badge bg-primary-subtle text-primary rounded-pill px-3 py-2">{{ $actableCandidates->count() }} Mahasiswa Tersedia</span>
+                </div>
+                @if($actableCandidates->isNotEmpty())
+                    <form method="POST" action="{{ route('pmb.act-as.start') }}" class="row g-2 align-items-end">
+                        @csrf
+                        <div class="col-12 col-md-9 pmb-select2-wrap">
+                            <select class="form-select" name="candidate_id" data-act-as-select required>
+                                <option value="">Pilih mahasiswa...</option>
+                                @foreach($actableCandidates as $actCandidate)
+                                    @php($latestReg = $actCandidate->registrations->first())
+                                    <option value="{{ $actCandidate->id }}" @selected(($isActingAsCandidate ?? false) && $candidate?->id === $actCandidate->id)>
+                                        {{ $actCandidate->nama_mahasiswa }}
+                                        @if($actCandidate->nik) · NIK: {{ $actCandidate->nik }} @endif
+                                        @if($latestReg) · {{ $latestReg->nomor_pendaftaran }} ({{ $latestReg->program1?->nama_prodi ?? 'Belum pilih prodi' }}) @endif
+                                    </option>
+                                @endforeach
+                            </select>
+                        </div>
+                        <div class="col-12 col-md-3">
+                            <button type="submit" class="btn btn-primary w-100 rounded-pill">
+                                <i class="ti ti-login me-1"></i>Masuk sbg Mahasiswa
+                            </button>
+                        </div>
+                    </form>
+                @else
+                    <div class="alert alert-light border mb-0 small text-muted">
+                        Belum ada data mahasiswa {{ ($canActAsAnyCandidate ?? false) ? 'yang terdaftar' : 'referral Anda' }} saat ini.
+                    </div>
+                @endif
+            </div>
+        </div>
+    @endif
 
     @if(session('success'))
     <div class="alert alert-success" data-app-toast>{{ session('success') }}</div>
@@ -85,19 +196,19 @@
     if ($currentRoadmapStep === false) $currentRoadmapStep = count($roadmap) - 1;
     @endphp
 
-    <div class="card border-0 shadow-sm mb-4">
+    <div class="card pmb-roadmap-card shadow-sm mb-4">
         <div class="card-body p-4">
             <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
                 <div>
-                    <h5 class="mb-1">Roadmap pendaftaran</h5>
+                    <h5 class="mb-1 fw-bold"><i class="ti ti-route me-1 text-primary"></i>Roadmap pendaftaran</h5>
                     <p class="text-muted mb-0">Ikuti tahapan ini sampai proses seleksi selesai.</p>
                 </div>
-                <span class="badge {{ $profileComplete ? 'bg-success-subtle text-success' : 'bg-warning-subtle text-warning' }}">{{ $profileComplete ? 'Progres tersimpan' : 'Mulai dari data diri' }}</span>
+                <span class="badge rounded-pill px-3 py-2 {{ $profileComplete ? 'bg-success-subtle text-success' : 'bg-warning-subtle text-warning' }}">{{ $profileComplete ? 'Progres tersimpan' : 'Mulai dari data diri' }}</span>
             </div>
             <div class="row g-2">
                 @foreach($roadmap as $index => $step)
                 <div class="col-12 col-sm-6 col-xl">
-                    <button type="button" data-roadmap-go="{{ $index }}" class="btn text-start d-flex align-items-center gap-2 h-100 w-100 rounded border p-3 {{ $step['done'] ? 'border-success bg-success-subtle' : ($currentRoadmapStep === $index ? 'border-primary bg-primary-subtle' : 'bg-light') }}">
+                    <button type="button" data-roadmap-go="{{ $index }}" class="btn pmb-roadmap-btn text-start d-flex align-items-center gap-2 h-100 w-100 rounded-3 border p-3 {{ $step['done'] ? 'border-success bg-success-subtle' : ($currentRoadmapStep === $index ? 'border-primary bg-primary-subtle' : 'bg-light') }}">
                         <span class="rounded-circle d-inline-flex align-items-center justify-content-center flex-shrink-0 {{ $step['done'] ? 'bg-success text-white' : ($currentRoadmapStep === $index ? 'bg-primary text-white' : 'bg-white text-muted border') }}" style="width:30px;height:30px">{{ $step['done'] ? '✓' : $index + 1 }}</span>
                         <span class="small fw-semibold text-dark">{{ $step['title'] }}</span>
                     </button>
@@ -111,7 +222,7 @@
                 @elseif($admissionCards->isNotEmpty())
                 Biodata tersimpan. Pilih kartu jalur pada langkah berikutnya untuk membuat pendaftaran.
                 @else
-                Biodata tersimpan. Kartu jalur akan muncul saat periode dan jadwal jalurnya dibuka serta biaya pendaftaran tersedia.
+                Biodata tersimpan. Kartu jalur akan muncul saat periode dan jadwal jalurnya dibuka.
                 @endif
             </div>
             @endif
@@ -129,7 +240,7 @@
                     <div class="col-12">
                         <h6 class="text-primary mb-0">Identitas dan kelahiran</h6>
                     </div>
-                    <div class="col-md-4"><label class="form-label">Nama lengkap sesuai identitas</label><input class="form-control" name="nama_mahasiswa" value="{{ old('nama_mahasiswa', $candidate->nama_mahasiswa ?? auth()->user()->name) }}" required maxlength="255"></div>
+                    <div class="col-md-4"><label class="form-label">Nama lengkap sesuai identitas</label><input class="form-control" name="nama_mahasiswa" value="{{ old('nama_mahasiswa', $candidate->nama_mahasiswa ?? (($isActingAsCandidate ?? false) ? $actingTargetName : auth()->user()->name)) }}" required maxlength="255"></div>
                     <div class="col-md-4"><label class="form-label">NIK</label><input class="form-control" name="nik" value="{{ old('nik', $candidate->nik ?? '') }}" inputmode="numeric" maxlength="16" placeholder="16 angka"></div>
                     <div class="col-md-4"><label class="form-label">NISN</label><input class="form-control" name="nisn" value="{{ old('nisn', $candidate->nisn ?? '') }}"></div>
                     <div class="col-md-3"><label class="form-label">NPWP</label><input class="form-control" name="npwp" value="{{ old('npwp', $candidate->npwp ?? '') }}"></div>
@@ -156,7 +267,7 @@
                     <div class="col-md-4"><label class="form-label">Kode negara</label><input class="form-control" name="id_negara" value="{{ old('id_negara', $candidate->id_negara ?? 'ID') }}" maxlength="5"></div>
                     <div class="col-md-4"><label class="form-label">Nomor HP</label><input class="form-control" name="handphone" value="{{ old('handphone', $candidate->handphone ?? '') }}"></div>
                     <div class="col-md-4"><label class="form-label">Telepon</label><input class="form-control" name="telepon" value="{{ old('telepon', $candidate->telepon ?? '') }}"></div>
-                    <div class="col-md-4"><label class="form-label">Email</label><input class="form-control" value="{{ auth()->user()->email }}" readonly><small class="text-muted">Mengikuti email akun.</small></div>
+                    <div class="col-md-4"><label class="form-label">Email</label><input class="form-control" value="{{ $actingTargetEmail ?? auth()->user()->email }}" readonly><small class="text-muted">Mengikuti email akun.</small></div>
 
                     <div class="col-12 mt-4">
                         <h6 class="text-primary mb-0">Data KIP dan kesejahteraan</h6>
@@ -206,7 +317,7 @@
                         <div class="alert alert-light border mb-0 small">Data akademik, berkas KTP, dan status sinkronisasi dikelola sistem/admin agar tidak berubah tanpa proses verifikasi.</div>
                     </div>
                 </div>
-                <div class="d-flex flex-wrap align-items-center gap-3 mt-3"><button class="btn btn-primary" type="submit"><i class="ti ti-device-floppy me-1"></i>Simpan data diri</button><span class="small text-muted">Email akun: {{ auth()->user()->email }}</span></div>
+                <div class="d-flex flex-wrap align-items-center gap-3 mt-3"><button class="btn btn-primary" type="submit"><i class="ti ti-device-floppy me-1"></i>Simpan data diri</button><span class="small text-muted">Email akun: {{ $actingTargetEmail ?? auth()->user()->email }}</span></div>
             </form>
         </div>
     </div>
@@ -224,7 +335,8 @@
                 @foreach($admissionCards as $card)
                 @php($selectedRegistration = $registrations->first(fn($registration) => (string) $registration->path_id === (string) $card['path']->id))
                 <div class="col-md-6 col-xl-4">
-                    <div class="card h-100 border shadow-sm {{ (string) $card['path']->id === $selectedPathId ? 'border-danger border-2' : '' }}">
+                    <div class="card h-100 pmb-path-card shadow-sm {{ (string) $card['path']->id === $selectedPathId ? 'border-danger border-2' : '' }}">
+                        <div class="card-header-accent"></div>
                         <div class="card-body d-flex flex-column">
                             <div class="d-flex align-items-start justify-content-between gap-2 mb-2">
                                 <h5 class="card-title mb-0">{{ $card['path']->nama_jalur }}</h5><span class="badge {{ (string) $card['path']->id === $selectedPathId ? 'bg-danger' : 'bg-primary-subtle text-primary' }}">{{ (string) $card['path']->id === $selectedPathId ? 'Jalur dipilih' : $card['options']->count().' pilihan' }}</span>
@@ -247,7 +359,7 @@
                                 <select class="form-select mb-2" data-admission-program required disabled>
                                     <option value="">Pilih periode terlebih dahulu</option>
                                     @foreach($card['options'] as $option)
-                                    <option value="{{ $option['program_id'] }}" data-period="{{ $option['period_id'] }}" data-amount="{{ $option['amount'] }}" data-spp="{{ $option['amount_spp'] }}" @selected($selectedPathId === '' && $selectedRegistration && (string) $selectedRegistration->period_id === (string) $option['period_id'] && (string) $selectedRegistration->prodi_id_1 === (string) $option['program_id'])>{{ $option['program_name'] }}</option>
+                                    <option value="{{ $option['program_id'] }}" data-period="{{ $option['period_id'] }}" data-fee-configured="{{ $option['fee_configured'] ? '1' : '0' }}" data-amount="{{ $option['amount'] ?? '' }}" data-spp="{{ $option['amount_spp'] ?? '' }}" @selected($selectedPathId === '' && $selectedRegistration && (string) $selectedRegistration->period_id === (string) $option['period_id'] && (string) $selectedRegistration->prodi_id_1 === (string) $option['program_id'])>{{ $option['program_name'] }}</option>
                                     @endforeach
                                 </select>
                                 <div class="alert alert-info py-2 small mb-3" data-admission-fee>Pilih program untuk melihat biaya pendaftaran dan SPP per semester.</div>
@@ -294,7 +406,7 @@
                             <span class="badge bg-primary-subtle text-primary align-self-start">{{ str_replace('_', ' ', ucfirst($registration->status)) }}</span>
                         </div>
 
-                        @foreach($registration->payments as $payment)
+                        @forelse($registration->payments as $payment)
                         <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 border-top pt-3 mt-3" data-roadmap-panel="3" @if($currentRoadmapStep !==3) hidden @endif>
                             <div class="w-100"><strong>{{ $registration->nomor_pendaftaran }}</strong></div>
                             <div>
@@ -314,7 +426,11 @@
                             </form>
                             @endif
                         </div>
-                        @endforeach
+                        @empty
+                        <div class="alert alert-info border-0 mt-3 mb-0" data-roadmap-panel="3" @if($currentRoadmapStep !==3) hidden @endif>
+                            <strong>{{ $registration->nomor_pendaftaran }}</strong> — Tagihan biaya pendaftaran belum ditetapkan oleh Admin PMB. Anda tetap dapat melengkapi berkas persyaratan terlebih dahulu.
+                        </div>
+                        @endforelse
 
                         @if($registration->path?->documentRequirements?->isNotEmpty())
                         <div class="border-top pt-3 mt-3" data-roadmap-panel="2" @if($currentRoadmapStep !==2) hidden @endif>
@@ -357,11 +473,7 @@
         const panels = document.querySelectorAll('[data-roadmap-panel]');
         const tracking = document.getElementById('registration-tracking');
         const roadmapButtons = document.querySelectorAll('[data-roadmap-go]');
-        let activeStep = {
-            {
-                (int) $currentRoadmapStep
-            }
-        };
+        let activeStep = {{ (int) $currentRoadmapStep }};
 
         const showStep = (step) => {
             activeStep = Number(step);
@@ -413,9 +525,15 @@
             const updateFee = () => {
                 const option = programChoice.selectedOptions[0];
                 program.value = option?.value ?? '';
-                feeLabel.textContent = option?.dataset.amount ?
-                    `Biaya pendaftaran: Rp ${new Intl.NumberFormat('id-ID').format(Number(option.dataset.amount))} · SPP per semester: Rp ${new Intl.NumberFormat('id-ID').format(Number(option.dataset.spp || 0))}` :
-                    'Pilih program studi untuk melihat biaya pendaftaran dan SPP per semester.';
+                if (!option || !option.value) {
+                    feeLabel.textContent = 'Pilih program studi untuk melihat biaya pendaftaran dan SPP per semester.';
+                    return;
+                }
+                if (option.dataset.feeConfigured === '0') {
+                    feeLabel.textContent = 'Biaya pendaftaran & SPP belum ditetapkan Admin (Pendaftaran tetap dapat dilakukan).';
+                    return;
+                }
+                feeLabel.textContent = `Biaya pendaftaran: Rp ${new Intl.NumberFormat('id-ID').format(Number(option.dataset.amount || 0))} · SPP per semester: Rp ${new Intl.NumberFormat('id-ID').format(Number(option.dataset.spp || 0))}`;
             };
             periodChoice.addEventListener('change', () => updatePrograms(false));
             programChoice.addEventListener('change', updateFee);

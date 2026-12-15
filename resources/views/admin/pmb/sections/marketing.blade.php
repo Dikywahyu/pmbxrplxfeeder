@@ -212,11 +212,18 @@
                                     <button type="button" class="btn btn-sm {{ $documentsNeedingFix || $paymentsRejected ? 'btn-outline-danger' : 'btn-outline-secondary' }}" data-marketing-registration-detail data-detail-url="{{ route('admin.pmb.marketing.registrations.show', $registration->id) }}" data-focus-tab="{{ $paymentsRejected ? 'marketing-detail-payments' : ($documentsNeedingFix ? 'marketing-detail-documents' : '') }}"><i class="ti {{ $documentsNeedingFix || $paymentsRejected ? 'ti-alert-triangle' : 'ti-user-search' }} me-1"></i>Detail @if($documentsNeedingFix)<span class="badge bg-danger ms-1">{{ $documentsNeedingFix }} berkas perlu perbaikan</span>@endif @if($paymentsRejected)<span class="badge bg-warning text-dark ms-1">{{ $paymentsRejected }} pembayaran ditolak</span>@endif</button>
                                 </td>
                                 <td>
-                                    @if($claim && ! $claim->claimed_at && ! $registration->candidate?->user_id)
-                                        <button type="button" class="btn btn-sm btn-outline-primary" data-marketing-claim-link data-link-url="{{ route('admin.pmb.marketing.registrations.claim-link', $registration->id) }}"><i class="ti ti-link me-1"></i>Buat link klaim</button>
-                                    @else
-                                        <span class="text-muted">—</span>
-                                    @endif
+                                    <div class="d-flex flex-wrap gap-1">
+                                        @if($registration->candidate_id)
+                                            <a href="{{ route('pmb.index', ['act_as_candidate' => $registration->candidate_id]) }}" class="btn btn-sm btn-light-success text-success" title="Berperan sebagai mahasiswa referral ini di menu PMB">
+                                                <i class="ti ti-login me-1"></i>Masuk sbg Mhs
+                                            </a>
+                                        @endif
+                                        @if($claim && ! $claim->claimed_at && ! $registration->candidate?->user_id)
+                                            <button type="button" class="btn btn-sm btn-outline-primary" data-marketing-claim-link data-link-url="{{ route('admin.pmb.marketing.registrations.claim-link', $registration->id) }}"><i class="ti ti-link me-1"></i>Buat link klaim</button>
+                                        @elseif(!$registration->candidate_id)
+                                            <span class="text-muted">—</span>
+                                        @endif
+                                    </div>
                                 </td>
                             </tr>
                         @endforeach

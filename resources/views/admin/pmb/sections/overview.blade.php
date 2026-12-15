@@ -37,6 +37,75 @@
     </div>
 </div>
 
+@can('pmb-manage')
+<div class="card border-0 shadow-sm mb-4 pmb-roadmap-banner overflow-hidden">
+    <div class="card-body p-4 position-relative" style="z-index:1">
+        <div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-3">
+            <div class="d-flex align-items-center gap-3">
+                <span class="pmb-roadmap-badge-icon"><i class="ti ti-map-2"></i></span>
+                <div>
+                    <h5 class="mb-1 fw-bold">Roadmap Setup Periode Baru</h5>
+                    <p class="text-muted small mb-0">Panduan alur pengaturan periode baru dari awal sampai siap menerima pendaftar (jalur bisa dibuka walau biaya belum ditetapkan).</p>
+                </div>
+            </div>
+            <a href="{{ route('admin.pmb.section', ['section' => 'periods']) }}" class="btn btn-primary rounded-pill px-4">
+                <i class="ti ti-wand me-1"></i> Buka Wizard Periode Baru
+            </a>
+        </div>
+        <div class="row g-3">
+            <div class="col-12 col-sm-6 col-lg-3">
+                <a href="{{ route('admin.pmb.section', ['section' => 'periods']) }}" class="text-decoration-none">
+                    <div class="pmb-roadmap-step {{ $activePeriod ? 'is-done' : 'is-pending' }} h-100 p-3 rounded-3">
+                        <div class="d-flex align-items-center justify-content-between mb-2">
+                            <span class="pmb-step-pill">Langkah 1</span>
+                            <i class="ti {{ $activePeriod ? 'ti-circle-check-filled text-success' : 'ti-clock text-warning' }} fs-5"></i>
+                        </div>
+                        <h6 class="fw-bold mb-1 text-dark">Buat &amp; Aktifkan Periode</h6>
+                        <p class="small text-muted mb-0">{{ $activePeriod ? 'Aktif: '.$activePeriod->nama_periode : 'Belum ada periode aktif' }}</p>
+                    </div>
+                </a>
+            </div>
+            <div class="col-12 col-sm-6 col-lg-3">
+                <a href="{{ route('admin.pmb.section', ['section' => 'periods']) }}" class="text-decoration-none">
+                    <div class="pmb-roadmap-step {{ $openSchedulesCount > 0 ? 'is-done' : 'is-pending' }} h-100 p-3 rounded-3">
+                        <div class="d-flex align-items-center justify-content-between mb-2">
+                            <span class="pmb-step-pill">Langkah 2</span>
+                            <i class="ti {{ $openSchedulesCount > 0 ? 'ti-circle-check-filled text-success' : 'ti-clock text-warning' }} fs-5"></i>
+                        </div>
+                        <h6 class="fw-bold mb-1 text-dark">Buka Jalur Pendaftaran</h6>
+                        <p class="small text-muted mb-0">{{ $openSchedulesCount }} jalur dibuka (tanpa wajib biaya dulu)</p>
+                    </div>
+                </a>
+            </div>
+            <div class="col-12 col-sm-6 col-lg-3">
+                <a href="{{ route('admin.pmb.section', ['section' => 'fees']) }}" class="text-decoration-none">
+                    <div class="pmb-roadmap-step {{ $configuredFeesCount > 0 ? 'is-done' : 'is-optional' }} h-100 p-3 rounded-3">
+                        <div class="d-flex align-items-center justify-content-between mb-2">
+                            <span class="pmb-step-pill">Langkah 3 (Opsional)</span>
+                            <i class="ti {{ $configuredFeesCount > 0 ? 'ti-circle-check-filled text-success' : 'ti-coins text-info' }} fs-5"></i>
+                        </div>
+                        <h6 class="fw-bold mb-1 text-dark">Tetapkan Biaya &amp; SPP</h6>
+                        <p class="small text-muted mb-0">{{ $configuredFeesCount }} tarif prodi diatur (bisa menyusul)</p>
+                    </div>
+                </a>
+            </div>
+            <div class="col-12 col-sm-6 col-lg-3">
+                <a href="{{ route('admin.pmb.section', ['section' => 'requirements']) }}" class="text-decoration-none">
+                    <div class="pmb-roadmap-step {{ $requirementsCount > 0 ? 'is-done' : 'is-optional' }} h-100 p-3 rounded-3">
+                        <div class="d-flex align-items-center justify-content-between mb-2">
+                            <span class="pmb-step-pill">Langkah 4</span>
+                            <i class="ti {{ $requirementsCount > 0 ? 'ti-circle-check-filled text-success' : 'ti-file-text text-info' }} fs-5"></i>
+                        </div>
+                        <h6 class="fw-bold mb-1 text-dark">Syarat Berkas &amp; Siap</h6>
+                        <p class="small text-muted mb-0">{{ $requirementsCount }} persyaratan dokumen terdaftar</p>
+                    </div>
+                </a>
+            </div>
+        </div>
+    </div>
+</div>
+@endcan
+
 <div class="card pmb-overview-chart mb-0">
     <div class="card-header px-4 py-3">
         <div class="d-flex align-items-center gap-3">

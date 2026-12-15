@@ -48,7 +48,7 @@
  </div>
 <div class="tab-pane fade" id="pmb-fee-schedule-pane" role="tabpanel" aria-labelledby="pmb-fee-schedule-tab">
 <div class="card border-0 shadow-sm mb-4">
-    <div class="card-header bg-transparent d-flex align-items-start gap-2"><span class="d-grid rounded-3 bg-info-subtle text-info flex-shrink-0" style="width:40px;height:40px;place-items:center"><i class="ti ti-calendar-event fs-5"></i></span><div><h5 class="card-title mb-1">Jadwal pembukaan per jalur</h5><small class="text-muted">Atur tanggal buka dan tutup untuk setiap kombinasi periode dan jalur. Jumlah pendaftar ditampilkan pada tabel.</small></div></div>
+    <div class="card-header bg-transparent d-flex align-items-start gap-2"><span class="d-grid rounded-3 bg-info-subtle text-info flex-shrink-0" style="width:40px;height:40px;place-items:center"><i class="ti ti-calendar-event fs-5"></i></span><div><h5 class="card-title mb-1">Jadwal pembukaan per jalur</h5><small class="text-muted">Atur tanggal buka dan tutup untuk setiap kombinasi periode dan jalur (dapat dibuka terlebih dahulu meski biaya belum ditetapkan).</small></div></div>
     <div class="card-body">
         <form method="POST" action="{{ route('admin.pmb.schedules.save') }}" data-ajax-form class="row g-3 align-items-end mb-4">
             @csrf
