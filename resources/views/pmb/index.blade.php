@@ -141,7 +141,7 @@
                             <select class="form-select" name="candidate_id" data-act-as-select required>
                                 <option value="">Pilih mahasiswa...</option>
                                 @foreach($actableCandidates as $actCandidate)
-                                    @php($latestReg = $actCandidate->registrations->first())
+                                    @php $latestReg = $actCandidate->registrations->first(); @endphp
                                     <option value="{{ $actCandidate->id }}" @selected(($isActingAsCandidate ?? false) && $candidate?->id === $actCandidate->id)>
                                         {{ $actCandidate->nama_mahasiswa }}
                                         @if($actCandidate->nik) · NIK: {{ $actCandidate->nik }} @endif
@@ -406,31 +406,33 @@
                             <span class="badge bg-primary-subtle text-primary align-self-start">{{ str_replace('_', ' ', ucfirst($registration->status)) }}</span>
                         </div>
 
-                        @forelse($registration->payments as $payment)
-                        <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 border-top pt-3 mt-3" data-roadmap-panel="3" @if($currentRoadmapStep !==3) hidden @endif>
-                            <div class="w-100"><strong>{{ $registration->nomor_pendaftaran }}</strong></div>
-                            <div>
-                                <strong>Biaya pendaftaran</strong><br>
-                                <span>Rp {{ number_format($payment->nominal_tagihan, 0, ',', '.') }}</span>
-                                <span class="badge bg-secondary-subtle text-secondary ms-1">{{ str_replace('_', ' ', ucfirst($payment->status)) }}</span>
+                        @if($registration->payments->isNotEmpty())
+                            @foreach($registration->payments as $payment)
+                            <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 border-top pt-3 mt-3" data-roadmap-panel="3" @if($currentRoadmapStep !==3) hidden @endif>
+                                <div class="w-100"><strong>{{ $registration->nomor_pendaftaran }}</strong></div>
+                                <div>
+                                    <strong>Biaya pendaftaran</strong><br>
+                                    <span>Rp {{ number_format($payment->nominal_tagihan, 0, ',', '.') }}</span>
+                                    <span class="badge bg-secondary-subtle text-secondary ms-1">{{ str_replace('_', ' ', ucfirst($payment->status)) }}</span>
+                                </div>
+                                @if($payment->file_bukti_bayar)
+                                <a class="btn btn-outline-secondary btn-sm" href="{{ route('pmb.payments.download', $payment->id) }}">Lihat bukti</a>
+                                @endif
+                                @if(in_array($payment->status, ['pending', 'menunggu_verifikasi', 'ditolak'], true) && (float) $payment->nominal_tagihan > 0)
+                                <form method="POST" action="{{ route('pmb.payments.proof', [$registration->id, $payment->id]) }}" enctype="multipart/form-data" class="d-flex flex-wrap gap-2">
+                                    @csrf
+                                    <input class="form-control form-control-sm" type="file" name="bukti_bayar" accept=".pdf,.jpg,.jpeg,.png" required>
+                                    <button class="btn btn-primary btn-sm" type="submit">{{ $payment->file_bukti_bayar ? 'Ganti bukti' : 'Kirim bukti' }}</button>
+                                    <small class="w-100 text-muted">PDF, JPG, JPEG, PNG; maksimal 5 MB.</small>
+                                </form>
+                                @endif
                             </div>
-                            @if($payment->file_bukti_bayar)
-                            <a class="btn btn-outline-secondary btn-sm" href="{{ route('pmb.payments.download', $payment->id) }}">Lihat bukti</a>
-                            @endif
-                            @if(in_array($payment->status, ['pending', 'menunggu_verifikasi', 'ditolak'], true) && (float) $payment->nominal_tagihan > 0)
-                            <form method="POST" action="{{ route('pmb.payments.proof', [$registration->id, $payment->id]) }}" enctype="multipart/form-data" class="d-flex flex-wrap gap-2">
-                                @csrf
-                                <input class="form-control form-control-sm" type="file" name="bukti_bayar" accept=".pdf,.jpg,.jpeg,.png" required>
-                                <button class="btn btn-primary btn-sm" type="submit">{{ $payment->file_bukti_bayar ? 'Ganti bukti' : 'Kirim bukti' }}</button>
-                                <small class="w-100 text-muted">PDF, JPG, JPEG, PNG; maksimal 5 MB.</small>
-                            </form>
-                            @endif
-                        </div>
-                        @empty
-                        <div class="alert alert-info border-0 mt-3 mb-0" data-roadmap-panel="3" @if($currentRoadmapStep !==3) hidden @endif>
-                            <strong>{{ $registration->nomor_pendaftaran }}</strong> — Tagihan biaya pendaftaran belum ditetapkan oleh Admin PMB. Anda tetap dapat melengkapi berkas persyaratan terlebih dahulu.
-                        </div>
-                        @endforelse
+                            @endforeach
+                        @else
+                            <div class="alert alert-info border-0 mt-3 mb-0" data-roadmap-panel="3" @if($currentRoadmapStep !==3) hidden @endif>
+                                <strong>{{ $registration->nomor_pendaftaran }}</strong> — Tagihan biaya pendaftaran belum ditetapkan oleh Admin PMB. Anda tetap dapat melengkapi berkas persyaratan terlebih dahulu.
+                            </div>
+                        @endif
 
                         @if($registration->path?->documentRequirements?->isNotEmpty())
                         <div class="border-top pt-3 mt-3" data-roadmap-panel="2" @if($currentRoadmapStep !==2) hidden @endif>
