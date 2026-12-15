@@ -263,12 +263,34 @@
                                         @endif
                                     </td>
                                     <td>
-                                        @if($latestReg?->referral)
-                                            <span class="badge bg-info-subtle text-info">
-                                                <i class="ti ti-speakerphone me-1"></i>{{ $latestReg->referral->kode_referral }} ({{ $latestReg->referral->owner?->name ?? $latestReg->referral->marketing_name ?? 'Marketing' }})
-                                            </span>
+                                        @if($latestReg && auth()->user()->can('pmb-registration-manage'))
+                                            <button type="button"
+                                                class="btn btn-sm p-0 border-0 bg-transparent text-start"
+                                                data-pmb-assign-referral
+                                                data-assign-url="{{ route('admin.pmb.registrations.referral', $latestReg->id) }}"
+                                                data-student-name="{{ $cand->nama_mahasiswa }}"
+                                                data-current-referral="{{ $latestReg->referral_id ? (string) $latestReg->referral_id : '' }}"
+                                                data-referral-options="{{ json_encode($candReferralOptions) }}"
+                                                title="Klik untuk plotting atau menghapus marketing">
+                                                @if($latestReg->referral)
+                                                    <span class="badge bg-info-subtle text-info">
+                                                        <i class="ti ti-speakerphone me-1"></i>{{ $latestReg->referral->kode_referral }} ({{ $latestReg->referral->owner?->name ?? $latestReg->referral->marketing_name ?? 'Marketing' }})
+                                                        <i class="ti ti-edit ms-1"></i>
+                                                    </span>
+                                                @else
+                                                    <span class="badge bg-light text-primary border border-primary-subtle">
+                                                        Mandiri / Tanpa Marketing <i class="ti ti-edit ms-1"></i>
+                                                    </span>
+                                                @endif
+                                            </button>
                                         @else
-                                            <span class="badge bg-light text-muted border">Mandiri / Tanpa Marketing</span>
+                                            @if($latestReg?->referral)
+                                                <span class="badge bg-info-subtle text-info">
+                                                    <i class="ti ti-speakerphone me-1"></i>{{ $latestReg->referral->kode_referral }} ({{ $latestReg->referral->owner?->name ?? $latestReg->referral->marketing_name ?? 'Marketing' }})
+                                                </span>
+                                            @else
+                                                <span class="badge bg-light text-muted border">Mandiri / Tanpa Marketing</span>
+                                            @endif
                                         @endif
                                         @if($isInputByMarketing)
                                             <div class="mt-1">

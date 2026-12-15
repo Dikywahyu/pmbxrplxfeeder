@@ -252,9 +252,9 @@
             </div>
             <div class="modal-body">
                 <div class="mb-3">
-                    <label class="form-label fw-semibold" for="pmb-assign-referral-select">Pilih Marketing / Kode Referral</label>
+                    <label class="form-label fw-semibold" for="pmb-assign-referral-select">Pilih Marketing / Hapus Marketing</label>
                     <select class="form-select" id="pmb-assign-referral-select" name="referral_id"></select>
-                    <small class="text-muted">Gunakan ini bila marketing mengklaim mahasiswa tersebut adalah hasil rekrutmennya.</small>
+                    <small class="text-muted">Pilih marketing untuk plotting referral, atau pilih <strong>Tanpa Referral / Mandiri</strong> untuk menghapus marketing dari mahasiswa ini.</small>
                 </div>
                 <div class="form-check">
                     <input class="form-check-input" type="checkbox" id="pmb-assign-apply-spp" name="apply_marketing_spp" value="1" checked>
