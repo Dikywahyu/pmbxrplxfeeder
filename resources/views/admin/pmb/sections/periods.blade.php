@@ -203,7 +203,7 @@
                                     </tr>
                                 </thead>
                                 <tbody>
-                                    @php($feeIdx = 0)
+                                    @php $feeIdx = 0; @endphp
                                     @foreach($paths as $path)
                                         @foreach($programs as $program)
                                             <tr class="wizard-fee-row" data-path-id="{{ $path->id }}">
@@ -218,7 +218,7 @@
                                                     <input type="number" class="form-control form-control-sm wizard-fee-spp" name="fees[{{ $feeIdx }}][nominal_spp]" min="0" step="1000" placeholder="Kosongkan jika belum">
                                                 </td>
                                             </tr>
-                                            @php($feeIdx++)
+                                            @php $feeIdx++; @endphp
                                         @endforeach
                                     @endforeach
                                 </tbody>
@@ -269,11 +269,13 @@
                             <td class="fw-semibold">{{ $period->nama_periode }}</td>
                             <td>{{ $period->tanggal_mulai->format('d/m/Y') }} – {{ $period->tanggal_selesai->format('d/m/Y') }}</td>
                             <td>
-                                @forelse($periodSchedules as $sched)
-                                    <span class="badge bg-info-subtle text-info me-1 mb-1">{{ $sched->path?->nama_jalur }}</span>
-                                @empty
+                                @if($periodSchedules->isNotEmpty())
+                                    @foreach($periodSchedules as $sched)
+                                        <span class="badge bg-info-subtle text-info me-1 mb-1">{{ $sched->path?->nama_jalur }}</span>
+                                    @endforeach
+                                @else
                                     <span class="text-muted small">Belum ada jalur dibuka</span>
-                                @endforelse
+                                @endif
                             </td>
                             <td>
                                 @if($periodFeesCount > 0)
