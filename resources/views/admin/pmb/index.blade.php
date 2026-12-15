@@ -1481,11 +1481,120 @@
         });
     });
 
+    const escapeHtml = (value) => String(value ?? '').replace(/[&<>"']/g, (char) => ({
+        '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;',
+    }[char]));
+
+    const clearMarketingFormErrors = (form) => {
+        form.querySelectorAll('.is-invalid').forEach((el) => el.classList.remove('is-invalid'));
+        form.querySelectorAll('[data-marketing-field-error], [data-marketing-error-banner]').forEach((el) => el.remove());
+    };
+
+    const resolveMarketingFieldElement = (form, fieldName) => {
+        const bracketName = fieldName.includes('.')
+            ? fieldName.replace(/\.([^.]+)/g, '[$1]')
+            : fieldName;
+        return form.querySelector(`[name="${CSS.escape(bracketName)}"]`)
+            || form.querySelector(`[name="${CSS.escape(fieldName)}"]`);
+    };
+
+    const formatMarketingLabel = (form, element, fallback) => {
+        const label = element.id ? form.querySelector(`label[for="${CSS.escape(element.id)}"]`) : null;
+        return (label?.textContent || fallback || 'Kolom ini').replace(/\s*\*\s*$/, '').trim();
+    };
+
+    const showMarketingFormErrors = (form, fieldErrors = {}, fallbackMessage = 'Periksa kembali isian form yang ditandai.') => {
+        clearMarketingFormErrors(form);
+        const allMessages = [];
+        let firstInvalidElement = null;
+
+        Object.entries(fieldErrors).forEach(([fieldName, rawMessages]) => {
+            const messages = Array.isArray(rawMessages) ? rawMessages : [String(rawMessages)];
+            const messageText = messages[0];
+            if (!messageText) return;
+
+            const element = resolveMarketingFieldElement(form, fieldName);
+            const labelText = element ? formatMarketingLabel(form, element, fieldName) : fieldName;
+            allMessages.push(element
+                ? `<strong>${escapeHtml(labelText)}:</strong> ${escapeHtml(messageText)}`
+                : escapeHtml(messageText));
+
+            if (element) {
+                element.classList.add('is-invalid');
+                const details = element.closest('details');
+                if (details) details.open = true;
+
+                const feedbackNote = document.createElement('div');
+                feedbackNote.className = 'invalid-feedback d-block';
+                feedbackNote.dataset.marketingFieldError = 'true';
+                feedbackNote.textContent = messageText;
+                element.insertAdjacentElement('afterend', feedbackNote);
+
+                if (!firstInvalidElement) firstInvalidElement = element;
+            }
+        });
+
+        if (allMessages.length === 0 && fallbackMessage) {
+            allMessages.push(escapeHtml(fallbackMessage));
+        }
+
+        const banner = document.createElement('div');
+        banner.className = 'col-12';
+        banner.dataset.marketingErrorBanner = 'true';
+        const listItems = allMessages.map((item) => `<li>${item}</li>`).join('');
+        banner.innerHTML = `<div class="alert alert-danger border-danger mb-0"><div class="fw-semibold mb-1"><i class="ti ti-alert-circle me-1"></i>Terdapat kesalahan pada form input calon mahasiswa:</div><ul class="mb-0 ps-3 small">${listItems}</ul></div>`;
+        form.prepend(banner);
+
+        if (firstInvalidElement) {
+            firstInvalidElement.scrollIntoView({ behavior: 'smooth', block: 'center' });
+            window.setTimeout(() => firstInvalidElement.focus({ preventScroll: true }), 200);
+        } else {
+            banner.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        }
+
+        if (window.Swal) {
+            Swal.fire({
+                icon: 'error',
+                title: 'Data belum lengkap / tidak valid',
+                html: `<ul class="text-start small mb-0 ps-3">${listItems}</ul>`,
+                confirmButtonText: 'Perbaiki',
+            });
+        } else {
+            message(fallbackMessage, true);
+        }
+    };
+
     root.addEventListener('submit', async (event) => {
         const form = event.target.closest('[data-marketing-registration-form]');
         if (!form) return;
 
         event.preventDefault();
+        clearMarketingFormErrors(form);
+
+        const clientErrors = {};
+        form.querySelectorAll('input, select, textarea').forEach((element) => {
+            if (element.disabled || !element.name || element.checkValidity()) return;
+            const label = formatMarketingLabel(form, element, element.name);
+            let errorText = element.validationMessage;
+            if (element.validity.valueMissing) {
+                errorText = `${label} wajib diisi.`;
+            } else if (element.name === 'nik' && (element.validity.patternMismatch || element.validity.tooShort)) {
+                errorText = 'NIK harus terdiri dari 16 angka.';
+            } else if (element.validity.tooShort) {
+                errorText = `${label} minimal ${element.minLength} karakter.`;
+            } else if (element.validity.typeMismatch && element.type === 'email') {
+                errorText = 'Format email tidak valid.';
+            } else if (element.validity.rangeOverflow && element.type === 'date') {
+                errorText = `${label} tidak boleh melebihi tanggal yang diizinkan.`;
+            }
+            clientErrors[element.name] = [errorText];
+        });
+
+        if (Object.keys(clientErrors).length > 0) {
+            showMarketingFormErrors(form, clientErrors, 'Lengkapi atau perbaiki kolom yang ditandai merah.');
+            return;
+        }
+
         const submitButton = form.querySelector('[type="submit"]');
         const loadingIndicator = form.querySelector('[data-registration-loading]');
         submitButton.disabled = true;
@@ -1500,17 +1609,35 @@
             });
             const result = await response.json();
             if (!response.ok) {
-                const errors = Object.values(result.errors || {}).flat();
-                throw new Error(errors.join(' ') || result.message || 'Pendaftaran calon mahasiswa gagal dibuat.');
+                showMarketingFormErrors(
+                    form,
+                    result.errors || {},
+                    result.message || 'Pendaftaran calon mahasiswa gagal dibuat.'
+                );
+                submitButton.disabled = false;
+                if (loadingIndicator) loadingIndicator.hidden = true;
+                return;
             }
             await loadSection();
             showMarketingClaimLink(result);
             message(result.message || 'Pendaftar berhasil dibuat.');
         } catch (error) {
-            message(error.message || 'Pendaftaran calon mahasiswa gagal dibuat.', true);
+            showMarketingFormErrors(form, {}, error.message || 'Pendaftaran calon mahasiswa gagal dibuat.');
             submitButton.disabled = false;
             if (loadingIndicator) loadingIndicator.hidden = true;
         }
+    });
+
+    ['input', 'change'].forEach((eventName) => {
+        root.addEventListener(eventName, (event) => {
+            const form = event.target.closest('[data-marketing-registration-form]');
+            if (!form) return;
+            const field = event.target.closest('.is-invalid');
+            if (!field) return;
+            field.classList.remove('is-invalid');
+            const nextNote = field.nextElementSibling;
+            if (nextNote?.dataset.marketingFieldError) nextNote.remove();
+        });
     });
 
     root.addEventListener('change', (event) => {

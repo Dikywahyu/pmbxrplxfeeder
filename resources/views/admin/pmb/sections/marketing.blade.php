@@ -19,7 +19,7 @@
                     @if($fees->isEmpty())
                         <div class="alert alert-warning mb-0">Belum ada kombinasi periode, jadwal jalur, program studi, dan biaya yang sedang dibuka.</div>
                     @else
-                        <form action="{{ route('admin.pmb.marketing.registrations.store') }}" method="POST" enctype="multipart/form-data" class="row g-3" data-marketing-registration-form>
+                        <form action="{{ route('admin.pmb.marketing.registrations.store') }}" method="POST" enctype="multipart/form-data" class="row g-3" data-marketing-registration-form novalidate>
                             @csrf
                             @php($marketingRequiredBio = [
                                 ['nama_mahasiswa', 'Nama lengkap sesuai identitas', 'text', 255],
