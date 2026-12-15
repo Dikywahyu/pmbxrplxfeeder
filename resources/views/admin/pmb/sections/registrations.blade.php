@@ -317,18 +317,23 @@
                                     <td class="text-end text-nowrap">
                                         <div class="d-inline-flex flex-wrap gap-1 justify-content-end">
                                             @if($latestReg && auth()->user()->can('pmb-registration-manage'))
-                                                <button type="button" class="btn btn-sm btn-light-info text-info" data-pmb-assign-referral data-assign-url="{{ route('admin.pmb.registrations.referral', $latestReg->id) }}" data-student-name="{{ $cand->nama_mahasiswa }}" data-current-referral="{{ $latestReg->referral_id ? (string) $latestReg->referral_id : '' }}" data-referral-options="{{ json_encode($candReferralOptions) }}" title="Alihkan atau plotting ke marketing tertentu">
-                                                    <i class="ti ti-arrows-exchange me-1"></i>Alihkan Marketing
+                                                <button type="button" class="pmb-mini-btn pmb-mini-info" data-pmb-assign-referral data-assign-url="{{ route('admin.pmb.registrations.referral', $latestReg->id) }}" data-student-name="{{ $cand->nama_mahasiswa }}" data-current-referral="{{ $latestReg->referral_id ? (string) $latestReg->referral_id : '' }}" data-referral-options="{{ json_encode($candReferralOptions) }}" title="Plotting atau alihkan ke marketing">
+                                                    <i class="ti ti-arrows-exchange"></i><span>Plotting</span>
                                                 </button>
+                                                @if($latestReg->referral_id)
+                                                    <button type="button" class="pmb-mini-btn pmb-mini-warn" data-pmb-clear-referral data-assign-url="{{ route('admin.pmb.registrations.referral', $latestReg->id) }}" data-student-name="{{ $cand->nama_mahasiswa }}" title="Tiadakan / hapus marketing (jadikan Mandiri)">
+                                                        <i class="ti ti-user-off"></i><span>Tiadakan</span>
+                                                    </button>
+                                                @endif
                                             @endif
                                             @if(auth()->user()->can('pmb-access') || auth()->user()->can('pmb-manage') || auth()->user()->can('pmb-registration-manage'))
-                                                <a href="{{ route('pmb.index', ['act_as_candidate' => $cand->id]) }}" class="btn btn-sm btn-light-success text-success" title="Login / berperan sebagai mahasiswa ini di menu PMB">
-                                                    <i class="ti ti-login me-1"></i>Masuk sbg Mhs
+                                                <a href="{{ route('pmb.index', ['act_as_candidate' => $cand->id]) }}" class="pmb-mini-btn pmb-mini-success text-decoration-none" title="Login / berperan sebagai mahasiswa ini di menu PMB">
+                                                    <i class="ti ti-login"></i><span>Masuk</span>
                                                 </a>
                                             @endif
                                             @can('pmb-registration-manage')
-                                                <button type="button" class="btn btn-sm btn-light-danger text-danger" data-pmb-delete data-delete-url="{{ route('admin.pmb.candidates.destroy', $cand->id) }}" title="Hapus data diri calon mahasiswa">
-                                                    <i class="ti ti-trash"></i> Hapus
+                                                <button type="button" class="pmb-mini-btn pmb-mini-danger" data-pmb-delete data-delete-url="{{ route('admin.pmb.candidates.destroy', $cand->id) }}" title="Hapus data diri calon mahasiswa" aria-label="Hapus">
+                                                    <i class="ti ti-trash"></i>
                                                 </button>
                                             @endcan
                                         </div>

@@ -153,6 +153,16 @@
     #pmb-content .pmb-step-pill { display: inline-block; padding: .2rem .55rem; border-radius: 999px; background: #eef3ff; color: #3659d8; font-size: .7rem; font-weight: 700; }
     #pmb-content .pmb-wizard-path-card { border-radius: .85rem; transition: border-color .15s ease, background .15s ease; }
     #pmb-content .pmb-wizard-path-card.is-selected { border-color: #4f73f8 !important; background: #f5f8ff; }
+    .pmb-mini-btn { display: inline-flex; align-items: center; gap: .3rem; padding: .32rem .68rem; border: 1px solid transparent; border-radius: 999px; font-size: .75rem; font-weight: 650; line-height: 1.2; cursor: pointer; transition: transform .15s ease, box-shadow .15s ease, background .15s ease; }
+    .pmb-mini-btn:hover { transform: translateY(-1px); box-shadow: 0 4px 10px rgba(30, 48, 88, .1); }
+    .pmb-mini-info { background: #eef6ff; border-color: #cde3ff; color: #0b63ce; }
+    .pmb-mini-info:hover { background: #dcecff; color: #084da3; }
+    .pmb-mini-warn { background: #fff7e6; border-color: #ffe0a3; color: #b76e00; }
+    .pmb-mini-warn:hover { background: #ffedc7; color: #8c5300; }
+    .pmb-mini-success { background: #ebfbf3; border-color: #bcebd4; color: #0f7b4f; }
+    .pmb-mini-success:hover { background: #d6f7e7; color: #0a5c3a; }
+    .pmb-mini-danger { background: #fff0f1; border-color: #ffd0d5; color: #c92a3e; }
+    .pmb-mini-danger:hover { background: #ffe0e4; color: #a11c2d; }
 </style>
 @endpush
 <div class="container-fluid" id="pmb-admin"
@@ -1261,6 +1271,41 @@
                 await navigator.clipboard.writeText(copyButton.dataset.copyLink);
                 message(copyButton.id === 'pmb-marketing-copy-claim' ? 'Link klaim berhasil disalin.' : 'Link referral berhasil disalin.');
             } catch (error) { message('Gagal menyalin link.', true); }
+            return;
+        }
+
+        const clearReferralButton = event.target.closest('[data-pmb-clear-referral]');
+        if (clearReferralButton) {
+            const studentName = clearReferralButton.dataset.studentName || 'mahasiswa ini';
+            const confirmation = await Swal.fire({
+                title: 'Tiadakan marketing?',
+                text: `Mahasiswa "${studentName}" akan dilepas dari marketing dan menjadi Jalur Mandiri / Tanpa Referral.`,
+                icon: 'warning',
+                showCancelButton: true,
+                confirmButtonText: 'Ya, tiadakan',
+                cancelButtonText: 'Batal',
+                confirmButtonColor: '#f59e0b',
+            });
+            if (!confirmation.isConfirmed) return;
+            clearReferralButton.disabled = true;
+            const body = new FormData();
+            body.append('_method', 'PATCH');
+            body.append('referral_id', '');
+            try {
+                const response = await fetch(clearReferralButton.dataset.assignUrl, {
+                    method: 'POST',
+                    body,
+                    headers: { Accept: 'application/json', 'X-Requested-With': 'XMLHttpRequest', 'X-CSRF-TOKEN': csrf },
+                    credentials: 'same-origin',
+                });
+                const result = await response.json();
+                if (!response.ok) throw new Error(result.message || 'Gagal meniadakan marketing.');
+                await loadSection();
+                message(result.message || 'Marketing berhasil ditiadakan.');
+            } catch (error) {
+                message(error.message || 'Gagal meniadakan marketing.', true);
+                clearReferralButton.disabled = false;
+            }
             return;
         }
 
