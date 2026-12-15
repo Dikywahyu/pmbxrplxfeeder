@@ -681,8 +681,11 @@ class PmbController extends Controller
                 'registrations' => fn ($q) => $q->with(['period', 'path', 'program1'])->latest(),
             ])->latest('updated_at')->get();
             $referrals = Referral::with('owner')->where('is_active', true)->orderBy('kode_referral')->get();
+            $periods = Period::orderByDesc('tanggal_mulai')->get();
+            $paths = PmbPath::orderBy('nama_jalur')->get();
+            $programs = StudyProgram::orderBy('nama_prodi')->get();
             return response()->json([
-                'html' => view('admin.pmb.sections.registrations', compact('registrations', 'candidates', 'referrals'))->render(),
+                'html' => view('admin.pmb.sections.registrations', compact('registrations', 'candidates', 'referrals', 'periods', 'paths', 'programs'))->render(),
             ]);
         }
 
@@ -1589,12 +1592,49 @@ class PmbController extends Controller
         $registration = Registration::findOrFail($registrationId);
         $referral = ! empty($data['referral_id']) ? Referral::with('owner')->find($data['referral_id']) : null;
 
+        $this->applyReferralToRegistration($registration, $referral, $request->boolean('apply_marketing_spp'));
+
+        $targetLabel = $referral
+            ? ($referral->owner?->name ?? $referral->marketing_name).' ('.$referral->kode_referral.')'
+            : 'Tanpa Referral / Mandiri';
+
+        return $this->mutationResponse($request, "Pendaftar berhasil dipindahkan ke marketing: {$targetLabel}.");
+    }
+
+    public function bulkAssignRegistrationReferral(Request $request)
+    {
+        $data = $request->validate([
+            'registration_ids' => ['required', 'array', 'min:1'],
+            'registration_ids.*' => ['integer', 'exists:pmb_registrations,id'],
+            'referral_id' => ['nullable', 'exists:pmb_referrals,id'],
+            'apply_marketing_spp' => ['nullable', 'boolean'],
+        ]);
+
+        $referral = ! empty($data['referral_id']) ? Referral::with('owner')->find($data['referral_id']) : null;
+        $applySpp = $request->boolean('apply_marketing_spp');
+        $registrations = Registration::whereIn('id', $data['registration_ids'])->get();
+
+        DB::transaction(function () use ($registrations, $referral, $applySpp) {
+            foreach ($registrations as $registration) {
+                $this->applyReferralToRegistration($registration, $referral, $applySpp);
+            }
+        });
+
+        $targetLabel = $referral
+            ? ($referral->owner?->name ?? $referral->marketing_name).' ('.$referral->kode_referral.')'
+            : 'Tanpa Referral / Mandiri';
+
+        return $this->mutationResponse($request, "{$registrations->count()} pendaftar berhasil di-plotting ke: {$targetLabel}.");
+    }
+
+    private function applyReferralToRegistration(Registration $registration, ?Referral $referral, bool $applyMarketingSpp): void
+    {
         $updatePayload = [
             'referral_id' => $referral?->id,
             'referral_by' => $referral?->owner_id,
         ];
 
-        if ($request->boolean('apply_marketing_spp') && $referral) {
+        if ($applyMarketingSpp && $referral) {
             $fee = Fee::where('period_id', $registration->period_id)
                 ->where('path_id', $registration->path_id)
                 ->where('program_id', $registration->prodi_id_1)
@@ -1610,12 +1650,6 @@ class PmbController extends Controller
         }
 
         $registration->update($updatePayload);
-
-        $targetLabel = $referral
-            ? ($referral->owner?->name ?? $referral->marketing_name).' ('.$referral->kode_referral.')'
-            : 'Tanpa Referral / Mandiri';
-
-        return $this->mutationResponse($request, "Pendaftar berhasil dipindahkan ke marketing: {$targetLabel}.");
     }
 
     public function destroyRegistration(Request $request, int $registrationId)

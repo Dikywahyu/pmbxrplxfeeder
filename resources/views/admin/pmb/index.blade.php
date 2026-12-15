@@ -587,6 +587,149 @@
         refreshPathCards();
     };
 
+    let regSearchRegistered = false;
+    let currentRegRowMatcher = () => true;
+    const setupRegistrationsTools = () => {
+        const tableEl = content.querySelector('#pmb-reg-table');
+        if (!tableEl) return;
+
+        const periodFilter = content.querySelector('#filter-reg-period');
+        const pathFilter = content.querySelector('#filter-reg-path');
+        const programFilter = content.querySelector('#filter-reg-program');
+        const referralFilter = content.querySelector('#filter-reg-referral');
+        const resetBtn = content.querySelector('#filter-reg-reset');
+
+        const selectAll = content.querySelector('#pmb-reg-select-all');
+        const bulkBar = content.querySelector('#pmb-bulk-referral-bar');
+        const bulkCountBadge = content.querySelector('#pmb-bulk-selected-count');
+        const bulkForm = content.querySelector('#pmb-bulk-referral-form');
+
+        const rowMatchesFilter = (row) => {
+            if (!row) return true;
+            const pVal = periodFilter?.value || '';
+            const ptVal = pathFilter?.value || '';
+            const prVal = programFilter?.value || '';
+            const rVal = referralFilter?.value || '';
+            if (pVal && row.dataset.periodId !== pVal) return false;
+            if (ptVal && row.dataset.pathId !== ptVal) return false;
+            if (prVal && row.dataset.programId !== prVal) return false;
+            if (rVal && row.dataset.referralId !== rVal) return false;
+            return true;
+        };
+        currentRegRowMatcher = rowMatchesFilter;
+
+        const updateSummaryWidgets = () => {
+            const allRows = [...tableEl.querySelectorAll('tbody tr')];
+            const matchingRows = allRows.filter(rowMatchesFilter);
+            const total = matchingRows.length;
+            const marketing = matchingRows.filter((r) => r.dataset.referralId && r.dataset.referralId !== 'none').length;
+            const mandiri = total - marketing;
+            const accepted = matchingRows.filter((r) => ['lulus', 'diterima'].includes(r.dataset.status)).length;
+            const paid = matchingRows.filter((r) => r.dataset.paymentLunas === '1').length;
+
+            const setStat = (key, val) => {
+                const el = content.querySelector(`[data-reg-stat="${key}"]`);
+                if (el) el.textContent = val;
+            };
+            setStat('total', total);
+            setStat('marketing', marketing);
+            setStat('mandiri', mandiri);
+            setStat('accepted', accepted);
+            setStat('paid', paid);
+        };
+
+        const refreshBulkBar = () => {
+            if (!bulkBar) return;
+            const checked = [...tableEl.querySelectorAll('.pmb-reg-checkbox:checked')];
+            bulkBar.classList.toggle('d-none', checked.length === 0);
+            if (bulkCountBadge) bulkCountBadge.textContent = `${checked.length} pendaftar dipilih`;
+        };
+
+        if (window.jQuery && $.fn.DataTable && $.fn.DataTable.isDataTable(tableEl)) {
+            if (!regSearchRegistered) {
+                $.fn.dataTable.ext.search.push((settings, _data, dataIndex) => {
+                    if (settings.nTable.id !== 'pmb-reg-table') return true;
+                    const row = settings.aoData[dataIndex]?.nTr;
+                    return currentRegRowMatcher(row);
+                });
+                regSearchRegistered = true;
+            }
+            const dt = $(tableEl).DataTable();
+            const applyFilter = () => {
+                dt.draw();
+                updateSummaryWidgets();
+                refreshBulkBar();
+            };
+            [periodFilter, pathFilter, programFilter, referralFilter].forEach((sel) => sel?.addEventListener('change', applyFilter));
+            resetBtn?.addEventListener('click', () => {
+                [periodFilter, pathFilter, programFilter, referralFilter].forEach((sel) => { if (sel) sel.value = ''; });
+                dt.search('');
+                applyFilter();
+            });
+        } else {
+            const applyFallbackFilter = () => {
+                tableEl.querySelectorAll('tbody tr').forEach((row) => {
+                    row.style.display = rowMatchesFilter(row) ? '' : 'none';
+                });
+                updateSummaryWidgets();
+                refreshBulkBar();
+            };
+            [periodFilter, pathFilter, programFilter, referralFilter].forEach((sel) => sel?.addEventListener('change', applyFallbackFilter));
+            resetBtn?.addEventListener('click', () => {
+                [periodFilter, pathFilter, programFilter, referralFilter].forEach((sel) => { if (sel) sel.value = ''; });
+                applyFallbackFilter();
+            });
+        }
+
+        selectAll?.addEventListener('change', () => {
+            tableEl.querySelectorAll('tbody tr').forEach((row) => {
+                if (row.style.display === 'none') return;
+                const cb = row.querySelector('.pmb-reg-checkbox');
+                if (cb) cb.checked = selectAll.checked;
+            });
+            refreshBulkBar();
+        });
+
+        tableEl.addEventListener('change', (e) => {
+            if (e.target.classList.contains('pmb-reg-checkbox')) {
+                refreshBulkBar();
+            }
+        });
+
+        bulkForm?.addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const checkedIds = [...tableEl.querySelectorAll('.pmb-reg-checkbox:checked')].map((cb) => cb.value);
+            if (!checkedIds.length) {
+                message('Pilih minimal satu pendaftar terlebih dahulu.', true);
+                return;
+            }
+            const submit = bulkForm.querySelector('[type="submit"]');
+            if (submit) submit.disabled = true;
+            const body = new FormData(bulkForm);
+            body.append('_method', 'PATCH');
+            checkedIds.forEach((id) => body.append('registration_ids[]', id));
+            try {
+                const response = await fetch(bulkForm.action, {
+                    method: 'POST',
+                    body,
+                    headers: { Accept: 'application/json', 'X-Requested-With': 'XMLHttpRequest', 'X-CSRF-TOKEN': csrf },
+                    credentials: 'same-origin',
+                });
+                const result = await response.json();
+                if (!response.ok) {
+                    const errors = Object.values(result.errors || {}).flat();
+                    throw new Error(errors.join(' ') || result.message || 'Plotting marketing masal gagal.');
+                }
+                await loadSection();
+                message(result.message || 'Plotting marketing masal berhasil diterapkan.');
+            } catch (error) {
+                message(error.message || 'Plotting marketing masal gagal.', true);
+            } finally {
+                if (submit) submit.disabled = false;
+            }
+        });
+    };
+
     const loadSection = async (section = activeSection, url = null) => {
         if (!section) return;
         if (activeSection === 'fees') {
@@ -619,6 +762,9 @@
         }
         if (section === 'periods') {
             setupPeriodWizard();
+        }
+        if (section === 'registrations') {
+            setupRegistrationsTools();
         }
         if (section === 'referrals') {
             const activeTab = content.querySelector(`.pmb-fee-tabs [data-bs-target="${referralActiveTab}"]`);

@@ -1,3 +1,75 @@
+@php
+    $totalRegs = $registrations->count();
+    $viaMarketingCount = $registrations->whereNotNull('referral_id')->count();
+    $mandiriCount = $registrations->whereNull('referral_id')->count();
+    $acceptedCount = $registrations->whereIn('status', ['lulus', 'diterima'])->count();
+    $paidCount = $registrations->filter(fn($r) => $r->payments->contains(fn($p) => $p->status === 'lunas'))->count();
+@endphp
+
+{{-- Widget Ringkasan Data Pendaftar --}}
+<div class="row g-3 mb-4" id="pmb-reg-summary-widgets">
+    <div class="col-6 col-md-4 col-xl">
+        <div class="card pmb-stat-card pmb-stat-blue mb-0">
+            <div class="card-body position-relative" style="z-index:1">
+                <div class="d-flex justify-content-between align-items-start mb-2">
+                    <span class="pmb-stat-label">Total Pendaftar</span>
+                    <span class="pmb-stat-icon"><i class="ti ti-users"></i></span>
+                </div>
+                <h3 class="mb-0" data-reg-stat="total">{{ $totalRegs }}</h3>
+                <small>Sesuai filter aktif</small>
+            </div>
+        </div>
+    </div>
+    <div class="col-6 col-md-4 col-xl">
+        <div class="card pmb-stat-card pmb-stat-cyan mb-0">
+            <div class="card-body position-relative" style="z-index:1">
+                <div class="d-flex justify-content-between align-items-start mb-2">
+                    <span class="pmb-stat-label">Via Marketing</span>
+                    <span class="pmb-stat-icon"><i class="ti ti-speakerphone"></i></span>
+                </div>
+                <h3 class="mb-0" data-reg-stat="marketing">{{ $viaMarketingCount }}</h3>
+                <small>Memiliki referral marketing</small>
+            </div>
+        </div>
+    </div>
+    <div class="col-6 col-md-4 col-xl">
+        <div class="card pmb-stat-card pmb-stat-amber mb-0">
+            <div class="card-body position-relative" style="z-index:1">
+                <div class="d-flex justify-content-between align-items-start mb-2">
+                    <span class="pmb-stat-label">Jalur Mandiri</span>
+                    <span class="pmb-stat-icon"><i class="ti ti-user-circle"></i></span>
+                </div>
+                <h3 class="mb-0" data-reg-stat="mandiri">{{ $mandiriCount }}</h3>
+                <small>Belum plotting marketing</small>
+            </div>
+        </div>
+    </div>
+    <div class="col-6 col-md-6 col-xl">
+        <div class="card pmb-stat-card pmb-stat-green mb-0">
+            <div class="card-body position-relative" style="z-index:1">
+                <div class="d-flex justify-content-between align-items-start mb-2">
+                    <span class="pmb-stat-label">Lulus / Diterima</span>
+                    <span class="pmb-stat-icon"><i class="ti ti-award"></i></span>
+                </div>
+                <h3 class="mb-0" data-reg-stat="accepted">{{ $acceptedCount }}</h3>
+                <small>Lolos seleksi</small>
+            </div>
+        </div>
+    </div>
+    <div class="col-12 col-md-6 col-xl">
+        <div class="card pmb-stat-card pmb-stat-violet mb-0">
+            <div class="card-body position-relative" style="z-index:1">
+                <div class="d-flex justify-content-between align-items-start mb-2">
+                    <span class="pmb-stat-label">Pembayaran Lunas</span>
+                    <span class="pmb-stat-icon"><i class="ti ti-cash"></i></span>
+                </div>
+                <h3 class="mb-0" data-reg-stat="paid">{{ $paidCount }}</h3>
+                <small>Tagihan terverifikasi</small>
+            </div>
+        </div>
+    </div>
+</div>
+
 <ul class="nav nav-pills pmb-fee-tabs gap-2 mb-3" id="pmb-registrations-tabs" role="tablist">
     <li class="nav-item" role="presentation">
         <button class="nav-link active" id="pmb-reg-list-tab" data-bs-toggle="pill" data-bs-target="#pmb-reg-list-pane" type="button" role="tab">
@@ -15,6 +87,89 @@
 
 <div class="tab-content" id="pmb-registrations-tab-content">
     <div class="tab-pane fade show active" id="pmb-reg-list-pane" role="tabpanel" aria-labelledby="pmb-reg-list-tab">
+        {{-- Panel Filter Multi-Kriteria --}}
+        <div class="card border shadow-none bg-light mb-3">
+            <div class="card-body p-3">
+                <div class="row g-2 align-items-end">
+                    <div class="col-12 col-sm-6 col-lg">
+                        <label class="form-label small fw-semibold mb-1" for="filter-reg-period">Filter Periode</label>
+                        <select class="form-select form-select-sm" id="filter-reg-period">
+                            <option value="">Semua Periode</option>
+                            @foreach(($periods ?? collect()) as $p)
+                                <option value="{{ $p->id }}">{{ $p->nama_periode }}</option>
+                            @endforeach
+                        </select>
+                    </div>
+                    <div class="col-12 col-sm-6 col-lg">
+                        <label class="form-label small fw-semibold mb-1" for="filter-reg-path">Filter Jalur</label>
+                        <select class="form-select form-select-sm" id="filter-reg-path">
+                            <option value="">Semua Jalur</option>
+                            @foreach(($paths ?? collect()) as $pt)
+                                <option value="{{ $pt->id }}">{{ $pt->nama_jalur }}</option>
+                            @endforeach
+                        </select>
+                    </div>
+                    <div class="col-12 col-sm-6 col-lg">
+                        <label class="form-label small fw-semibold mb-1" for="filter-reg-program">Filter Program Studi</label>
+                        <select class="form-select form-select-sm" id="filter-reg-program">
+                            <option value="">Semua Prodi</option>
+                            @foreach(($programs ?? collect()) as $pr)
+                                <option value="{{ $pr->id }}">{{ $pr->nama_prodi }} ({{ $pr->jenjang }})</option>
+                            @endforeach
+                        </select>
+                    </div>
+                    <div class="col-12 col-sm-6 col-lg">
+                        <label class="form-label small fw-semibold mb-1" for="filter-reg-referral">Filter Marketing</label>
+                        <select class="form-select form-select-sm" id="filter-reg-referral">
+                            <option value="">Semua Marketing</option>
+                            <option value="none">Tanpa Marketing / Mandiri</option>
+                            @foreach(($referrals ?? collect()) as $ref)
+                                <option value="{{ $ref->id }}">{{ $ref->kode_referral }} — {{ $ref->owner?->name ?? $ref->marketing_name ?? 'Marketing' }}</option>
+                            @endforeach
+                        </select>
+                    </div>
+                    <div class="col-12 col-lg-auto">
+                        <button type="button" class="btn btn-sm btn-outline-secondary w-100" id="filter-reg-reset">
+                            <i class="ti ti-refresh me-1"></i>Reset
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        {{-- Bar Aksi Plotting Marketing Masal --}}
+        @can('pmb-registration-manage')
+            <div class="card border-info bg-info-subtle mb-3 d-none" id="pmb-bulk-referral-bar">
+                <div class="card-body p-3">
+                    <form id="pmb-bulk-referral-form" method="POST" action="{{ route('admin.pmb.registrations.bulk-referral') }}" class="row g-2 align-items-center">
+                        @csrf
+                        <div class="col-12 col-md-auto">
+                            <span class="badge bg-info text-white rounded-pill px-3 py-2" id="pmb-bulk-selected-count">0 pendaftar dipilih</span>
+                        </div>
+                        <div class="col-12 col-md">
+                            <select class="form-select form-select-sm" name="referral_id" id="pmb-bulk-referral-select">
+                                <option value="">Tanpa Referral / Mandiri</option>
+                                @foreach(($referrals ?? collect()) as $ref)
+                                    <option value="{{ $ref->id }}">{{ $ref->kode_referral }} ({{ $ref->owner?->name ?? $ref->marketing_name ?? 'Marketing' }})</option>
+                                @endforeach
+                            </select>
+                        </div>
+                        <div class="col-12 col-md-auto">
+                            <div class="form-check mb-0">
+                                <input class="form-check-input" type="checkbox" name="apply_marketing_spp" value="1" id="pmb-bulk-apply-spp" checked>
+                                <label class="form-check-label small fw-semibold" for="pmb-bulk-apply-spp">Terapkan SPP khusus marketing</label>
+                            </div>
+                        </div>
+                        <div class="col-12 col-md-auto">
+                            <button type="submit" class="btn btn-sm btn-info text-white fw-semibold px-3">
+                                <i class="ti ti-arrows-exchange me-1"></i>Terapkan Plotting Masal
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        @endcan
+
         <div class="card border mb-0">
             <div class="card-header bg-transparent d-flex flex-wrap justify-content-between align-items-center gap-2">
                 <h5 class="card-title mb-0">Daftar calon mahasiswa (sudah memilih jalur)</h5>
@@ -22,9 +177,14 @@
             </div>
             <div class="card-body">
                 <div class="table-responsive pmb-registrations-responsive">
-                    <table class="table table-sm table-hover align-middle w-100 pmb-data-table">
+                    <table class="table table-sm table-hover align-middle w-100 pmb-data-table" id="pmb-reg-table">
                         <thead class="table-light">
                             <tr>
+                                @can('pmb-registration-manage')
+                                    <th class="text-center" style="width:36px" data-orderable="false" data-searchable="false">
+                                        <input type="checkbox" class="form-check-input" id="pmb-reg-select-all" aria-label="Pilih semua pendaftar">
+                                    </th>
+                                @endcan
                                 <th>Pendaftar</th>
                                 <th>Periode / Jalur / Prodi</th>
                                 <th>Status seleksi</th>

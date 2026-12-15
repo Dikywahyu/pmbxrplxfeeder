@@ -5,7 +5,20 @@
     ])->prepend(['', 'Tanpa Referral / Mandiri'])->values();
 @endphp
 @foreach($registrations as $registration)
-    <tr>
+    @php
+        $hasPaid = $registration->payments->contains(fn($p) => $p->status === 'lunas');
+    @endphp
+    <tr data-period-id="{{ $registration->period_id ?? '' }}"
+        data-path-id="{{ $registration->path_id ?? '' }}"
+        data-program-id="{{ $registration->prodi_id_1 ?? '' }}"
+        data-referral-id="{{ $registration->referral_id ? (string) $registration->referral_id : 'none' }}"
+        data-status="{{ $registration->status }}"
+        data-payment-lunas="{{ $hasPaid ? '1' : '0' }}">
+        @can('pmb-registration-manage')
+            <td class="text-center" data-label="Pilih">
+                <input type="checkbox" class="form-check-input pmb-reg-checkbox" value="{{ $registration->id }}" aria-label="Pilih {{ $registration->candidate?->nama_mahasiswa }}">
+            </td>
+        @endcan
         <td data-label="Pendaftar">
             <strong>{{ $registration->candidate?->nama_mahasiswa }}</strong><br>
             <small>{{ $registration->nomor_pendaftaran }}</small><br>
@@ -123,8 +136,8 @@
                     @endif
                 @endif
                 @can('pmb-registration-manage')
-                    <button type="button" class="btn btn-sm btn-light-info text-info" data-pmb-assign-referral data-assign-url="{{ route('admin.pmb.registrations.referral', $registration->id) }}" data-student-name="{{ $registration->candidate?->nama_mahasiswa }}" data-current-referral="{{ $registration->referral_id ? (string) $registration->referral_id : '' }}" data-referral-options="{{ json_encode($referralOptions) }}" title="Pindahkan atau klaim ke marketing tertentu">
-                        <i class="ti ti-arrows-exchange"></i> Pindah Marketing
+                    <button type="button" class="btn btn-sm btn-light-info text-info" data-pmb-assign-referral data-assign-url="{{ route('admin.pmb.registrations.referral', $registration->id) }}" data-student-name="{{ $registration->candidate?->nama_mahasiswa }}" data-current-referral="{{ $registration->referral_id ? (string) $registration->referral_id : '' }}" data-referral-options="{{ json_encode($referralOptions) }}" title="Ubah plotting marketing mahasiswa ini">
+                        <i class="ti ti-arrows-exchange"></i> Plotting Marketing
                     </button>
                     <button type="button" class="btn btn-sm btn-light-primary text-primary" data-pmb-edit data-update-url="{{ route('admin.pmb.registrations.update', $registration->id) }}" data-payload="{{ json_encode(['record' => ['nama_mahasiswa' => $registration->candidate?->nama_mahasiswa, 'nik' => $registration->candidate?->nik, 'jenis_kelamin' => $registration->candidate?->jenis_kelamin, 'handphone' => $registration->candidate?->handphone, 'desil' => $registration->candidate?->desil, 'referral_id' => $registration->referral_id ? (string) $registration->referral_id : '', 'status' => $registration->status], 'options' => ['referral_id' => $referralOptions]]) }}"><i class="ti ti-edit"></i> Edit</button>
                     <button type="button" class="btn btn-sm btn-light-danger text-danger" data-pmb-delete data-delete-url="{{ route('admin.pmb.registrations.destroy', $registration->id) }}"><i class="ti ti-trash"></i> Hapus</button>

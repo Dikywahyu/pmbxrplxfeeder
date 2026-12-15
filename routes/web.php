@@ -188,6 +188,9 @@ Route::prefix('admin/pmb')->name('admin.pmb.')->middleware(['auth', 'verified', 
     Route::delete('/period-path-schedules/{scheduleId}', [PmbController::class, 'destroyPeriodPathSchedule'])->middleware('can:pmb-manage')->name('schedules.destroy');
     Route::put('/fees/{feeId}', [PmbController::class, 'updateFee'])->middleware('can:pmb-manage')->name('fees.update');
     Route::delete('/fees/{feeId}', [PmbController::class, 'destroyFee'])->middleware('can:pmb-manage')->name('fees.destroy');
+    Route::patch('/registrations/bulk-referral', [PmbController::class, 'bulkAssignRegistrationReferral'])
+        ->middleware('can:pmb-registration-manage')
+        ->name('registrations.bulk-referral');
     Route::patch('/registrations/{registrationId}/status', [PmbController::class, 'updateRegistrationStatus'])
         ->middleware('can:pmb-review')
         ->name('registrations.status');
