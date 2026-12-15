@@ -1461,6 +1461,39 @@ class PmbController extends Controller
         return $this->mutationResponse($request, 'Jadwal pendaftaran jalur berhasil disimpan.');
     }
 
+    public function updatePeriodPathSchedule(Request $request, int $scheduleId)
+    {
+        $data = $request->validate([
+            'period_id' => ['required', 'exists:pmb_periods,id'],
+            'path_id' => ['required', 'exists:pmb_paths,id'],
+            'tanggal_mulai' => ['required', 'date'],
+            'tanggal_selesai' => ['required', 'date', 'after_or_equal:tanggal_mulai'],
+            'is_active' => ['required', 'boolean'],
+        ]);
+
+        $schedule = PeriodPathSchedule::findOrFail($scheduleId);
+
+        $duplicate = PeriodPathSchedule::where('period_id', $data['period_id'])
+            ->where('path_id', $data['path_id'])
+            ->where('id', '!=', $scheduleId)
+            ->exists();
+
+        if ($duplicate) {
+            return response()->json(['message' => 'Jadwal untuk kombinasi periode dan jalur tersebut sudah ada.'], 422);
+        }
+
+        $schedule->update($data);
+
+        return $this->mutationResponse($request, 'Jadwal pendaftaran jalur berhasil diperbarui.');
+    }
+
+    public function destroyPeriodPathSchedule(Request $request, int $scheduleId)
+    {
+        PeriodPathSchedule::findOrFail($scheduleId)->delete();
+
+        return $this->mutationResponse($request, 'Jadwal pendaftaran jalur berhasil dihapus.');
+    }
+
     public function updateFee(Request $request, int $feeId)
     {
         $data = $request->validate([
