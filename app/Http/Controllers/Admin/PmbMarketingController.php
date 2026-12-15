@@ -216,8 +216,6 @@ class PmbMarketingController extends Controller
         $period = $fee->period;
         abort_unless(
             $period && $period->is_active
-                && $period->tanggal_mulai->toDateString() <= today()->toDateString()
-                && $period->tanggal_selesai->toDateString() >= today()->toDateString()
                 && PeriodPathSchedule::where('period_id', $fee->period_id)
                     ->where('path_id', $fee->path_id)
                     ->where('is_active', true)

@@ -578,9 +578,7 @@ class PmbController extends Controller
             abort_unless($user->can('pmb-marketing'), 403);
             $referral = Referral::where('owner_id', $user->id)->where('is_active', true)->first();
             $fees = Fee::with(['period', 'path.documentRequirements', 'program'])
-                ->whereHas('period', fn ($query) => $query->where('is_active', true)
-                    ->whereDate('tanggal_mulai', '<=', today())
-                    ->whereDate('tanggal_selesai', '>=', today()))
+                ->whereHas('period', fn ($query) => $query->where('is_active', true))
                 ->whereExists(fn ($query) => $query->selectRaw('1')
                     ->from('pmb_period_path_schedules as schedules')
                     ->whereColumn('schedules.period_id', 'pmb_fees.period_id')
