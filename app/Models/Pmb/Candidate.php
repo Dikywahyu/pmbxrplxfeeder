@@ -31,6 +31,16 @@ class Candidate extends Model
         return $this->belongsTo(User::class);
     }
 
+    public function referral(): BelongsTo
+    {
+        return $this->belongsTo(Referral::class, 'referral_id');
+    }
+
+    public function referralBy(): BelongsTo
+    {
+        return $this->belongsTo(User::class, 'referral_by');
+    }
+
     public function registrations(): HasMany
     {
         return $this->hasMany(Registration::class, 'candidate_id');

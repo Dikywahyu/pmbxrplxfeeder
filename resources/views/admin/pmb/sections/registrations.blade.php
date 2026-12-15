@@ -239,7 +239,10 @@
                                     $totalFields = count($profileRequiredFields);
                                     $isProfileFull = $filledCount === $totalFields;
                                     $latestReg = $cand->registrations->first();
+                                    $effectiveReferral = $latestReg?->referral ?? $cand->referral;
+                                    $effectiveReferralId = $latestReg?->referral_id ?? $cand->referral_id;
                                     $isInputByMarketing = $latestReg && $latestReg->inputBy && (int) $latestReg->input_by !== (int) $cand->user_id;
+                                    $candAssignUrl = route('admin.pmb.candidates.referral', $cand->id);
                                 @endphp
                                 <tr>
                                     <td>
@@ -263,18 +266,18 @@
                                         @endif
                                     </td>
                                     <td>
-                                        @if($latestReg && auth()->user()->can('pmb-registration-manage'))
+                                        @can('pmb-registration-manage')
                                             <button type="button"
                                                 class="btn btn-sm p-0 border-0 bg-transparent text-start"
                                                 data-pmb-assign-referral
-                                                data-assign-url="{{ route('admin.pmb.registrations.referral', $latestReg->id) }}"
+                                                data-assign-url="{{ $candAssignUrl }}"
                                                 data-student-name="{{ $cand->nama_mahasiswa }}"
-                                                data-current-referral="{{ $latestReg->referral_id ? (string) $latestReg->referral_id : '' }}"
+                                                data-current-referral="{{ $effectiveReferralId ? (string) $effectiveReferralId : '' }}"
                                                 data-referral-options="{{ json_encode($candReferralOptions) }}"
                                                 title="Klik untuk plotting atau menghapus marketing">
-                                                @if($latestReg->referral)
+                                                @if($effectiveReferral)
                                                     <span class="badge bg-info-subtle text-info">
-                                                        <i class="ti ti-speakerphone me-1"></i>{{ $latestReg->referral->kode_referral }} ({{ $latestReg->referral->owner?->name ?? $latestReg->referral->marketing_name ?? 'Marketing' }})
+                                                        <i class="ti ti-speakerphone me-1"></i>{{ $effectiveReferral->kode_referral }} ({{ $effectiveReferral->owner?->name ?? $effectiveReferral->marketing_name ?? 'Marketing' }})
                                                         <i class="ti ti-edit ms-1"></i>
                                                     </span>
                                                 @else
@@ -284,14 +287,14 @@
                                                 @endif
                                             </button>
                                         @else
-                                            @if($latestReg?->referral)
+                                            @if($effectiveReferral)
                                                 <span class="badge bg-info-subtle text-info">
-                                                    <i class="ti ti-speakerphone me-1"></i>{{ $latestReg->referral->kode_referral }} ({{ $latestReg->referral->owner?->name ?? $latestReg->referral->marketing_name ?? 'Marketing' }})
+                                                    <i class="ti ti-speakerphone me-1"></i>{{ $effectiveReferral->kode_referral }} ({{ $effectiveReferral->owner?->name ?? $effectiveReferral->marketing_name ?? 'Marketing' }})
                                                 </span>
                                             @else
                                                 <span class="badge bg-light text-muted border">Mandiri / Tanpa Marketing</span>
                                             @endif
-                                        @endif
+                                        @endcan
                                         @if($isInputByMarketing)
                                             <div class="mt-1">
                                                 <span class="badge bg-warning-subtle text-warning"><i class="ti ti-user-plus me-1"></i>Diinput oleh: {{ $latestReg->inputBy->name }}</span>
@@ -316,16 +319,16 @@
                                     </td>
                                     <td class="text-end text-nowrap">
                                         <div class="d-inline-flex flex-wrap gap-1 justify-content-end">
-                                            @if($latestReg && auth()->user()->can('pmb-registration-manage'))
-                                                <button type="button" class="pmb-mini-btn pmb-mini-info" data-pmb-assign-referral data-assign-url="{{ route('admin.pmb.registrations.referral', $latestReg->id) }}" data-student-name="{{ $cand->nama_mahasiswa }}" data-current-referral="{{ $latestReg->referral_id ? (string) $latestReg->referral_id : '' }}" data-referral-options="{{ json_encode($candReferralOptions) }}" title="Plotting atau alihkan ke marketing">
+                                            @can('pmb-registration-manage')
+                                                <button type="button" class="pmb-mini-btn pmb-mini-info" data-pmb-assign-referral data-assign-url="{{ $candAssignUrl }}" data-student-name="{{ $cand->nama_mahasiswa }}" data-current-referral="{{ $effectiveReferralId ? (string) $effectiveReferralId : '' }}" data-referral-options="{{ json_encode($candReferralOptions) }}" title="Plotting atau alihkan ke marketing">
                                                     <i class="ti ti-arrows-exchange"></i><span>Plotting</span>
                                                 </button>
-                                                @if($latestReg->referral_id)
-                                                    <button type="button" class="pmb-mini-btn pmb-mini-warn" data-pmb-clear-referral data-assign-url="{{ route('admin.pmb.registrations.referral', $latestReg->id) }}" data-student-name="{{ $cand->nama_mahasiswa }}" title="Tiadakan / hapus marketing (jadikan Mandiri)">
+                                                @if($effectiveReferralId)
+                                                    <button type="button" class="pmb-mini-btn pmb-mini-warn" data-pmb-clear-referral data-assign-url="{{ $candAssignUrl }}" data-student-name="{{ $cand->nama_mahasiswa }}" title="Tiadakan / hapus marketing (jadikan Mandiri)">
                                                         <i class="ti ti-user-off"></i><span>Tiadakan</span>
                                                     </button>
                                                 @endif
-                                            @endif
+                                            @endcan
                                             @if(auth()->user()->can('pmb-access') || auth()->user()->can('pmb-manage') || auth()->user()->can('pmb-registration-manage'))
                                                 <a href="{{ route('pmb.index', ['act_as_candidate' => $cand->id]) }}" class="pmb-mini-btn pmb-mini-success text-decoration-none" title="Login / berperan sebagai mahasiswa ini di menu PMB">
                                                     <i class="ti ti-login"></i><span>Masuk</span>

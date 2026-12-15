@@ -379,6 +379,9 @@ class PmbController extends Controller
         $pricingReferral = $referralCode
             ? Referral::where('kode_referral', $referralCode)->where('is_active', true)->first()
             : null;
+        if (! $pricingReferral && $candidate->referral_id) {
+            $pricingReferral = Referral::whereKey($candidate->referral_id)->where('is_active', true)->first();
+        }
         if (! $pricingReferral && $actingContext['isActing'] && $this->canActAsReferralCandidate($request->user())) {
             $pricingReferral = Referral::where('owner_id', $request->user()->id)->where('is_active', true)->first();
         }
@@ -679,6 +682,7 @@ class PmbController extends Controller
             $candidates = Candidate::with([
                 'user',
                 'claim',
+                'referral.owner',
                 'registrations' => fn ($q) => $q->with(['period', 'path', 'program1', 'referral.owner', 'inputBy'])->latest(),
             ])->latest('updated_at')->get();
             $referrals = Referral::with('owner')->where('is_active', true)->orderBy('kode_referral')->get();
@@ -1626,6 +1630,35 @@ class PmbController extends Controller
             : 'Tanpa Referral / Mandiri';
 
         return $this->mutationResponse($request, "{$registrations->count()} pendaftar berhasil di-plotting ke: {$targetLabel}.");
+    }
+
+    public function assignCandidateReferral(Request $request, int $candidateId)
+    {
+        $data = $request->validate([
+            'referral_id' => ['nullable', 'exists:pmb_referrals,id'],
+            'apply_marketing_spp' => ['nullable', 'boolean'],
+        ]);
+
+        $candidate = Candidate::with('registrations')->findOrFail($candidateId);
+        $referral = ! empty($data['referral_id']) ? Referral::with('owner')->find($data['referral_id']) : null;
+        $applySpp = $request->boolean('apply_marketing_spp');
+
+        DB::transaction(function () use ($candidate, $referral, $applySpp) {
+            $candidate->update([
+                'referral_id' => $referral?->id,
+                'referral_by' => $referral?->owner_id,
+            ]);
+
+            foreach ($candidate->registrations as $registration) {
+                $this->applyReferralToRegistration($registration, $referral, $applySpp);
+            }
+        });
+
+        $targetLabel = $referral
+            ? ($referral->owner?->name ?? $referral->marketing_name).' ('.$referral->kode_referral.')'
+            : 'Tanpa Referral / Mandiri';
+
+        return $this->mutationResponse($request, "User {$candidate->nama_mahasiswa} berhasil di-plotting ke: {$targetLabel}.");
     }
 
     private function applyReferralToRegistration(Registration $registration, ?Referral $referral, bool $applyMarketingSpp): void
