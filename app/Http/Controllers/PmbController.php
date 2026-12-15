@@ -646,11 +646,14 @@ class PmbController extends Controller
                 : 0;
             $requirementsCount = DocumentRequirement::count();
             $pathsCount = PmbPath::count();
+            $candidateProfilesCount = Candidate::count();
+            $candidateProfilesWithoutRegistrationCount = Candidate::whereDoesntHave('registrations')->count();
 
             return response()->json([
                 'html' => view('admin.pmb.sections.overview', compact(
                     'registrationCounts', 'paymentCounts', 'activePeriod',
-                    'openSchedulesCount', 'configuredFeesCount', 'requirementsCount', 'pathsCount'
+                    'openSchedulesCount', 'configuredFeesCount', 'requirementsCount', 'pathsCount',
+                    'candidateProfilesCount', 'candidateProfilesWithoutRegistrationCount'
                 ))->render(),
                 'chart' => [
                     'labels' => ['Draft', 'Berkas masuk', 'Review', 'Sudah ujian', 'Lulus', 'Diterima', 'Ditolak', 'Mundur'],
@@ -673,9 +676,13 @@ class PmbController extends Controller
             $registrations = Registration::with([
                 'candidate.user', 'period', 'path', 'program1', 'payments', 'documents.requirement', 'referral.owner',
             ])->latest()->get();
+            $candidates = Candidate::with([
+                'user',
+                'registrations' => fn ($q) => $q->with(['period', 'path', 'program1'])->latest(),
+            ])->latest('updated_at')->get();
             $referrals = Referral::with('owner')->where('is_active', true)->orderBy('kode_referral')->get();
             return response()->json([
-                'html' => view('admin.pmb.sections.registrations', compact('registrations', 'referrals'))->render(),
+                'html' => view('admin.pmb.sections.registrations', compact('registrations', 'candidates', 'referrals'))->render(),
             ]);
         }
 
