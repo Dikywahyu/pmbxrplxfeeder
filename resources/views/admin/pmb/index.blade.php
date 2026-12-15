@@ -372,6 +372,9 @@
         referralContact: [
             ['whatsapp', 'Nomor WhatsApp marketing', 'text'],
         ],
+        referralLinkEmail: [
+            ['email', 'Email akun yang akan ditautkan', 'email'],
+        ],
         requirements: [
             ['path_id', 'Jalur pendaftaran', 'select'], ['nama_dokumen', 'Nama berkas', 'text'],
             ['is_required', 'Wajib diunggah', 'select', [['1', 'Ya'], ['0', 'Tidak']]],
@@ -1364,6 +1367,7 @@
                 input.name = name;
                 if (type === 'number') { input.type = 'number'; input.min = '0'; input.step = '1000'; }
                 if (type === 'date') input.type = 'date';
+                if (type === 'email') { input.type = 'email'; input.required = true; }
                 if (type === 'select') {
                     input.classList.add('form-select');
                     const options = choices || payload.options?.[name] || [];

@@ -162,6 +162,7 @@ Route::prefix('admin/pmb')->name('admin.pmb.')->middleware(['auth', 'verified', 
     Route::get('/referrals/import-template', [PmbController::class, 'downloadReferralImportTemplate'])->middleware('can:pmb-manage')->name('referrals.import-template');
     Route::post('/referrals/{referralId}/claim-link', [PmbController::class, 'renewReferralClaimLink'])->middleware('can:pmb-manage')->name('referrals.claim-link');
     Route::put('/referrals/{referralId}/whatsapp', [PmbController::class, 'updateReferralWhatsapp'])->middleware('can:pmb-manage')->name('referrals.whatsapp.update');
+    Route::put('/referrals/{referralId}/link-email', [PmbController::class, 'linkReferralEmail'])->middleware('can:pmb-manage')->name('referrals.link-email');
     Route::post('/referrals/spp-rates', [PmbController::class, 'saveReferralSppRate'])->middleware('can:pmb-manage')->name('referrals.spp-rates.store');
     Route::post('/referrals/spp-rates/bulk', [PmbController::class, 'saveReferralSppRatesBulk'])->middleware('can:pmb-manage')->name('referrals.spp-rates.bulk');
     Route::put('/referrals/spp-rates/{rateId}', [PmbController::class, 'updateReferralSppRate'])->middleware('can:pmb-manage')->name('referrals.spp-rates.update');

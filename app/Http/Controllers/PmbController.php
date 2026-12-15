@@ -1347,6 +1347,37 @@ class PmbController extends Controller
         return $this->mutationResponse($request, 'Nomor WhatsApp marketing berhasil diperbarui.');
     }
 
+    public function linkReferralEmail(Request $request, int $referralId)
+    {
+        $data = $request->validate([
+            'email' => ['required', 'email', 'max:255'],
+        ]);
+        $email = mb_strtolower(trim($data['email']));
+
+        $linkedUser = DB::transaction(function () use ($referralId, $email) {
+            $referral = Referral::lockForUpdate()->findOrFail($referralId);
+            abort_if($referral->owner_id || $referral->claimed_at, 422, 'Marketing ini sudah memiliki akun tertaut.');
+
+            $user = User::query()->whereRaw('LOWER(email) = ?', [$email])->first();
+            if (! $user) {
+                throw ValidationException::withMessages([
+                    'email' => 'Akun dengan email tersebut belum terdaftar.',
+                ]);
+            }
+
+            $user->givePermissionTo('pmb-marketing');
+            $referral->update([
+                'owner_id' => $user->id,
+                'contact_email' => $user->email,
+                'claimed_at' => now(),
+            ]);
+
+            return $user;
+        });
+
+        return $this->mutationResponse($request, "Marketing berhasil ditautkan ke {$linkedUser->email} dan akses marketing telah diberikan.");
+    }
+
     public function updateReferralSppRate(Request $request, int $rateId)
     {
         $data = $request->validate([

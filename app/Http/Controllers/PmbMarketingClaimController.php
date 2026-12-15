@@ -9,6 +9,7 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Validation\Rule;
 use Illuminate\Validation\ValidationException;
 
 class PmbMarketingClaimController extends Controller
@@ -25,9 +26,18 @@ class PmbMarketingClaimController extends Controller
 
     public function claim(Request $request, string $token)
     {
+        $normalizedInputEmail = mb_strtolower(trim((string) $request->input('email')));
+        $isSameLoggedInUser = $request->user() && mb_strtolower($request->user()->email) === $normalizedInputEmail;
+
         $data = $request->validate([
             'email' => ['required', 'email', 'max:255'],
-            'password' => ['required', 'string', 'min:8', 'confirmed'],
+            'password' => [
+                Rule::requiredIf(! $isSameLoggedInUser),
+                'nullable',
+                'string',
+                'min:8',
+                'confirmed',
+            ],
         ]);
 
         $user = DB::transaction(function () use ($request, $token, $data) {
@@ -39,21 +49,28 @@ class PmbMarketingClaimController extends Controller
             abort_if(! $referral->claim_expires_at || $referral->claim_expires_at->isPast(), 410, 'Link klaim sudah kedaluwarsa. Hubungi admin PMB untuk meminta link baru.');
 
             $email = mb_strtolower(trim($data['email']));
-            if (User::query()->whereRaw('LOWER(email) = ?', [$email])->exists()) {
-                throw ValidationException::withMessages([
-                    'email' => 'Email ini sudah memiliki akun. Hubungi admin PMB agar referral ditautkan ke akun Anda.',
+            $existingUser = User::query()->whereRaw('LOWER(email) = ?', [$email])->first();
+
+            if ($existingUser) {
+                $ownsSession = $request->user() && $request->user()->id === $existingUser->id;
+                if (! $ownsSession && ! Hash::check((string) ($data['password'] ?? ''), $existingUser->password)) {
+                    throw ValidationException::withMessages([
+                        'password' => 'Email ini sudah terdaftar. Masukkan kata sandi akun tersebut untuk menautkan akses marketing.',
+                    ]);
+                }
+
+                $user = $existingUser;
+            } else {
+                $user = User::create([
+                    'name' => $referral->marketing_name,
+                    'email' => $email,
+                    'password' => Hash::make((string) $data['password']),
+                    'phone' => $referral->whatsapp,
+                    // A one-time invitation delivered to the registered WhatsApp number is the
+                    // verification step for this marketing account onboarding flow.
+                    'email_verified_at' => now(),
                 ]);
             }
-
-            $user = User::create([
-                'name' => $referral->marketing_name,
-                'email' => $email,
-                'password' => Hash::make($data['password']),
-                'phone' => $referral->whatsapp,
-                // A one-time invitation delivered to the registered WhatsApp number is the
-                // verification step for this marketing account onboarding flow.
-                'email_verified_at' => now(),
-            ]);
 
             $user->givePermissionTo('pmb-marketing');
             $referral->update([
@@ -65,8 +82,10 @@ class PmbMarketingClaimController extends Controller
             return $user;
         });
 
-        Auth::login($user);
-        $request->session()->regenerate();
+        if (! $request->user() || $request->user()->id !== $user->id) {
+            Auth::login($user);
+            $request->session()->regenerate();
+        }
 
         return redirect()->route('admin.pmb.section', ['section' => 'marketing'])->with('success', 'Akun marketing berhasil diklaim. Silakan lanjutkan ke dashboard PMB.');
     }

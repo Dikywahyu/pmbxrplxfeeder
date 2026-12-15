@@ -1,3 +1,3 @@
 git add .
-git commit -m "Pilih Marketing / Hapus Marketing pada modal plotting"
+git commit -m "Marketing Tautkan Email"
 git push origin main
