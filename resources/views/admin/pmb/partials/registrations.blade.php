@@ -108,7 +108,7 @@
                     @if($payment->installments->isNotEmpty())
                         <div class="mt-2 border rounded p-2 bg-light-subtle">
                             @foreach($payment->installments as $installment)
-                                <div class="mb-2 @if(!$loop->last) pb-2 border-bottom @endif">
+                                <div class="mb-2 {{ $loop->last ? '' : 'pb-2 border-bottom' }}">
                                     <div class="small">
                                         <code>{{ $installment->nomor_kwitansi }}</code> · <strong>Rp {{ number_format((float) $installment->nominal_bayar, 0, ',', '.') }}</strong>
                                         <span class="badge bg-secondary-subtle text-secondary">{{ str_replace('_', ' ', ucfirst($installment->status)) }}</span>

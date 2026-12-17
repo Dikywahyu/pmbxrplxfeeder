@@ -425,7 +425,7 @@
                                     <div class="w-100 border rounded p-2 bg-light-subtle">
                                         <strong class="small d-block mb-1">Riwayat Pembayaran &amp; Kwitansi</strong>
                                         @foreach($payment->installments as $installment)
-                                            <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 py-1 @if(!$loop->last) border-bottom @endif small">
+                                            <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 py-1 {{ $loop->last ? '' : 'border-bottom' }} small">
                                                 <div>
                                                     <code>{{ $installment->nomor_kwitansi }}</code> · <strong>Rp {{ number_format((float) $installment->nominal_bayar, 0, ',', '.') }}</strong>
                                                     <span class="badge bg-secondary-subtle text-secondary ms-1">{{ str_replace('_', ' ', ucfirst($installment->status)) }}</span>
