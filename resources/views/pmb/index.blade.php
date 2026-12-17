@@ -408,11 +408,11 @@
 
                         @if($registration->payments->isNotEmpty())
                             @foreach($registration->payments as $payment)
-                            @php
+                            <?php
                                 $paidAmount = $payment->paidAmount();
                                 $remainingAmount = $payment->remainingAmount();
                                 $availableAmount = $payment->availableInstallmentAmount();
-                            @endphp
+                            ?>
                             <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 border-top pt-3 mt-3" data-roadmap-panel="3" @if($currentRoadmapStep !==3) hidden @endif>
                                 <div class="w-100"><strong>{{ $registration->nomor_pendaftaran }}</strong></div>
                                 <div>
