@@ -17,7 +17,7 @@
     <link rel="stylesheet" href="https://cdn.datatables.net/buttons/2.4.2/css/buttons.dataTables.min.css">
     <meta name="csrf-token" content="{{ csrf_token() }}">
 
-    <title>@yield('title') - (IAM) Identity & Access Management </title>
+    <title>@hasSection('title')@yield('title') - @endif Penerimaan Mahasiswa Baru | Universitas Cipta Wacana</title>
 
     <script>
         // Konfigurasi default & Pengambilan data dari LocalStorage
