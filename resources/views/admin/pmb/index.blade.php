@@ -197,6 +197,7 @@
                 <div class="flex-grow-1"><h5 class="mb-1">Link klaim siap dibagikan</h5><p class="text-muted small mb-2" id="pmb-marketing-claim-number"></p>
                     <div class="input-group"><input type="text" class="form-control" id="pmb-marketing-claim-url" readonly aria-label="Link klaim"><button type="button" class="btn btn-primary" id="pmb-marketing-copy-claim" data-copy-link=""><i class="ti ti-copy me-1"></i>Salin link</button></div>
                     <a class="btn btn-success btn-sm mt-2 d-none" id="pmb-marketing-whatsapp-share" target="_blank" rel="noopener"><i class="ti ti-brand-whatsapp me-1"></i>Bagikan lewat WhatsApp</a>
+                    <a class="btn btn-outline-primary btn-sm mt-2 ms-1 d-none" id="pmb-marketing-receipt-link" target="_blank" rel="noopener"><i class="ti ti-receipt me-1"></i>Lihat / Cetak Kwitansi</a>
                     <small class="text-warning-emphasis d-block mt-2">Link pribadi ini hanya dapat digunakan sekali dan berlaku 14 hari. Bagikan langsung kepada penerima undangan.</small>
                 </div>
             </div>
@@ -416,6 +417,16 @@
             whatsappShare.classList.remove('d-none');
         } else {
             whatsappShare.classList.add('d-none');
+        }
+        const receiptLink = document.getElementById('pmb-marketing-receipt-link');
+        if (receiptLink) {
+            if (result.receipt_url) {
+                receiptLink.href = result.receipt_url;
+                receiptLink.innerHTML = `<i class="ti ti-receipt me-1"></i>Kwitansi (${escapeHtml(result.receipt_number || 'Cetak')})`;
+                receiptLink.classList.remove('d-none');
+            } else {
+                receiptLink.classList.add('d-none');
+            }
         }
         marketingClaimResult.classList.remove('d-none');
         marketingClaimResult.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
@@ -1642,8 +1653,21 @@
 
     root.addEventListener('change', (event) => {
         if (event.target.id !== 'marketing-fee') return;
-        const pathId = event.target.selectedOptions[0]?.dataset.pathId;
+        const selectedOption = event.target.selectedOptions[0];
+        const pathId = selectedOption?.dataset.pathId;
+        const nominal = Number(selectedOption?.dataset.nominal || 0);
         const form = event.target.closest('form');
+        const hint = form?.querySelector('#marketing-fee-nominal-hint');
+        const initialInput = form?.querySelector('#marketing-initial-transfer');
+        if (hint) {
+            hint.textContent = selectedOption?.value
+                ? `Total biaya pendaftaran: Rp ${nominal.toLocaleString('id-ID')}.`
+                : '';
+        }
+        if (initialInput) {
+            if (selectedOption?.value) initialInput.max = String(nominal);
+            else initialInput.removeAttribute('max');
+        }
         form?.querySelectorAll('[data-requirement-path]').forEach((field) => {
             const visible = Boolean(pathId) && field.dataset.requirementPath === pathId;
             field.hidden = !visible;

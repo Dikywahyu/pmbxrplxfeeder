@@ -155,22 +155,67 @@
                     'menunggu_verifikasi' => ['Menunggu verifikasi', 'warning'],
                     default => ['Belum dibayar', 'secondary'],
                 };
+                $paidAmount = $payment->paidAmount();
+                $remainingAmount = $payment->remainingAmount();
+                $availableAmount = $payment->availableInstallmentAmount();
             @endphp
             <div class="col-12 col-xl-6">
                 <div class="card h-100 border-0 shadow-sm pmb-upload-card pmb-upload-payment">
                     <div class="card-body">
-                        <div class="d-flex justify-content-between align-items-start gap-2 mb-3">
+                        <div class="d-flex justify-content-between align-items-start gap-2 mb-2">
                             <div class="d-flex gap-2 align-items-center"><span class="pmb-upload-icon"><i class="ti ti-credit-card"></i></span><div><h6 class="mb-1">{{ ucfirst(str_replace('_', ' ', $payment->jenis_tagihan)) }}</h6><strong>Rp {{ number_format((float) $payment->nominal_tagihan, 0, ',', '.') }}</strong></div></div>
                             <span class="badge rounded-pill bg-{{ $paymentClass }}-subtle text-{{ $paymentClass }}">{{ $paymentLabel }}</span>
                         </div>
-                        @if($payment->file_bukti_bayar)
+                        <div class="d-flex flex-wrap gap-3 small text-muted mb-3">
+                            <span>Terverifikasi: <strong class="text-success">Rp {{ number_format($paidAmount, 0, ',', '.') }}</strong></span>
+                            <span>Sisa: <strong class="text-danger">Rp {{ number_format($remainingAmount, 0, ',', '.') }}</strong></span>
+                        </div>
+
+                        @if($payment->installments->isNotEmpty())
+                            <div class="border rounded p-2 bg-white mb-3">
+                                <div class="small fw-semibold mb-2">Riwayat Cicilan &amp; Kwitansi</div>
+                                @foreach($payment->installments as $installment)
+                                    @php
+                                        [$instLabel, $instClass] = match($installment->status) {
+                                            'lunas' => ['Lunas', 'success'],
+                                            'ditolak' => ['Ditolak', 'danger'],
+                                            default => ['Menunggu verifikasi', 'warning'],
+                                        };
+                                    @endphp
+                                    <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 py-1 @if(!$loop->last) border-bottom @endif small">
+                                        <div>
+                                            <code>{{ $installment->nomor_kwitansi }}</code> · <strong>Rp {{ number_format((float) $installment->nominal_bayar, 0, ',', '.') }}</strong>
+                                            <span class="badge bg-{{ $instClass }}-subtle text-{{ $instClass }} ms-1">{{ $instLabel }}</span>
+                                            <div class="text-muted" style="font-size:.75rem">{{ ($installment->tanggal_bayar ?? $installment->created_at)?->format('d/m/Y H:i') }}@if($installment->catatan) · {{ $installment->catatan }}@endif</div>
+                                        </div>
+                                        <div class="d-flex gap-1">
+                                            <a class="btn btn-xs btn-outline-primary py-0 px-2" href="{{ route('admin.pmb.installments.receipt', $installment->id) }}" target="_blank" rel="noopener"><i class="ti ti-receipt me-1"></i>Kwitansi</a>
+                                            @if($installment->file_bukti_bayar)
+                                                <a class="btn btn-xs btn-outline-secondary py-0 px-2" href="{{ route('admin.pmb.installments.proof', $installment->id) }}" target="_blank" rel="noopener">Bukti</a>
+                                            @endif
+                                        </div>
+                                    </div>
+                                @endforeach
+                            </div>
+                        @elseif($payment->file_bukti_bayar)
                             <a class="btn btn-warning text-dark w-100 d-flex align-items-center justify-content-between mb-3" href="{{ route('admin.pmb.marketing.registrations.payments.proof', [$registration->id, $payment->id]) }}" target="_blank" rel="noopener">
                                 <span><i class="ti ti-receipt me-2"></i>Lihat bukti bayar saat ini</span><i class="ti ti-external-link"></i>
                             </a>
                         @endif
-                        @if(in_array($payment->status, ['pending', 'menunggu_verifikasi', 'ditolak'], true))
+
+                        @if($payment->status !== 'lunas' && $availableAmount > 0)
                             <form action="{{ route('admin.pmb.marketing.registrations.payments.proof.store', [$registration->id, $payment->id]) }}" method="POST" enctype="multipart/form-data" data-marketing-file-upload>
                                 @csrf
+                                <div class="row g-2 mb-2">
+                                    <div class="col-12 col-sm-6">
+                                        <label class="form-label small mb-1" for="marketing-payment-nominal-{{ $payment->id }}">Nominal bayar / cicilan (Rp)</label>
+                                        <input class="form-control form-control-sm" id="marketing-payment-nominal-{{ $payment->id }}" type="number" name="nominal_bayar" min="1" max="{{ $availableAmount }}" step="1000" value="{{ $availableAmount }}" required>
+                                    </div>
+                                    <div class="col-12 col-sm-6">
+                                        <label class="form-label small mb-1" for="marketing-payment-note-{{ $payment->id }}">Catatan (opsional)</label>
+                                        <input class="form-control form-control-sm" id="marketing-payment-note-{{ $payment->id }}" type="text" name="catatan" maxlength="255" placeholder="Cicilan / pelunasan">
+                                    </div>
+                                </div>
                                 <input class="visually-hidden" id="marketing-payment-file-{{ $payment->id }}" type="file" name="bukti_bayar" accept=".pdf,.jpg,.jpeg,.png" required aria-label="Bukti bayar {{ $payment->jenis_tagihan }}">
                                 <label class="pmb-upload-dropzone" for="marketing-payment-file-{{ $payment->id }}" data-upload-dropzone>
                                     <i class="ti ti-cloud-upload pmb-upload-cloud"></i>
@@ -179,9 +224,11 @@
                                 </label>
                                 <div class="d-flex justify-content-between align-items-center gap-2 mt-3">
                                     <span class="small text-primary" data-upload-loading hidden><span class="spinner-border spinner-border-sm me-1" role="status"></span>Mengunggah bukti bayar...</span>
-                                    <button class="btn btn-sm btn-primary ms-auto" type="submit"><i class="ti ti-upload me-1"></i>{{ $payment->file_bukti_bayar ? 'Ganti bukti' : 'Unggah bukti bayar' }}</button>
+                                    <button class="btn btn-sm btn-primary ms-auto" type="submit"><i class="ti ti-upload me-1"></i>Unggah cicilan / bukti</button>
                                 </div>
                             </form>
+                        @elseif($payment->status !== 'lunas')
+                            <div class="alert alert-warning py-2 small mb-0">Seluruh sisa tagihan sedang menunggu verifikasi admin.</div>
                         @else
                             <div class="alert alert-success py-2 small mb-0">Tagihan ini sudah lunas dan tidak dapat diubah.</div>
                         @endif

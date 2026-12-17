@@ -9,6 +9,7 @@ use App\Models\Pmb\CandidateDocument;
 use App\Models\Pmb\DocumentRequirement;
 use App\Models\Pmb\Fee;
 use App\Models\Pmb\Payment;
+use App\Models\Pmb\PaymentInstallment;
 use App\Models\Pmb\PeriodPathSchedule;
 use App\Models\Pmb\Referral;
 use App\Models\Pmb\ReferralSppRate;
@@ -26,7 +27,7 @@ class PmbMarketingController extends Controller
     public function registrationDetail(Request $request, int $registrationId)
     {
         $registration = Registration::with([
-            'candidate', 'period', 'path.documentRequirements', 'program1', 'documents.requirement', 'payments',
+            'candidate', 'period', 'path.documentRequirements', 'program1', 'documents.requirement', 'payments.installments',
         ])->where('referral_by', $request->user()->id)->findOrFail($registrationId);
 
         return response()->json([
@@ -107,31 +108,55 @@ class PmbMarketingController extends Controller
     public function uploadRegistrationPaymentProof(Request $request, int $registrationId, int $paymentId)
     {
         $registration = Registration::where('referral_by', $request->user()->id)->findOrFail($registrationId);
-        $payment = Payment::where('registration_id', $registration->id)->findOrFail($paymentId);
-        abort_unless(in_array($payment->status, ['pending', 'menunggu_verifikasi', 'ditolak'], true), 422, 'Bukti hanya dapat diunggah sebelum tagihan diverifikasi lunas.');
+        $payment = Payment::with('installments')->where('registration_id', $registration->id)->findOrFail($paymentId);
+        abort_unless($payment->status !== 'lunas', 422, 'Tagihan ini sudah lunas.');
+
+        $available = $payment->availableInstallmentAmount();
+        abort_if($available <= 0, 422, 'Seluruh sisa tagihan sudah memiliki pembayaran yang sedang menunggu verifikasi.');
 
         $data = $request->validate([
+            'nominal_bayar' => ['nullable', 'numeric', 'min:1'],
             'bukti_bayar' => ['required', 'file', 'mimes:pdf,jpg,jpeg,png', 'max:5120'],
+            'catatan' => ['nullable', 'string', 'max:255'],
         ], [
             'bukti_bayar.max' => 'Ukuran bukti bayar maksimal 5 MB.',
             'bukti_bayar.mimes' => 'Bukti bayar harus berupa PDF, JPG, JPEG, atau PNG.',
         ]);
 
-        $path = $data['bukti_bayar']->store('pmb/payment-proofs', 'local');
-        $oldPath = $payment->file_bukti_bayar;
-        DB::transaction(function () use ($payment, $path, $registration) {
-            $payment->update([
-                'file_bukti_bayar' => $path,
-                'status' => 'menunggu_verifikasi',
-                'verified_by' => null,
+        $nominalBayar = filled($data['nominal_bayar'] ?? null)
+            ? (float) $data['nominal_bayar']
+            : $available;
+        if ($nominalBayar > $available) {
+            throw ValidationException::withMessages([
+                'nominal_bayar' => 'Nominal pembayaran melebihi sisa tagihan yang tersedia (Rp '.number_format($available, 0, ',', '.').').',
             ]);
-            $registration->update(['status' => 'berkas_masuk']);
-        });
-        if ($oldPath) {
-            Storage::disk('local')->delete($oldPath);
         }
 
-        return response()->json(['message' => 'Bukti bayar berhasil diunggah dan menunggu verifikasi.']);
+        $path = $data['bukti_bayar']->store('pmb/payment-proofs', 'local');
+        $installment = DB::transaction(function () use ($payment, $path, $registration, $nominalBayar, $data, $request) {
+            $installment = $payment->installments()->create([
+                'nomor_kwitansi' => PaymentInstallment::generateReceiptNumber(),
+                'nominal_bayar' => $nominalBayar,
+                'metode_pembayaran' => 'transfer',
+                'tanggal_bayar' => now(),
+                'file_bukti_bayar' => $path,
+                'catatan' => $data['catatan'] ?? null,
+                'status' => 'menunggu_verifikasi',
+                'created_by' => $request->user()->id,
+            ]);
+            $payment->syncFromInstallments();
+            if ($registration->status === 'draft') {
+                $registration->update(['status' => 'berkas_masuk']);
+            }
+
+            return $installment;
+        });
+
+        return response()->json([
+            'message' => 'Bukti bayar berhasil diunggah dengan kwitansi '.$installment->nomor_kwitansi.' dan menunggu verifikasi.',
+            'receipt_number' => $installment->nomor_kwitansi,
+            'receipt_url' => route('admin.pmb.installments.receipt', $installment->id),
+        ]);
     }
 
     public function store(Request $request)
@@ -190,9 +215,14 @@ class PmbMarketingController extends Controller
             'id_penghasilan_wali' => ['nullable', Rule::exists('penghasilans', 'id_penghasilan')],
             'nama_penghasilan_wali' => ['nullable', 'string', 'max:255'],
             'fee_id' => ['required', 'integer', 'exists:pmb_fees,id'],
+            'nominal_transfer_awal' => ['nullable', 'numeric', 'min:0'],
+            'bukti_transfer_awal' => ['nullable', 'file', 'mimes:pdf,jpg,jpeg,png', 'max:5120'],
+            'catatan_transfer_awal' => ['nullable', 'string', 'max:255'],
         ], [
             'nik.digits' => 'NIK harus terdiri dari 16 angka.',
             'nama_ibu_kandung.required' => 'Nama ibu kandung wajib diisi.',
+            'bukti_transfer_awal.max' => 'Ukuran bukti transfer awal maksimal 5 MB.',
+            'bukti_transfer_awal.mimes' => 'Bukti transfer awal harus berupa PDF, JPG, JPEG, atau PNG.',
         ]);
         $data['email'] = filled($data['email'] ?? null) ? mb_strtolower(trim($data['email'])) : null;
         $data['id_negara'] = filled($data['id_negara'] ?? null) ? $data['id_negara'] : 'ID';
@@ -213,6 +243,17 @@ class PmbMarketingController extends Controller
             ->where('is_active', true)
             ->firstOrFail();
         $fee = Fee::with(['period', 'path', 'program'])->findOrFail($data['fee_id']);
+        $initialTransfer = (float) ($data['nominal_transfer_awal'] ?? 0);
+        if ($initialTransfer > (float) $fee->nominal_pendaftaran) {
+            throw ValidationException::withMessages([
+                'nominal_transfer_awal' => 'Nominal transfer awal tidak boleh melebihi biaya pendaftaran (Rp '.number_format((float) $fee->nominal_pendaftaran, 0, ',', '.').').',
+            ]);
+        }
+        if ($request->hasFile('bukti_transfer_awal') && $initialTransfer <= 0) {
+            throw ValidationException::withMessages([
+                'nominal_transfer_awal' => 'Isi nominal transfer awal jika mengunggah bukti transfer.',
+            ]);
+        }
         $period = $fee->period;
         abort_unless(
             $period && $period->is_active
@@ -251,14 +292,22 @@ class PmbMarketingController extends Controller
             ])->validate();
         }
 
+        $initialProofPath = $request->hasFile('bukti_transfer_awal')
+            ? $request->file('bukti_transfer_awal')->store('pmb/payment-proofs', 'local')
+            : null;
         $expiresAt = now()->addDays(14);
         $nominalSpp = ReferralSppRate::where('referral_id', $referral->id)
             ->where('fee_id', $fee->id)
             ->value('nominal_spp') ?? $fee->nominal_spp;
 
-        [$registration, $token] = DB::transaction(function () use ($data, $fee, $referral, $request, $expiresAt, $uploadedFiles, $nominalSpp) {
+        [$registration, $token, $initialInstallment] = DB::transaction(function () use ($data, $fee, $referral, $request, $expiresAt, $uploadedFiles, $nominalSpp, $initialTransfer, $initialProofPath) {
             $candidateData = $data;
-            unset($candidateData['fee_id']);
+            unset(
+                $candidateData['fee_id'],
+                $candidateData['nominal_transfer_awal'],
+                $candidateData['bukti_transfer_awal'],
+                $candidateData['catatan_transfer_awal']
+            );
             $candidate = Candidate::create($candidateData);
 
             do {
@@ -277,11 +326,28 @@ class PmbMarketingController extends Controller
                 'status' => 'draft',
             ]);
 
-            $registration->payments()->create([
+            $payment = $registration->payments()->create([
                 'jenis_tagihan' => 'pendaftaran',
                 'nominal_tagihan' => $fee->nominal_pendaftaran,
-                'status' => (float) $fee->nominal_pendaftaran === 0.0 ? 'lunas' : 'pending',
+                'file_bukti_bayar' => $initialProofPath,
+                'status' => $initialTransfer > 0
+                    ? 'menunggu_verifikasi'
+                    : ((float) $fee->nominal_pendaftaran === 0.0 ? 'lunas' : 'pending'),
             ]);
+
+            $initialInstallment = null;
+            if ($initialTransfer > 0) {
+                $initialInstallment = $payment->installments()->create([
+                    'nomor_kwitansi' => PaymentInstallment::generateReceiptNumber(),
+                    'nominal_bayar' => $initialTransfer,
+                    'metode_pembayaran' => 'transfer',
+                    'tanggal_bayar' => now(),
+                    'file_bukti_bayar' => $initialProofPath,
+                    'catatan' => $data['catatan_transfer_awal'] ?? 'Transfer awal pendaftaran',
+                    'status' => 'menunggu_verifikasi',
+                    'created_by' => $request->user()->id,
+                ]);
+            }
 
             foreach ($uploadedFiles as $requirementId => $file) {
                 CandidateDocument::create([
@@ -300,13 +366,17 @@ class PmbMarketingController extends Controller
                 'expires_at' => $expiresAt,
             ]);
 
-            return [$registration, $token];
+            return [$registration, $token, $initialInstallment];
         });
 
         return response()->json([
-            'message' => 'Pendaftar berhasil dibuat. Kirim link klaim pribadi ini kepada mahasiswa.',
+            'message' => $initialInstallment
+                ? 'Pendaftar berhasil dibuat dengan transfer awal dan kwitansi '.$initialInstallment->nomor_kwitansi.'.'
+                : 'Pendaftar berhasil dibuat. Kirim link klaim pribadi ini kepada mahasiswa.',
             'registration_number' => $registration->nomor_pendaftaran,
             'claim_url' => route('pmb.claim.show', ['token' => $token]),
+            'receipt_number' => $initialInstallment?->nomor_kwitansi,
+            'receipt_url' => $initialInstallment ? route('admin.pmb.installments.receipt', $initialInstallment->id) : null,
             'expires_at' => $expiresAt->toIso8601String(),
         ], 201);
     }

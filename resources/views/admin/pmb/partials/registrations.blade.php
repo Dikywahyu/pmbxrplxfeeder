@@ -104,22 +104,54 @@
                 <div class="mb-3">
                     <strong>{{ ucfirst(str_replace('_', ' ', $payment->jenis_tagihan)) }}: Rp {{ number_format($payment->nominal_tagihan, 0, ',', '.') }}</strong><br>
                     <span class="badge bg-secondary-subtle text-secondary">{{ str_replace('_', ' ', ucfirst($payment->status)) }}</span>
-                    @if($payment->file_bukti_bayar)
-                        <div class="mt-2"><a href="{{ route('pmb.payments.download', $payment->id) }}">Unduh bukti bayar</a></div>
-                    @endif
-                    @if($payment->status === 'menunggu_verifikasi')
-                        @can('pmb-payment-review')
-                            <div class="d-flex gap-1 mt-2">
-                                @foreach(['lunas' => 'Setujui', 'ditolak' => 'Tolak'] as $status => $label)
-                                    <form method="POST" action="{{ route('admin.pmb.payments.verify', $payment->id) }}" data-ajax-form>
-                                        @csrf
-                                        @method('PATCH')
-                                        <input type="hidden" name="status" value="{{ $status }}">
-                                        <button class="btn {{ $status === 'lunas' ? 'btn-success' : 'btn-outline-danger' }} btn-sm" type="submit">{{ $label }}</button>
-                                    </form>
-                                @endforeach
-                            </div>
-                        @endcan
+                    <small class="d-block text-muted">Dibayar: Rp {{ number_format($payment->paidAmount(), 0, ',', '.') }} · Sisa: Rp {{ number_format($payment->remainingAmount(), 0, ',', '.') }}</small>
+                    @if($payment->installments->isNotEmpty())
+                        <div class="mt-2 border rounded p-2 bg-light-subtle">
+                            @foreach($payment->installments as $installment)
+                                <div class="mb-2 @if(!$loop->last) pb-2 border-bottom @endif">
+                                    <div class="small">
+                                        <code>{{ $installment->nomor_kwitansi }}</code> · <strong>Rp {{ number_format((float) $installment->nominal_bayar, 0, ',', '.') }}</strong>
+                                        <span class="badge bg-secondary-subtle text-secondary">{{ str_replace('_', ' ', ucfirst($installment->status)) }}</span>
+                                    </div>
+                                    <div class="d-flex flex-wrap gap-1 mt-1">
+                                        <a class="btn btn-outline-primary btn-xs py-0 px-2" href="{{ route('admin.pmb.installments.receipt', $installment->id) }}" target="_blank" rel="noopener">Kwitansi</a>
+                                        @if($installment->file_bukti_bayar)
+                                            <a class="btn btn-outline-secondary btn-xs py-0 px-2" href="{{ route('admin.pmb.installments.proof', $installment->id) }}" target="_blank" rel="noopener">Bukti</a>
+                                        @endif
+                                        @if($installment->status === 'menunggu_verifikasi')
+                                            @can('pmb-payment-review')
+                                                @foreach(['lunas' => 'Setujui', 'ditolak' => 'Tolak'] as $status => $label)
+                                                    <form method="POST" action="{{ route('admin.pmb.installments.verify', $installment->id) }}" data-ajax-form class="d-inline">
+                                                        @csrf
+                                                        @method('PATCH')
+                                                        <input type="hidden" name="status" value="{{ $status }}">
+                                                        <button class="btn {{ $status === 'lunas' ? 'btn-success' : 'btn-outline-danger' }} btn-xs py-0 px-2" type="submit">{{ $label }}</button>
+                                                    </form>
+                                                @endforeach
+                                            @endcan
+                                        @endif
+                                    </div>
+                                </div>
+                            @endforeach
+                        </div>
+                    @else
+                        @if($payment->file_bukti_bayar)
+                            <div class="mt-2"><a href="{{ route('pmb.payments.download', $payment->id) }}">Unduh bukti bayar</a></div>
+                        @endif
+                        @if($payment->status === 'menunggu_verifikasi')
+                            @can('pmb-payment-review')
+                                <div class="d-flex gap-1 mt-2">
+                                    @foreach(['lunas' => 'Setujui', 'ditolak' => 'Tolak'] as $status => $label)
+                                        <form method="POST" action="{{ route('admin.pmb.payments.verify', $payment->id) }}" data-ajax-form>
+                                            @csrf
+                                            @method('PATCH')
+                                            <input type="hidden" name="status" value="{{ $status }}">
+                                            <button class="btn {{ $status === 'lunas' ? 'btn-success' : 'btn-outline-danger' }} btn-sm" type="submit">{{ $label }}</button>
+                                        </form>
+                                    @endforeach
+                                </div>
+                            @endcan
+                        @endif
                     @endif
                 </div>
             @empty

@@ -104,7 +104,27 @@
                                     </div></div>
                                 </details>
                             </div>
-                            <div class="col-12"><label class="form-label" for="marketing-fee">Periode, jalur, dan program studi</label><select class="form-select" id="marketing-fee" name="fee_id" required><option value="">Pilih pendaftaran</option>@foreach($fees as $fee)<option value="{{ $fee->id }}" data-path-id="{{ $fee->path_id }}">{{ $fee->period?->nama_periode }} · {{ $fee->path?->nama_jalur }} · {{ $fee->program?->nama_prodi }} ({{ $fee->program?->jenjang }}) — Rp {{ number_format($fee->nominal_pendaftaran, 0, ',', '.') }}</option>@endforeach</select></div>
+                            <div class="col-12"><label class="form-label" for="marketing-fee">Periode, jalur, dan program studi</label><select class="form-select" id="marketing-fee" name="fee_id" required><option value="">Pilih pendaftaran</option>@foreach($fees as $fee)<option value="{{ $fee->id }}" data-path-id="{{ $fee->path_id }}" data-nominal="{{ (float) $fee->nominal_pendaftaran }}">{{ $fee->period?->nama_periode }} · {{ $fee->path?->nama_jalur }} · {{ $fee->program?->nama_prodi }} ({{ $fee->program?->jenjang }}) — Rp {{ number_format($fee->nominal_pendaftaran, 0, ',', '.') }}</option>@endforeach</select></div>
+                            <div class="col-12">
+                                <div class="border rounded p-3 bg-light-subtle">
+                                    <div class="fw-semibold mb-1"><i class="ti ti-receipt me-1 text-primary"></i>Pembayaran awal / cicilan <span class="text-muted fw-normal">(opsional)</span></div>
+                                    <div class="small text-muted mb-2">Isi nominal transfer awal jika pendaftar membayar sebagian (cicilan) atau langsung lunas. Sistem otomatis mencatat pembayaran &amp; menerbitkan kwitansi. <span id="marketing-fee-nominal-hint" class="fw-semibold text-primary"></span></div>
+                                    <div class="row g-2">
+                                        <div class="col-12 col-md-4">
+                                            <label class="form-label" for="marketing-initial-transfer">Nominal transfer awal (Rp)</label>
+                                            <input class="form-control" id="marketing-initial-transfer" type="number" name="nominal_transfer_awal" min="0" step="1000" placeholder="Contoh: 100000">
+                                        </div>
+                                        <div class="col-12 col-md-4">
+                                            <label class="form-label" for="marketing-initial-proof">Bukti transfer awal (opsional)</label>
+                                            <input class="form-control" id="marketing-initial-proof" type="file" name="bukti_transfer_awal" accept=".pdf,.jpg,.jpeg,.png">
+                                        </div>
+                                        <div class="col-12 col-md-4">
+                                            <label class="form-label" for="marketing-initial-note">Catatan pembayaran</label>
+                                            <input class="form-control" id="marketing-initial-note" type="text" name="catatan_transfer_awal" maxlength="255" placeholder="Misal: Cicilan tahap 1">
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
                             @php($marketingRequirements = $fees->pluck('path.documentRequirements')->flatten()->unique('id'))
                             @if($marketingRequirements->isNotEmpty())
                                 <div class="col-12">

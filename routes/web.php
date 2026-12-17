@@ -216,6 +216,13 @@ Route::prefix('admin/pmb')->name('admin.pmb.')->middleware(['auth', 'verified', 
     Route::patch('/payments/{paymentId}', [PmbController::class, 'verifyPayment'])
         ->middleware('can:pmb-payment-review')
         ->name('payments.verify');
+    Route::get('/installments/{installmentId}/receipt', [PmbController::class, 'showInstallmentReceipt'])
+        ->name('installments.receipt');
+    Route::get('/installments/{installmentId}/proof', [PmbController::class, 'downloadInstallmentProof'])
+        ->name('installments.proof');
+    Route::patch('/installments/{installmentId}', [PmbController::class, 'verifyInstallment'])
+        ->middleware('can:pmb-payment-review')
+        ->name('installments.verify');
 });
 
 Route::get('/informasi-jalur-pmb', function () {

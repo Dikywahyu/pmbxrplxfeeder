@@ -7,6 +7,7 @@ use App\Models\Pmb\CandidateDocument;
 use App\Models\Pmb\DocumentRequirement;
 use App\Models\Pmb\Fee;
 use App\Models\Pmb\Payment;
+use App\Models\Pmb\PaymentInstallment;
 use App\Models\Pmb\Path as PmbPath;
 use App\Models\Pmb\Period;
 use App\Models\Pmb\PeriodPathSchedule;
@@ -118,7 +119,7 @@ class PmbController extends Controller
 
         $registrations = $candidate
             ? $candidate->registrations()
-                ->with(['period', 'path.documentRequirements', 'program1', 'payments', 'documents.requirement'])
+                ->with(['period', 'path.documentRequirements', 'program1', 'payments.installments', 'documents.requirement'])
                 ->latest()
                 ->get()
             : collect();
@@ -494,7 +495,9 @@ class PmbController extends Controller
     public function uploadPaymentProof(Request $request, int $registrationId, int $paymentId)
     {
         $data = $request->validate([
+            'nominal_bayar' => ['nullable', 'numeric', 'min:1'],
             'bukti_bayar' => ['required', 'file', 'mimes:pdf,jpg,jpeg,png', 'max:5120'],
+            'catatan' => ['nullable', 'string', 'max:255'],
         ]);
 
         $actingContext = $this->resolveActingContext($request);
@@ -507,32 +510,53 @@ class PmbController extends Controller
                 }
             })
             ->firstOrFail();
-        $payment = $registration->payments()->findOrFail($paymentId);
+        $payment = $registration->payments()->with('installments')->findOrFail($paymentId);
 
-        if (! in_array($payment->status, ['pending', 'menunggu_verifikasi', 'ditolak'], true)) {
+        if ($payment->status === 'lunas') {
             return back()->withErrors([
-                'bukti_bayar' => 'Bukti hanya dapat diunggah sebelum tagihan diverifikasi lunas.',
+                'bukti_bayar' => 'Tagihan ini sudah lunas.',
             ]);
+        }
+
+        $available = $payment->availableInstallmentAmount();
+        if ($available <= 0) {
+            return back()->withErrors([
+                'nominal_bayar' => 'Seluruh sisa tagihan sudah memiliki pembayaran yang sedang menunggu verifikasi.',
+            ]);
+        }
+
+        $nominalBayar = filled($data['nominal_bayar'] ?? null)
+            ? (float) $data['nominal_bayar']
+            : $available;
+        if ($nominalBayar > $available) {
+            return back()->withErrors([
+                'nominal_bayar' => 'Nominal pembayaran melebihi sisa tagihan yang tersedia (Rp '.number_format($available, 0, ',', '.').').',
+            ])->withInput();
         }
 
         $path = $data['bukti_bayar']->store('pmb/payment-proofs', 'local');
-        $oldPath = $payment->file_bukti_bayar;
 
-        DB::transaction(function () use ($payment, $path, $registration) {
-            $payment->update([
+        $installment = DB::transaction(function () use ($payment, $path, $registration, $nominalBayar, $data) {
+            $installment = $payment->installments()->create([
+                'nomor_kwitansi' => PaymentInstallment::generateReceiptNumber(),
+                'nominal_bayar' => $nominalBayar,
+                'metode_pembayaran' => 'transfer',
+                'tanggal_bayar' => now(),
                 'file_bukti_bayar' => $path,
+                'catatan' => $data['catatan'] ?? null,
                 'status' => 'menunggu_verifikasi',
-                'verified_by' => null,
+                'created_by' => auth()->id(),
             ]);
 
-            $registration->update(['status' => 'berkas_masuk']);
+            $payment->syncFromInstallments();
+            if ($registration->status === 'draft') {
+                $registration->update(['status' => 'berkas_masuk']);
+            }
+
+            return $installment;
         });
 
-        if ($oldPath) {
-            Storage::disk('local')->delete($oldPath);
-        }
-
-        return redirect()->route('pmb.index')->with('success', 'Bukti pembayaran berhasil dikirim untuk diverifikasi.');
+        return redirect()->route('pmb.index')->with('success', 'Bukti pembayaran berhasil dikirim dengan kwitansi '.$installment->nomor_kwitansi.'.');
     }
 
     public function adminIndex()
@@ -588,7 +612,7 @@ class PmbController extends Controller
                     ->whereDate('schedules.tanggal_selesai', '>=', today()))
                 ->whereHas('program', fn ($query) => $query->where('is_active', true))
                 ->orderBy('period_id')->orderBy('path_id')->get();
-            $registrations = Registration::with(['candidate.claim', 'period', 'path', 'program1', 'documents', 'payments'])
+            $registrations = Registration::with(['candidate.claim', 'period', 'path', 'program1', 'documents', 'payments.installments'])
                 ->where('referral_by', $user->id)->latest()->get();
 
             $marketingStages = collect([
@@ -675,7 +699,7 @@ class PmbController extends Controller
         if ($section === 'registrations') {
             abort_unless($canViewRegistrations, 403);
             $registrations = Registration::with([
-                'candidate.user', 'period', 'path', 'program1', 'payments', 'documents.requirement', 'referral.owner',
+                'candidate.user', 'period', 'path', 'program1', 'payments.installments', 'documents.requirement', 'referral.owner',
             ])->latest()->get();
             $candidates = Candidate::with([
                 'user',
@@ -1824,5 +1848,95 @@ class PmbController extends Controller
         abort_unless(Storage::disk('local')->exists($payment->file_bukti_bayar), 404);
 
         return Storage::disk('local')->download($payment->file_bukti_bayar);
+    }
+
+    public function verifyInstallment(Request $request, int $installmentId)
+    {
+        $data = $request->validate([
+            'status' => ['required', Rule::in(['lunas', 'ditolak'])],
+        ]);
+
+        $processed = DB::transaction(function () use ($installmentId, $data) {
+            $installment = PaymentInstallment::with('payment')->lockForUpdate()->findOrFail($installmentId);
+            if ($installment->status !== 'menunggu_verifikasi') {
+                return false;
+            }
+
+            $installment->update([
+                'status' => $data['status'],
+                'verified_by' => auth()->id(),
+                'verified_at' => now(),
+            ]);
+
+            $installment->payment->syncFromInstallments();
+
+            return true;
+        });
+
+        if (! $processed) {
+            if ($request->expectsJson()) {
+                return response()->json([
+                    'message' => 'Pembayaran cicilan tidak ditemukan atau sudah diproses.',
+                ], 422);
+            }
+
+            return back()->withErrors(['payment' => 'Pembayaran cicilan tidak ditemukan atau sudah diproses.']);
+        }
+
+        return $this->mutationResponse($request, 'Verifikasi pembayaran cicilan berhasil disimpan.');
+    }
+
+    public function showInstallmentReceipt(int $installmentId)
+    {
+        $installment = PaymentInstallment::with([
+            'payment.registration.candidate',
+            'payment.registration.period',
+            'payment.registration.path',
+            'payment.registration.program1',
+            'payment.installments',
+            'createdBy',
+            'verifiedBy',
+        ])->findOrFail($installmentId);
+
+        $registration = $installment->payment->registration;
+        $candidateUserId = $registration->candidate->user_id;
+        abort_unless(
+            (int) $candidateUserId === (int) auth()->id()
+                || (int) $registration->referral_by === (int) auth()->id()
+                || auth()->user()->can('pmb-access')
+                || auth()->user()->can('pmb-payment-review')
+                || auth()->user()->can('pmb-review')
+                || auth()->user()->can('pmb-manage')
+                || auth()->user()->can('pmb-registration-manage'),
+            403
+        );
+
+        return view('pmb.receipt', [
+            'installment' => $installment,
+            'payment' => $installment->payment,
+            'registration' => $registration,
+        ]);
+    }
+
+    public function downloadInstallmentProof(int $installmentId)
+    {
+        $installment = PaymentInstallment::with('payment.registration.candidate')->findOrFail($installmentId);
+        abort_unless($installment->file_bukti_bayar, 404);
+
+        $registration = $installment->payment->registration;
+        $candidateUserId = $registration->candidate->user_id;
+        abort_unless(
+            (int) $candidateUserId === (int) auth()->id()
+                || (int) $registration->referral_by === (int) auth()->id()
+                || auth()->user()->can('pmb-access')
+                || auth()->user()->can('pmb-payment-review')
+                || auth()->user()->can('pmb-review')
+                || auth()->user()->can('pmb-manage')
+                || auth()->user()->can('pmb-registration-manage'),
+            403
+        );
+        abort_unless(Storage::disk('local')->exists($installment->file_bukti_bayar), 404);
+
+        return Storage::disk('local')->download($installment->file_bukti_bayar);
     }
 }
