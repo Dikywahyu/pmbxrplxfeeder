@@ -1,3 +1,3 @@
 git add .
-git commit -m "Rev Judul halaman 1"
+git commit -m "Kolom Pembayaran pada Data Pendaftar"
 git push origin main

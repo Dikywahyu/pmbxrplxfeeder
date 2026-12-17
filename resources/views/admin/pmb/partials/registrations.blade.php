@@ -101,10 +101,42 @@
         </td>
         <td data-label="Pembayaran">
             @forelse($registration->payments as $payment)
+                @php
+                    $paidAmount = $payment->paidAmount();
+                    $pendingAmount = $payment->pendingAmount();
+                    $remainingAmount = $payment->remainingAmount();
+                    [$payBadgeLabel, $payBadgeClass] = match($payment->status) {
+                        'lunas' => ['Lunas', 'success'],
+                        'ditolak' => ['Ditolak', 'danger'],
+                        'menunggu_verifikasi' => ['Menunggu verifikasi', 'warning'],
+                        default => ['Belum lunas', 'secondary'],
+                    };
+                @endphp
                 <div class="mb-3">
-                    <strong>{{ ucfirst(str_replace('_', ' ', $payment->jenis_tagihan)) }}: Rp {{ number_format($payment->nominal_tagihan, 0, ',', '.') }}</strong><br>
-                    <span class="badge bg-secondary-subtle text-secondary">{{ str_replace('_', ' ', ucfirst($payment->status)) }}</span>
-                    <small class="d-block text-muted">Dibayar: Rp {{ number_format($payment->paidAmount(), 0, ',', '.') }} · Sisa: Rp {{ number_format($payment->remainingAmount(), 0, ',', '.') }}</small>
+                    <div class="d-flex flex-wrap align-items-center justify-content-between gap-1 mb-1">
+                        <strong>{{ ucfirst(str_replace('_', ' ', $payment->jenis_tagihan)) }}</strong>
+                        <span class="badge bg-{{ $payBadgeClass }}-subtle text-{{ $payBadgeClass }}">{{ $payBadgeLabel }}</span>
+                    </div>
+                    <div class="border rounded p-2 bg-light small mb-2">
+                        <div class="d-flex justify-content-between gap-2">
+                            <span class="text-muted">Total Tagihan:</span>
+                            <strong>Rp {{ number_format((float) $payment->nominal_tagihan, 0, ',', '.') }}</strong>
+                        </div>
+                        <div class="d-flex justify-content-between gap-2">
+                            <span class="text-muted">Sudah Bayar:</span>
+                            <strong class="text-success">Rp {{ number_format($paidAmount, 0, ',', '.') }}</strong>
+                        </div>
+                        @if($pendingAmount > 0)
+                            <div class="d-flex justify-content-between gap-2">
+                                <span class="text-muted">Menunggu Verifikasi:</span>
+                                <strong class="text-warning-emphasis">Rp {{ number_format($pendingAmount, 0, ',', '.') }}</strong>
+                            </div>
+                        @endif
+                        <div class="d-flex justify-content-between gap-2 border-top pt-1 mt-1">
+                            <span class="text-muted">Kurang / Sisa:</span>
+                            <strong class="{{ $remainingAmount > 0 ? 'text-danger' : 'text-success' }}">Rp {{ number_format($remainingAmount, 0, ',', '.') }}</strong>
+                        </div>
+                    </div>
                     @if($payment->installments->isNotEmpty())
                         <div class="mt-2 border rounded p-2 bg-light-subtle">
                             @foreach($payment->installments as $installment)
