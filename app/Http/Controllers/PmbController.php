@@ -1133,7 +1133,7 @@ class PmbController extends Controller
             'nominal_spp' => ['required', 'numeric', 'min:0'],
         ]);
 
-        Fee::updateOrCreate(
+        $fee = Fee::updateOrCreate(
             [
                 'period_id' => $data['period_id'],
                 'path_id' => $data['path_id'],
@@ -1144,6 +1144,7 @@ class PmbController extends Controller
                 'nominal_spp' => $data['nominal_spp'],
             ]
         );
+        $this->syncRegistrationsForFee($fee);
 
         return $this->mutationResponse($request, 'Biaya pendaftaran berhasil disimpan.');
     }
@@ -1487,7 +1488,7 @@ class PmbController extends Controller
 
         DB::transaction(function () use ($data) {
             foreach ($data['fees'] as $feeData) {
-                Fee::updateOrCreate(
+                $fee = Fee::updateOrCreate(
                     [
                         'period_id' => $data['period_id'],
                         'path_id' => $data['path_id'],
@@ -1498,6 +1499,7 @@ class PmbController extends Controller
                         'nominal_spp' => $feeData['nominal_spp'],
                     ]
                 );
+                $this->syncRegistrationsForFee($fee);
             }
         });
 
@@ -1572,9 +1574,58 @@ class PmbController extends Controller
         if ($duplicate) {
             return response()->json(['message' => 'Biaya untuk periode, jalur, dan program studi ini sudah ada.'], 422);
         }
-        Fee::findOrFail($feeId)->update($data);
+        $fee = Fee::findOrFail($feeId);
+        $fee->update($data);
+        $this->syncRegistrationsForFee($fee);
 
         return $this->mutationResponse($request, 'Pengaturan biaya berhasil diperbarui.');
+    }
+
+    private function syncRegistrationsForFee(Fee $fee): void
+    {
+        $registrations = Registration::with(['payments.installments'])
+            ->where('period_id', $fee->period_id)
+            ->where('path_id', $fee->path_id)
+            ->where('prodi_id_1', $fee->program_id)
+            ->get();
+
+        if ($registrations->isEmpty()) {
+            return;
+        }
+
+        $referralRates = ReferralSppRate::where('fee_id', $fee->id)
+            ->pluck('nominal_spp', 'referral_id');
+
+        foreach ($registrations as $registration) {
+            $targetSpp = $registration->referral_id
+                ? ($referralRates->get($registration->referral_id) ?? $fee->nominal_spp)
+                : $fee->nominal_spp;
+
+            if ((string) $registration->nominal_spp !== (string) $targetSpp) {
+                $registration->update(['nominal_spp' => $targetSpp]);
+            }
+
+            $payment = $registration->payments->firstWhere('jenis_tagihan', 'pendaftaran');
+            if (! $payment) {
+                $registration->payments()->create([
+                    'jenis_tagihan' => 'pendaftaran',
+                    'nominal_tagihan' => $fee->nominal_pendaftaran,
+                    'status' => (float) $fee->nominal_pendaftaran === 0.0 ? 'lunas' : 'pending',
+                ]);
+                continue;
+            }
+
+            if ($payment->status === 'lunas') {
+                continue;
+            }
+
+            $payment->update(['nominal_tagihan' => $fee->nominal_pendaftaran]);
+            if ($payment->installments->isNotEmpty()) {
+                $payment->syncFromInstallments();
+            } elseif ((float) $fee->nominal_pendaftaran === 0.0) {
+                $payment->update(['status' => 'lunas']);
+            }
+        }
     }
 
     public function destroyFee(Request $request, int $feeId)
