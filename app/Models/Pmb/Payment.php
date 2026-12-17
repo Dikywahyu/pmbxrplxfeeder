@@ -65,6 +65,25 @@ class Payment extends Model
         return max(0.0, (float) $this->nominal_tagihan - $this->paidAmount() - $this->pendingAmount());
     }
 
+    public function isInitialPayment(): bool
+    {
+        return $this->paidAmount() <= 0 && $this->pendingAmount() <= 0 && (float) $this->nominal_tagihan > 0;
+    }
+
+    public function minimumPayableAmount(): float
+    {
+        $available = $this->availableInstallmentAmount();
+        if ($available <= 0) {
+            return 0.0;
+        }
+
+        if ($this->isInitialPayment()) {
+            return min($available, round((float) $this->nominal_tagihan * 0.5, 2));
+        }
+
+        return min($available, 1.0);
+    }
+
     public function syncFromInstallments(): void
     {
         $installments = $this->installments()->get();

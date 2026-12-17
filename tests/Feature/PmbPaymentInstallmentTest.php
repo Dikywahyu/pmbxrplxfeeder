@@ -25,6 +25,7 @@ class PmbPaymentInstallmentTest extends TestCase
 
         Permission::findOrCreate('pmb-marketing', 'web');
         Permission::findOrCreate('pmb-payment-review', 'web');
+        Permission::findOrCreate('pmb-registration-manage', 'web');
     }
 
     public function test_marketing_can_create_registration_with_initial_installment_and_auto_receipt(): void
@@ -195,6 +196,61 @@ class PmbPaymentInstallmentTest extends TestCase
             ->assertOk()
             ->assertJsonFragment(['Total Perolehan (Terverifikasi)'])
             ->assertSee('125.000', false);
+    }
+
+    public function test_initial_payment_requires_50_percent_and_diterima_requires_full_settlement(): void
+    {
+        Storage::fake('local');
+
+        $admin = User::factory()->create(['email_verified_at' => now()]);
+        $admin->givePermissionTo('pmb-registration-manage');
+
+        $marketing = User::factory()->create(['email_verified_at' => now()]);
+        $marketing->givePermissionTo('pmb-marketing');
+
+        Referral::create([
+            'owner_id' => $marketing->id,
+            'marketing_name' => 'Marketing Policy',
+            'whatsapp' => '081234567811',
+            'kode_referral' => 'REF7777777',
+            'is_active' => true,
+        ]);
+
+        $feeId = $this->seedOpenFee(200000, 3000000);
+
+        $this->actingAs($marketing)->postJson(route('admin.pmb.marketing.registrations.store'), [
+            'nama_mahasiswa' => 'Dewi Lestari',
+            'nik' => '3201010101010077',
+            'tempat_lahir' => 'Surabaya',
+            'tanggal_lahir' => '2005-03-20',
+            'handphone' => '081234567877',
+            'jalan' => 'Jl. Pemuda No. 5',
+            'kelurahan' => 'Embong',
+            'jenis_kelamin' => 'P',
+            'nama_ibu_kandung' => 'Rina Kartika',
+            'fee_id' => $feeId,
+            'nominal_transfer_awal' => 50000,
+        ])->assertUnprocessable()->assertJsonValidationErrors(['nominal_transfer_awal']);
+
+        $this->actingAs($marketing)->postJson(route('admin.pmb.marketing.registrations.store'), [
+            'nama_mahasiswa' => 'Dewi Lestari',
+            'nik' => '3201010101010077',
+            'tempat_lahir' => 'Surabaya',
+            'tanggal_lahir' => '2005-03-20',
+            'handphone' => '081234567877',
+            'jalan' => 'Jl. Pemuda No. 5',
+            'kelurahan' => 'Embong',
+            'jenis_kelamin' => 'P',
+            'nama_ibu_kandung' => 'Rina Kartika',
+            'fee_id' => $feeId,
+            'nominal_transfer_awal' => 100000,
+        ])->assertCreated();
+
+        $registrationId = DB::table('pmb_registrations')->latest('id')->value('id');
+
+        $this->actingAs($admin)
+            ->patchJson(route('admin.pmb.registrations.status', $registrationId), ['status' => 'diterima'])
+            ->assertUnprocessable();
     }
 
     private function seedOpenFee(float $pendaftaran, float $spp): int

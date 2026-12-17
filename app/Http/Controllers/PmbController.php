@@ -528,6 +528,14 @@ class PmbController extends Controller
         $nominalBayar = filled($data['nominal_bayar'] ?? null)
             ? (float) $data['nominal_bayar']
             : $available;
+        $minPayable = $payment->minimumPayableAmount();
+        if ($nominalBayar < $minPayable) {
+            $minMessage = $payment->isInitialPayment()
+                ? 'Pembayaran awal minimal 50% dari biaya pendaftaran (Rp '.number_format($minPayable, 0, ',', '.').').'
+                : 'Nominal pembayaran minimal Rp '.number_format($minPayable, 0, ',', '.').'.';
+
+            return back()->withErrors(['nominal_bayar' => $minMessage])->withInput();
+        }
         if ($nominalBayar > $available) {
             return back()->withErrors([
                 'nominal_bayar' => 'Nominal pembayaran melebihi sisa tagihan yang tersedia (Rp '.number_format($available, 0, ',', '.').').',
@@ -1767,7 +1775,15 @@ class PmbController extends Controller
             'status' => ['required', Rule::in(['berkas_masuk', 'review', 'sudah_ujian', 'lulus', 'diterima', 'ditolak', 'mundur'])],
         ]);
 
-        Registration::findOrFail($registrationId)->update(['status' => $data['status']]);
+        $registration = Registration::with('payments')->findOrFail($registrationId);
+        if ($data['status'] === 'diterima' && $registration->payments->contains(fn (Payment $payment) => $payment->status !== 'lunas')) {
+            $msg = 'Pendaftar belum dapat ditetapkan sebagai Diterima karena masih ada tagihan pembayaran yang belum lunas.';
+            return $request->expectsJson()
+                ? response()->json(['message' => $msg], 422)
+                : back()->withErrors(['status' => $msg]);
+        }
+
+        $registration->update(['status' => $data['status']]);
 
         return $this->mutationResponse($request, 'Status pendaftaran berhasil diperbarui.');
     }
@@ -1796,7 +1812,12 @@ class PmbController extends Controller
             'status' => ['required', Rule::in(['draft', 'berkas_masuk', 'review', 'sudah_ujian', 'lulus', 'diterima', 'ditolak', 'mundur'])],
         ]);
 
-        $registration = Registration::with('candidate')->findOrFail($registrationId);
+        $registration = Registration::with(['candidate', 'payments'])->findOrFail($registrationId);
+        if ($data['status'] === 'diterima' && $registration->payments->contains(fn (Payment $payment) => $payment->status !== 'lunas')) {
+            throw ValidationException::withMessages([
+                'status' => 'Pendaftar belum dapat ditetapkan sebagai Diterima karena masih ada tagihan pembayaran yang belum lunas.',
+            ]);
+        }
         $referral = ! empty($data['referral_id']) ? Referral::find($data['referral_id']) : null;
 
         DB::transaction(function () use ($registration, $data, $referral) {

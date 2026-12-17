@@ -126,6 +126,14 @@ class PmbMarketingController extends Controller
         $nominalBayar = filled($data['nominal_bayar'] ?? null)
             ? (float) $data['nominal_bayar']
             : $available;
+        $minPayable = $payment->minimumPayableAmount();
+        if ($nominalBayar < $minPayable) {
+            throw ValidationException::withMessages([
+                'nominal_bayar' => $payment->isInitialPayment()
+                    ? 'Pembayaran awal minimal 50% dari biaya pendaftaran (Rp '.number_format($minPayable, 0, ',', '.').').'
+                    : 'Nominal pembayaran minimal Rp '.number_format($minPayable, 0, ',', '.').'.',
+            ]);
+        }
         if ($nominalBayar > $available) {
             throw ValidationException::withMessages([
                 'nominal_bayar' => 'Nominal pembayaran melebihi sisa tagihan yang tersedia (Rp '.number_format($available, 0, ',', '.').').',
@@ -254,6 +262,12 @@ class PmbMarketingController extends Controller
         if ($initialTransfer > (float) $fee->nominal_pendaftaran) {
             throw ValidationException::withMessages([
                 'nominal_transfer_awal' => 'Nominal transfer awal tidak boleh melebihi biaya pendaftaran (Rp '.number_format((float) $fee->nominal_pendaftaran, 0, ',', '.').').',
+            ]);
+        }
+        $minInitial = round((float) $fee->nominal_pendaftaran * 0.5, 2);
+        if ($initialTransfer > 0 && $minInitial > 0 && $initialTransfer < $minInitial) {
+            throw ValidationException::withMessages([
+                'nominal_transfer_awal' => 'Jika mengisi transfer awal, nominal minimal adalah 50% dari biaya pendaftaran (Rp '.number_format($minInitial, 0, ',', '.').').',
             ]);
         }
         if ($request->hasFile('bukti_transfer_awal') && $initialTransfer <= 0) {

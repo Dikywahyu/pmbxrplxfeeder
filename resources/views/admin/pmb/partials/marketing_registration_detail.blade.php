@@ -158,6 +158,8 @@
                 $paidAmount = $payment->paidAmount();
                 $remainingAmount = $payment->remainingAmount();
                 $availableAmount = $payment->availableInstallmentAmount();
+                $minPayable = $payment->minimumPayableAmount();
+                $isInitialPay = $payment->isInitialPayment();
             @endphp
             <div class="col-12 col-xl-6">
                 <div class="card h-100 border-0 shadow-sm pmb-upload-card pmb-upload-payment">
@@ -208,8 +210,8 @@
                                 @csrf
                                 <div class="row g-2 mb-2">
                                     <div class="col-12 col-sm-6">
-                                        <label class="form-label small mb-1" for="marketing-payment-nominal-{{ $payment->id }}">Nominal bayar / cicilan (Rp)</label>
-                                        <input class="form-control form-control-sm" id="marketing-payment-nominal-{{ $payment->id }}" type="number" name="nominal_bayar" min="1" max="{{ $availableAmount }}" step="1000" value="{{ $availableAmount }}" required>
+                                        <label class="form-label small mb-1" for="marketing-payment-nominal-{{ $payment->id }}">Nominal bayar ({{ $isInitialPay ? 'min. 50%: Rp '.number_format($minPayable, 0, ',', '.') : 'cicilan/pelunasan' }})</label>
+                                        <input class="form-control form-control-sm" id="marketing-payment-nominal-{{ $payment->id }}" type="number" name="nominal_bayar" min="{{ $minPayable }}" max="{{ $availableAmount }}" step="1000" value="{{ $availableAmount }}" required>
                                     </div>
                                     <div class="col-12 col-sm-6">
                                         <label class="form-label small mb-1" for="marketing-payment-note-{{ $payment->id }}">Catatan (opsional)</label>

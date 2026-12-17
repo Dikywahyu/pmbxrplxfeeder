@@ -27,6 +27,18 @@
     .pmb-select2-wrap .select2-container .select2-selection--single { height:38px; border:1px solid #dfe5ef; border-radius:.375rem; }
     .pmb-select2-wrap .select2-container--default .select2-selection--single .select2-selection__rendered { line-height:36px; color:#5a6a85; padding-left:.75rem; }
     .pmb-select2-wrap .select2-container--default .select2-selection--single .select2-selection__arrow { height:36px; }
+    #pmb-student-portal .pmb-upload-card { border-radius: 1rem; border: 1px solid #e7ebf3; transition: transform .18s ease, box-shadow .18s ease; }
+    #pmb-student-portal .pmb-upload-card:hover { transform: translateY(-2px); box-shadow: 0 12px 25px rgba(38, 58, 99, .09) !important; }
+    #pmb-student-portal .pmb-upload-document { background: linear-gradient(145deg, #ffffff, #f6f9ff); }
+    #pmb-student-portal .pmb-upload-payment { background: linear-gradient(145deg, #ffffff, #fff9f2); }
+    #pmb-student-portal .pmb-upload-icon { display: grid; width: 42px; height: 42px; flex: 0 0 42px; place-items: center; border-radius: .85rem; background: #e9efff; color: #4265dc; font-size: 1.25rem; }
+    #pmb-student-portal .pmb-upload-payment .pmb-upload-icon { background: #fff0dc; color: #d17a19; }
+    #pmb-student-portal .pmb-upload-dropzone { display: flex; min-height: 108px; cursor: pointer; flex-direction: column; align-items: center; justify-content: center; gap: .25rem; padding: .9rem; border: 1.5px dashed #9bb6f4; border-radius: .9rem; background: rgba(238, 244, 255, .75); color: #425d9b; text-align: center; transition: border-color .18s ease, background .18s ease, transform .18s ease; }
+    #pmb-student-portal .pmb-upload-payment .pmb-upload-dropzone { border-color: #e8bd85; background: rgba(255, 247, 235, .85); color: #9b6422; }
+    #pmb-student-portal .pmb-upload-dropzone:hover,
+    #pmb-student-portal .pmb-upload-dropzone.is-dragover { transform: translateY(-1px); border-color: #4265dc; background: #eaf0ff; }
+    #pmb-student-portal .pmb-upload-dropzone.is-selected { border-style: solid; border-color: #28a879; background: #effbf6; color: #187b5a; }
+    #pmb-student-portal .pmb-upload-cloud { font-size: 1.55rem; }
 </style>
 @endpush
 
@@ -412,45 +424,88 @@
                                 $paidAmount = $payment->paidAmount();
                                 $remainingAmount = $payment->remainingAmount();
                                 $availableAmount = $payment->availableInstallmentAmount();
+                                $minPayable = $payment->minimumPayableAmount();
+                                $isInitialPay = $payment->isInitialPayment();
                             ?>
-                            <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 border-top pt-3 mt-3" data-roadmap-panel="3" @if($currentRoadmapStep !==3) hidden @endif>
-                                <div class="w-100"><strong>{{ $registration->nomor_pendaftaran }}</strong></div>
-                                <div>
-                                    <strong>{{ ucfirst(str_replace('_', ' ', $payment->jenis_tagihan)) }}</strong><br>
-                                    <span>Total: Rp {{ number_format($payment->nominal_tagihan, 0, ',', '.') }}</span>
-                                    <span class="badge bg-secondary-subtle text-secondary ms-1">{{ str_replace('_', ' ', ucfirst($payment->status)) }}</span>
-                                    <div class="small text-muted">Terverifikasi: Rp {{ number_format($paidAmount, 0, ',', '.') }} · Sisa: Rp {{ number_format($remainingAmount, 0, ',', '.') }}</div>
-                                </div>
-                                @if($payment->installments->isNotEmpty())
-                                    <div class="w-100 border rounded p-2 bg-light-subtle">
-                                        <strong class="small d-block mb-1">Riwayat Pembayaran &amp; Kwitansi</strong>
-                                        @foreach($payment->installments as $installment)
-                                            <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 py-1 {{ $loop->last ? '' : 'border-bottom' }} small">
+                            <div class="border-top pt-3 mt-3" data-roadmap-panel="3" @if($currentRoadmapStep !==3) hidden @endif>
+                                <div class="card border-0 shadow-sm pmb-upload-card pmb-upload-payment">
+                                    <div class="card-body">
+                                        <div class="d-flex flex-wrap justify-content-between align-items-start gap-2 mb-3">
+                                            <div class="d-flex gap-2 align-items-center">
+                                                <span class="pmb-upload-icon"><i class="ti ti-credit-card"></i></span>
                                                 <div>
-                                                    <code>{{ $installment->nomor_kwitansi }}</code> · <strong>Rp {{ number_format((float) $installment->nominal_bayar, 0, ',', '.') }}</strong>
-                                                    <span class="badge bg-secondary-subtle text-secondary ms-1">{{ str_replace('_', ' ', ucfirst($installment->status)) }}</span>
-                                                </div>
-                                                <div class="d-flex gap-1">
-                                                    <a class="btn btn-outline-primary btn-sm py-0 px-2" href="{{ route('admin.pmb.installments.receipt', $installment->id) }}" target="_blank" rel="noopener">Kwitansi</a>
-                                                    @if($installment->file_bukti_bayar)
-                                                        <a class="btn btn-outline-secondary btn-sm py-0 px-2" href="{{ route('admin.pmb.installments.proof', $installment->id) }}" target="_blank" rel="noopener">Lihat bukti</a>
-                                                    @endif
+                                                    <div class="small text-muted">{{ $registration->nomor_pendaftaran }}</div>
+                                                    <h6 class="mb-0 fw-bold">{{ ucfirst(str_replace('_', ' ', $payment->jenis_tagihan)) }} · Rp {{ number_format($payment->nominal_tagihan, 0, ',', '.') }}</h6>
                                                 </div>
                                             </div>
-                                        @endforeach
+                                            <span class="badge rounded-pill bg-secondary-subtle text-secondary px-3 py-2">{{ str_replace('_', ' ', ucfirst($payment->status)) }}</span>
+                                        </div>
+
+                                        <div class="alert alert-warning border-warning-subtle bg-warning-subtle text-dark py-2 px-3 small mb-3">
+                                            <div class="fw-semibold mb-1"><i class="ti ti-info-circle me-1"></i>Ketentuan Pembayaran Angsuran (Cicilan)</div>
+                                            <ul class="mb-0 ps-3">
+                                                <li>Pembayaran dapat diangsur, dengan <strong>pembayaran awal minimal 50%</strong> dari biaya PMB (<strong>Rp {{ number_format((float) $payment->nominal_tagihan * 0.5, 0, ',', '.') }}</strong>).</li>
+                                                <li>Sisa tagihan dapat dicicil bertahap selama <strong>proses seleksi</strong> berlangsung.</li>
+                                                <li><strong>Pelunasan 100%</strong> wajib diselesaikan <strong>saat dinyatakan diterima</strong>.</li>
+                                            </ul>
+                                        </div>
+
+                                        <div class="d-flex flex-wrap gap-3 small text-muted mb-3">
+                                            <span>Terverifikasi: <strong class="text-success">Rp {{ number_format($paidAmount, 0, ',', '.') }}</strong></span>
+                                            <span>Sisa Tagihan: <strong class="text-danger">Rp {{ number_format($remainingAmount, 0, ',', '.') }}</strong></span>
+                                        </div>
+
+                                        @if($payment->installments->isNotEmpty())
+                                            <div class="w-100 border rounded-3 p-3 bg-white mb-3">
+                                                <strong class="small d-block mb-2"><i class="ti ti-receipt me-1 text-primary"></i>Riwayat Pembayaran &amp; Kwitansi</strong>
+                                                @foreach($payment->installments as $installment)
+                                                    <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 py-2 {{ $loop->last ? '' : 'border-bottom' }} small">
+                                                        <div>
+                                                            <code>{{ $installment->nomor_kwitansi }}</code> · <strong>Rp {{ number_format((float) $installment->nominal_bayar, 0, ',', '.') }}</strong>
+                                                            <span class="badge bg-secondary-subtle text-secondary ms-1">{{ str_replace('_', ' ', ucfirst($installment->status)) }}</span>
+                                                            <div class="text-muted" style="font-size:.75rem">{{ ($installment->tanggal_bayar ?? $installment->created_at)?->format('d/m/Y H:i') }}</div>
+                                                        </div>
+                                                        <div class="d-flex gap-1">
+                                                            <a class="btn btn-outline-primary btn-sm py-0 px-2" href="{{ route('admin.pmb.installments.receipt', $installment->id) }}" target="_blank" rel="noopener"><i class="ti ti-receipt me-1"></i>Kwitansi</a>
+                                                            @if($installment->file_bukti_bayar)
+                                                                <a class="btn btn-outline-secondary btn-sm py-0 px-2" href="{{ route('admin.pmb.installments.proof', $installment->id) }}" target="_blank" rel="noopener">Lihat bukti</a>
+                                                            @endif
+                                                        </div>
+                                                    </div>
+                                                @endforeach
+                                            </div>
+                                        @elseif($payment->file_bukti_bayar)
+                                            <a class="btn btn-outline-secondary btn-sm mb-3" href="{{ route('pmb.payments.download', $payment->id) }}">Lihat bukti</a>
+                                        @endif
+
+                                        @if($payment->status !== 'lunas' && $availableAmount > 0)
+                                        <form method="POST" action="{{ route('pmb.payments.proof', [$registration->id, $payment->id]) }}" enctype="multipart/form-data" class="row g-2">
+                                            @csrf
+                                            <div class="col-12 col-md-5">
+                                                <label class="form-label small fw-semibold mb-1" for="student-nominal-{{ $payment->id }}">
+                                                    Nominal bayar (Rp) · {{ $isInitialPay ? 'Min. 50%: Rp '.number_format($minPayable, 0, ',', '.') : 'Maks: Rp '.number_format($availableAmount, 0, ',', '.') }}
+                                                </label>
+                                                <input class="form-control" id="student-nominal-{{ $payment->id }}" type="number" name="nominal_bayar" min="{{ $minPayable }}" max="{{ $availableAmount }}" step="1000" value="{{ $availableAmount }}" required>
+                                            </div>
+                                            <div class="col-12 col-md-7">
+                                                <label class="form-label small fw-semibold mb-1" for="student-note-{{ $payment->id }}">Catatan transfer (opsional)</label>
+                                                <input class="form-control" id="student-note-{{ $payment->id }}" type="text" name="catatan" maxlength="255" placeholder="{{ $isInitialPay ? 'Misal: Pembayaran awal 50%' : 'Misal: Cicilan tahap berikutnya / pelunasan' }}">
+                                            </div>
+                                            <div class="col-12">
+                                                <input class="visually-hidden" id="student-payment-file-{{ $payment->id }}" type="file" name="bukti_bayar" accept=".pdf,.jpg,.jpeg,.png" required data-student-file-input>
+                                                <label class="pmb-upload-dropzone" for="student-payment-file-{{ $payment->id }}" data-student-dropzone>
+                                                    <i class="ti ti-cloud-upload pmb-upload-cloud"></i>
+                                                    <span data-student-filename>Seret bukti transfer ke sini atau <strong>klik untuk memilih</strong></span>
+                                                    <small>PDF, JPG, JPEG, PNG · Maksimal 5 MB</small>
+                                                </label>
+                                            </div>
+                                            <div class="col-12 d-flex justify-content-end">
+                                                <button class="btn btn-primary" type="submit"><i class="ti ti-upload me-1"></i>Kirim Pembayaran &amp; Bukti</button>
+                                            </div>
+                                        </form>
+                                        @endif
                                     </div>
-                                @elseif($payment->file_bukti_bayar)
-                                    <a class="btn btn-outline-secondary btn-sm" href="{{ route('pmb.payments.download', $payment->id) }}">Lihat bukti</a>
-                                @endif
-                                @if($payment->status !== 'lunas' && $availableAmount > 0)
-                                <form method="POST" action="{{ route('pmb.payments.proof', [$registration->id, $payment->id]) }}" enctype="multipart/form-data" class="d-flex flex-wrap gap-2 w-100 mt-2">
-                                    @csrf
-                                    <input class="form-control form-control-sm" style="max-width: 180px" type="number" name="nominal_bayar" min="1" max="{{ $availableAmount }}" step="1000" value="{{ $availableAmount }}" required placeholder="Nominal bayar">
-                                    <input class="form-control form-control-sm" style="max-width: 260px" type="file" name="bukti_bayar" accept=".pdf,.jpg,.jpeg,.png" required>
-                                    <button class="btn btn-primary btn-sm" type="submit">Kirim cicilan / bukti</button>
-                                    <small class="w-100 text-muted">Anda dapat membayar sebagian (cicilan) atau sekaligus. PDF, JPG, JPEG, PNG; maksimal 5 MB.</small>
-                                </form>
-                                @endif
+                                </div>
                             </div>
                             @endforeach
                         @else
@@ -461,21 +516,77 @@
 
                         @if($registration->path?->documentRequirements?->isNotEmpty())
                         <div class="border-top pt-3 mt-3" data-roadmap-panel="2" @if($currentRoadmapStep !==2) hidden @endif>
-                            <strong class="d-block mb-2">Berkas persyaratan</strong>
-                            @foreach($registration->path->documentRequirements as $requirement)
-                            @php($uploaded = $registration->documents->firstWhere('requirement_id', $requirement->id))
-                            <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 border rounded p-2 mb-2">
-                                <div><span class="fw-semibold">{{ $requirement->nama_dokumen }}</span> @if($requirement->is_required)<span class="badge bg-light text-dark">Wajib</span>@endif<br><small class="text-muted">Format: {{ strtoupper(str_replace(',', ', ', $requirement->format_file)) }}</small>
-                                    @if($uploaded)<br><small>Status: {{ str_replace('_', ' ', ucfirst($uploaded->status_verifikasi)) }}</small>@if($uploaded->catatan_admin) <small class="text-danger">· {{ $uploaded->catatan_admin }}</small>@endif @endif
-                                </div>
-                                <div class="d-flex flex-wrap align-items-center gap-2">
-                                    @if($uploaded)<a class="btn btn-outline-secondary btn-sm" href="{{ route('pmb.documents.download', $uploaded->id) }}">Lihat berkas</a>@endif
-                                    @if(!$uploaded || $uploaded->status_verifikasi === 'invalid')
-                                    <form method="POST" action="{{ route('pmb.documents.upload', [$registration->id, $requirement->id]) }}" enctype="multipart/form-data" class="d-flex gap-2">@csrf<input class="form-control form-control-sm" type="file" name="file" accept="{{ collect(explode(',', $requirement->format_file))->map(fn($ext) => '.'.trim($ext))->implode(',') }}" required><button class="btn btn-primary btn-sm" type="submit">{{ $uploaded ? 'Unggah ulang' : 'Unggah' }}</button></form>
-                                    @endif
+                            <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+                                <div>
+                                    <h6 class="fw-bold mb-0"><i class="ti ti-folder-up me-1 text-primary"></i>Berkas Persyaratan</h6>
+                                    <small class="text-muted">Unggah dokumen sesuai format yang diminta. Seret file ke kotak unggah atau klik untuk memilih.</small>
                                 </div>
                             </div>
-                            @endforeach
+                            <div class="row g-3">
+                                @foreach($registration->path->documentRequirements as $requirement)
+                                <?php
+                                    $uploaded = $registration->documents->firstWhere('requirement_id', $requirement->id);
+                                    [$docLabel, $docClass] = match($uploaded?->status_verifikasi) {
+                                        'valid' => ['Valid / Disetujui', 'success'],
+                                        'invalid' => ['Perlu Perbaikan', 'danger'],
+                                        'pending' => ['Menunggu Verifikasi', 'warning'],
+                                        default => ['Belum Diunggah', 'secondary'],
+                                    };
+                                    $acceptFormats = collect(explode(',', $requirement->format_file))->map(fn($ext) => '.'.trim($ext))->implode(',');
+                                ?>
+                                <div class="col-12 col-lg-6">
+                                    <div class="card h-100 border-0 shadow-sm pmb-upload-card pmb-upload-document">
+                                        <div class="card-body d-flex flex-column">
+                                            <div class="d-flex justify-content-between align-items-start gap-2 mb-3">
+                                                <div class="d-flex gap-2 align-items-center">
+                                                    <span class="pmb-upload-icon"><i class="ti ti-file-description"></i></span>
+                                                    <div>
+                                                        <h6 class="mb-0 fw-semibold">
+                                                            {{ $requirement->nama_dokumen }}
+                                                            @if($requirement->is_required)<span class="badge bg-primary-subtle text-primary ms-1">Wajib</span>@endif
+                                                        </h6>
+                                                        <small class="text-muted">Format: {{ strtoupper(str_replace(',', ', ', $requirement->format_file)) }} · Maks. 10 MB</small>
+                                                    </div>
+                                                </div>
+                                                <span class="badge rounded-pill bg-{{ $docClass }}-subtle text-{{ $docClass }}">{{ $docLabel }}</span>
+                                            </div>
+
+                                            @if($uploaded?->catatan_admin)
+                                                <div class="alert alert-danger py-2 px-3 small mb-3">
+                                                    <i class="ti ti-alert-circle me-1"></i><strong>Catatan Petugas:</strong> {{ $uploaded->catatan_admin }}
+                                                </div>
+                                            @endif
+
+                                            @if($uploaded)
+                                                <a class="btn btn-outline-secondary btn-sm w-100 d-flex align-items-center justify-content-between mb-3" href="{{ route('pmb.documents.download', $uploaded->id) }}">
+                                                    <span><i class="ti ti-file-check me-1"></i>Lihat berkas yang sudah diunggah</span>
+                                                    <i class="ti ti-download"></i>
+                                                </a>
+                                            @endif
+
+                                            @if(!$uploaded || $uploaded->status_verifikasi === 'invalid')
+                                                <form method="POST" action="{{ route('pmb.documents.upload', [$registration->id, $requirement->id]) }}" enctype="multipart/form-data" class="mt-auto">
+                                                    @csrf
+                                                    <input class="visually-hidden" id="student-doc-file-{{ $registration->id }}-{{ $requirement->id }}" type="file" name="file" accept="{{ $acceptFormats }}" required data-student-file-input>
+                                                    <label class="pmb-upload-dropzone" for="student-doc-file-{{ $registration->id }}-{{ $requirement->id }}" data-student-dropzone>
+                                                        <i class="ti ti-cloud-upload pmb-upload-cloud"></i>
+                                                        <span data-student-filename>Seret berkas ke sini atau <strong>klik untuk memilih</strong></span>
+                                                        <small>{{ strtoupper(str_replace(',', ', ', $requirement->format_file)) }}</small>
+                                                    </label>
+                                                    <div class="d-flex justify-content-end mt-2">
+                                                        <button class="btn btn-primary btn-sm" type="submit"><i class="ti ti-upload me-1"></i>{{ $uploaded ? 'Unggah Ulang Berkas' : 'Unggah Berkas' }}</button>
+                                                    </div>
+                                                </form>
+                                            @else
+                                                <div class="alert alert-light border py-2 px-3 small text-muted mb-0 mt-auto">
+                                                    <i class="ti ti-lock me-1"></i>Berkas sudah diterima dan tidak perlu diunggah ulang.
+                                                </div>
+                                            @endif
+                                        </div>
+                                    </div>
+                                </div>
+                                @endforeach
+                            </div>
                         </div>
                         @endif
                         @if($registration->path?->documentRequirements?->isEmpty())
@@ -565,6 +676,33 @@
             periodChoice.addEventListener('change', () => updatePrograms(false));
             programChoice.addEventListener('change', updateFee);
             updatePrograms(true);
+        });
+
+        document.addEventListener('change', (event) => {
+            const input = event.target.closest('[data-student-file-input]');
+            if (!input) return;
+            const zone = input.closest('form')?.querySelector('[data-student-dropzone]');
+            const filename = zone?.querySelector('[data-student-filename]');
+            const file = input.files?.[0];
+            if (filename) filename.textContent = file ? file.name : 'Seret berkas ke sini atau klik untuk memilih';
+            zone?.classList.toggle('is-selected', Boolean(file));
+        });
+
+        ['dragenter', 'dragover', 'dragleave', 'drop'].forEach((eventName) => {
+            document.addEventListener(eventName, (event) => {
+                const zone = event.target.closest('[data-student-dropzone]');
+                if (!zone) return;
+                event.preventDefault();
+                if (eventName === 'dragenter' || eventName === 'dragover') zone.classList.add('is-dragover');
+                if (eventName === 'dragleave' || eventName === 'drop') zone.classList.remove('is-dragover');
+                if (eventName === 'drop') {
+                    const input = document.getElementById(zone.htmlFor);
+                    if (input && event.dataTransfer?.files?.length) {
+                        input.files = event.dataTransfer.files;
+                        input.dispatchEvent(new Event('change', { bubbles: true }));
+                    }
+                }
+            });
         });
     })();
 </script>

@@ -108,7 +108,7 @@
                             <div class="col-12">
                                 <div class="border rounded p-3 bg-light-subtle">
                                     <div class="fw-semibold mb-1"><i class="ti ti-receipt me-1 text-primary"></i>Pembayaran awal / cicilan <span class="text-muted fw-normal">(opsional)</span></div>
-                                    <div class="small text-muted mb-2">Isi nominal transfer awal jika pendaftar membayar sebagian (cicilan) atau langsung lunas. Sistem otomatis mencatat pembayaran &amp; menerbitkan kwitansi. <span id="marketing-fee-nominal-hint" class="fw-semibold text-primary"></span></div>
+                                    <div class="small text-muted mb-2">Pembayaran dapat diangsur: jika mengisi transfer awal, <strong>minimal 50%</strong> dari biaya pendaftaran. Sisa dapat dicicil selama proses seleksi dan wajib lunas saat diterima. <span id="marketing-fee-nominal-hint" class="fw-semibold text-primary"></span></div>
                                     <div class="row g-2">
                                         <div class="col-12 col-md-4">
                                             <label class="form-label" for="marketing-initial-transfer">Nominal transfer awal (Rp)</label>
