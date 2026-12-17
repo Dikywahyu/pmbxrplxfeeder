@@ -27,6 +27,8 @@
     .pmb-select2-wrap .select2-container .select2-selection--single { height:38px; border:1px solid #dfe5ef; border-radius:.375rem; }
     .pmb-select2-wrap .select2-container--default .select2-selection--single .select2-selection__rendered { line-height:36px; color:#5a6a85; padding-left:.75rem; }
     .pmb-select2-wrap .select2-container--default .select2-selection--single .select2-selection__arrow { height:36px; }
+    .pmb-act-as-select-wrap .select2-container--default .select2-selection--single .select2-selection__arrow,
+    .pmb-act-as-select-wrap .select2-container--default .select2-selection--single .select2-selection__arrow b { display:none !important; }
     #pmb-student-portal .pmb-upload-card { border-radius: 1rem; border: 1px solid #e7ebf3; transition: transform .18s ease, box-shadow .18s ease; }
     #pmb-student-portal .pmb-upload-card:hover { transform: translateY(-2px); box-shadow: 0 12px 25px rgba(38, 58, 99, .09) !important; }
     #pmb-student-portal .pmb-upload-document { background: linear-gradient(145deg, #ffffff, #f6f9ff); }
@@ -149,7 +151,7 @@
                 @if($actableCandidates->isNotEmpty())
                     <form method="POST" action="{{ route('pmb.act-as.start') }}" class="row g-2 align-items-end">
                         @csrf
-                        <div class="col-12 col-md-9 pmb-select2-wrap">
+                        <div class="col-12 col-md-9 pmb-select2-wrap pmb-act-as-select-wrap">
                             <select class="form-select" name="candidate_id" data-act-as-select required>
                                 <option value="">Pilih mahasiswa...</option>
                                 @foreach($actableCandidates as $actCandidate)
