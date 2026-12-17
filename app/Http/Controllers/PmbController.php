@@ -556,6 +556,13 @@ class PmbController extends Controller
             return $installment;
         });
 
+        $candidateName = $registration->candidate?->nama_mahasiswa ?? 'Calon Mahasiswa';
+        PaymentInstallment::notifyPaymentReviewers(
+            'Bukti Transfer PMB Baru',
+            "{$candidateName} ({$registration->nomor_pendaftaran}) mengunggah bukti pembayaran Rp ".number_format($nominalBayar, 0, ',', '.')." ({$installment->nomor_kwitansi}).",
+            'warning'
+        );
+
         return redirect()->route('pmb.index')->with('success', 'Bukti pembayaran berhasil dikirim dengan kwitansi '.$installment->nomor_kwitansi.'.');
     }
 
@@ -574,7 +581,7 @@ class PmbController extends Controller
 
     public function adminSection(Request $request, string $section)
     {
-        $allowed = ['registrations', 'periods', 'paths', 'programs', 'fees', 'referrals', 'requirements', 'marketing'];
+        $allowed = ['registrations', 'periods', 'paths', 'programs', 'fees', 'referrals', 'requirements', 'marketing', 'payments'];
         abort_unless(in_array($section, $allowed, true), 404);
 
         $user = $request->user();
@@ -582,8 +589,9 @@ class PmbController extends Controller
             || $user->can('pmb-review') || $user->can('pmb-payment-review');
         abort_unless(
             $section === 'registrations' ? $canViewRegistrations
-                : ($section === 'marketing' ? $user->can('pmb-marketing')
-                    : ($section === 'overview' || $user->can('pmb-manage'))),
+                : ($section === 'payments' ? $user->can('pmb-payment-review')
+                    : ($section === 'marketing' ? $user->can('pmb-marketing')
+                        : ($section === 'overview' || $user->can('pmb-manage')))),
             403
         );
 
@@ -597,6 +605,124 @@ class PmbController extends Controller
         $canReview = $user->can('pmb-review');
         $canReviewPayment = $user->can('pmb-payment-review');
         $canViewRegistrations = $user->can('pmb-access') || $canManage || $canReview || $canReviewPayment;
+
+        if ($section === 'payments') {
+            abort_unless($canReviewPayment, 403);
+
+            $periodId = $request->integer('period_id') ?: null;
+            $pathId = $request->integer('path_id') ?: null;
+            $statusFilter = $request->string('status')->toString();
+            if (! in_array($statusFilter, ['all', 'menunggu_verifikasi', 'lunas', 'ditolak'], true)) {
+                $statusFilter = 'all';
+            }
+
+            $payments = Payment::with([
+                'registration.candidate',
+                'registration.period',
+                'registration.path',
+                'registration.program1',
+                'installments.createdBy',
+                'installments.verifiedBy',
+                'verifiedBy',
+            ])
+                ->whereHas('registration', function ($query) use ($periodId, $pathId) {
+                    if ($periodId) {
+                        $query->where('period_id', $periodId);
+                    }
+                    if ($pathId) {
+                        $query->where('path_id', $pathId);
+                    }
+                })
+                ->get();
+
+            $totalRevenue = 0.0;
+            $totalPending = 0.0;
+            $totalTagihan = 0.0;
+            $pendingCount = 0;
+            $verifiedCount = 0;
+            $paymentItems = collect();
+
+            foreach ($payments as $payment) {
+                $totalTagihan += (float) $payment->nominal_tagihan;
+                $totalRevenue += $payment->paidAmount();
+
+                if ($payment->installments->isNotEmpty()) {
+                    foreach ($payment->installments as $installment) {
+                        if ($installment->status === 'menunggu_verifikasi') {
+                            $totalPending += (float) $installment->nominal_bayar;
+                            $pendingCount++;
+                        } elseif ($installment->status === 'lunas') {
+                            $verifiedCount++;
+                        }
+
+                        if ($statusFilter === 'all' || $installment->status === $statusFilter) {
+                            $paymentItems->push((object) [
+                                'kind' => 'installment',
+                                'id' => $installment->id,
+                                'receipt_number' => $installment->nomor_kwitansi,
+                                'receipt_url' => route('admin.pmb.installments.receipt', $installment->id),
+                                'proof_url' => $installment->file_bukti_bayar ? route('admin.pmb.installments.proof', $installment->id) : null,
+                                'verify_url' => route('admin.pmb.installments.verify', $installment->id),
+                                'amount' => (float) $installment->nominal_bayar,
+                                'status' => $installment->status,
+                                'notes' => $installment->catatan,
+                                'date' => $installment->tanggal_bayar ?? $installment->created_at,
+                                'payment' => $payment,
+                                'registration' => $payment->registration,
+                            ]);
+                        }
+                    }
+                } elseif ($payment->file_bukti_bayar || $payment->status !== 'pending') {
+                    if ($payment->status === 'menunggu_verifikasi') {
+                        $totalPending += (float) $payment->nominal_tagihan;
+                        $pendingCount++;
+                    } elseif ($payment->status === 'lunas') {
+                        $verifiedCount++;
+                    }
+
+                    if ($statusFilter === 'all' || $payment->status === $statusFilter) {
+                        $paymentItems->push((object) [
+                            'kind' => 'payment',
+                            'id' => $payment->id,
+                            'receipt_number' => null,
+                            'receipt_url' => null,
+                            'proof_url' => $payment->file_bukti_bayar ? route('pmb.payments.download', $payment->id) : null,
+                            'verify_url' => route('admin.pmb.payments.verify', $payment->id),
+                            'amount' => (float) $payment->nominal_tagihan,
+                            'status' => $payment->status,
+                            'notes' => null,
+                            'date' => $payment->updated_at ?? $payment->created_at,
+                            'payment' => $payment,
+                            'registration' => $payment->registration,
+                        ]);
+                    }
+                }
+            }
+
+            $totalRemaining = max(0.0, $totalTagihan - $totalRevenue);
+            $paymentItems = $paymentItems
+                ->sortBy(fn ($item) => ($item->status === 'menunggu_verifikasi' ? '0_' : '1_').str_pad((string) (9999999999 - ($item->date?->timestamp ?? 0)), 10, '0', STR_PAD_LEFT))
+                ->values();
+
+            $periods = Period::orderByDesc('is_active')->orderBy('nama_periode')->get();
+            $paths = PmbPath::orderBy('nama_jalur')->get();
+
+            return response()->json([
+                'html' => view('admin.pmb.sections.payments', compact(
+                    'paymentItems',
+                    'periods',
+                    'paths',
+                    'periodId',
+                    'pathId',
+                    'statusFilter',
+                    'totalRevenue',
+                    'totalPending',
+                    'totalRemaining',
+                    'pendingCount',
+                    'verifiedCount'
+                ))->render(),
+            ]);
+        }
 
         if ($section === 'marketing') {
             abort_unless($user->can('pmb-marketing'), 403);

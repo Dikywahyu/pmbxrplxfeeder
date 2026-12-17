@@ -9,8 +9,10 @@ use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Notification;
 use Illuminate\Support\Facades\Storage;
 use Spatie\Permission\Models\Permission;
+use Spatie\Permission\Models\Role;
 use Tests\TestCase;
 
 class PmbPaymentInstallmentTest extends TestCase
@@ -136,6 +138,63 @@ class PmbPaymentInstallmentTest extends TestCase
         $this->assertSame('lunas', $payment->status);
         $this->assertEquals(250000.0, $payment->paidAmount());
         $this->assertEquals(0.0, $payment->remainingAmount());
+    }
+
+    public function test_bauk_and_super_admin_receive_notification_and_can_filter_payments_section(): void
+    {
+        Notification::fake();
+        Storage::fake('local');
+
+        $superAdminRole = Role::findOrCreate('Super Admin', 'web');
+        $baukRole = Role::findOrCreate('BAUK', 'web');
+        $baukRole->givePermissionTo('pmb-payment-review');
+
+        $superAdmin = User::factory()->create(['email_verified_at' => now()]);
+        $superAdmin->assignRole($superAdminRole);
+
+        $bauk = User::factory()->create(['email_verified_at' => now()]);
+        $bauk->assignRole($baukRole);
+
+        $marketing = User::factory()->create(['email_verified_at' => now()]);
+        $marketing->givePermissionTo('pmb-marketing');
+
+        Referral::create([
+            'owner_id' => $marketing->id,
+            'marketing_name' => 'Marketing Notif',
+            'whatsapp' => '081234567800',
+            'kode_referral' => 'REF8888888',
+            'is_active' => true,
+        ]);
+
+        $feeId = $this->seedOpenFee(250000, 3000000);
+        $fee = DB::table('pmb_fees')->where('id', $feeId)->first();
+
+        $this->actingAs($marketing)->postJson(route('admin.pmb.marketing.registrations.store'), [
+            'nama_mahasiswa' => 'Citra Dewi',
+            'nik' => '3201010101010088',
+            'tempat_lahir' => 'Jakarta',
+            'tanggal_lahir' => '2005-05-10',
+            'handphone' => '081234567888',
+            'jalan' => 'Jl. Sudirman No. 2',
+            'kelurahan' => 'Setiabudi',
+            'jenis_kelamin' => 'P',
+            'nama_ibu_kandung' => 'Ratna Sari',
+            'fee_id' => $feeId,
+            'nominal_transfer_awal' => 125000,
+            'bukti_transfer_awal' => UploadedFile::fake()->image('tf.jpg'),
+        ])->assertCreated();
+
+        Notification::assertSentTo([$superAdmin, $bauk], \App\Notifications\SystemNotification::class);
+
+        $this->actingAs($bauk)
+            ->get(route('admin.pmb.section', ['section' => 'payments']))
+            ->assertOk();
+
+        $this->actingAs($bauk)
+            ->getJson(route('admin.pmb.data', ['section' => 'payments', 'period_id' => $fee->period_id, 'path_id' => $fee->path_id]))
+            ->assertOk()
+            ->assertJsonFragment(['Total Perolehan (Terverifikasi)'])
+            ->assertSee('125.000', false);
     }
 
     private function seedOpenFee(float $pendaftaran, float $spp): int

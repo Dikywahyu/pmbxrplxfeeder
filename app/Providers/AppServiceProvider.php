@@ -136,6 +136,15 @@ class AppServiceProvider extends ServiceProvider
                     'permission' => 'pmb-manage',
                 ],
                 [
+                    'title' => 'Konfirmasi Pembayaran',
+                    'icon' => 'solar:verified-check-line-duotone',
+                    'url' => route('admin.pmb.section', ['section' => 'payments']),
+                    'category' => 'Penerimaan Mahasiswa Baru',
+                    'apps_menu' => true,
+                    'active' => request()->is('admin/pmb/section/payments'),
+                    'permission' => 'pmb-payment-review',
+                ],
+                [
                     'title' => 'Marketing & Referral',
                     'icon' => 'solar:share-circle-line-duotone',
                     'url' => route('admin.pmb.section', ['section' => 'referrals']),

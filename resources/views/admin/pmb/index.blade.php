@@ -177,7 +177,7 @@
             <div class="row align-items-center">
                 <div class="col-9 position-relative" style="z-index:1">
                     @php
-                        $sectionTitles = ['overview' => 'Ringkasan PMB', 'registrations' => 'Data Pendaftar', 'periods' => 'Periode Pendaftaran', 'paths' => 'Jalur Pendaftaran', 'programs' => 'Program Studi', 'fees' => 'Pengaturan Biaya', 'referrals' => 'Marketing & Referral', 'requirements' => 'Persyaratan Berkas', 'marketing' => 'Input Pendaftar PMB'];
+                        $sectionTitles = ['overview' => 'Ringkasan PMB', 'registrations' => 'Data Pendaftar', 'periods' => 'Periode Pendaftaran', 'paths' => 'Jalur Pendaftaran', 'programs' => 'Program Studi', 'fees' => 'Pengaturan Biaya', 'payments' => 'Konfirmasi Pembayaran', 'referrals' => 'Marketing & Referral', 'requirements' => 'Persyaratan Berkas', 'marketing' => 'Input Pendaftar PMB'];
                     @endphp
                     <span class="pmb-hero-eyebrow">Portal administrasi</span>
                     <h4 class="fw-semibold mb-1">{{ $sectionTitles[$section] ?? 'Administrasi PMB' }}</h4>
@@ -321,6 +321,7 @@
     let feeBulkSelection = null;
     let feeActiveTab = '#pmb-fee-bulk-pane';
     let referralActiveTab = '#pmb-referrals-marketing-pane';
+    let paymentsFilterQuery = '';
     const editModal = new bootstrap.Modal(document.getElementById('pmb-edit-modal'));
     const editForm = document.getElementById('pmb-edit-form');
     const editFields = document.getElementById('pmb-edit-fields');
@@ -776,7 +777,10 @@
         }
         activeSection = section;
         content.innerHTML = '<div class="text-center text-muted py-5"><span class="spinner-border spinner-border-sm me-2"></span>Memuat data...</div>';
-        const endpoint = url || root.dataset.dataUrl.replace('__SECTION__', encodeURIComponent(section));
+        const baseEndpoint = url || root.dataset.dataUrl.replace('__SECTION__', encodeURIComponent(section));
+        const endpoint = (!url && section === 'payments' && paymentsFilterQuery)
+            ? `${baseEndpoint}?${paymentsFilterQuery}`
+            : baseEndpoint;
         const response = await fetch(endpoint, {
             headers: { Accept: 'application/json', 'X-Requested-With': 'XMLHttpRequest' },
             credentials: 'same-origin',
@@ -994,6 +998,20 @@
             select.disabled = false;
             message(error.message || 'Status pendaftar gagal diperbarui.', true);
         }
+    });
+
+    root.addEventListener('submit', (event) => {
+        const filterForm = event.target.closest('[data-payment-filter-form]');
+        if (!filterForm) return;
+        event.preventDefault();
+        paymentsFilterQuery = new URLSearchParams(new FormData(filterForm)).toString();
+        loadSection('payments').catch((error) => message(error.message, true));
+    });
+
+    root.addEventListener('click', (event) => {
+        if (!event.target.closest('[data-payment-filter-reset]')) return;
+        paymentsFilterQuery = '';
+        loadSection('payments').catch((error) => message(error.message, true));
     });
 
     root.addEventListener('submit', async (event) => {

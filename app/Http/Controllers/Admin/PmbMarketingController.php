@@ -152,6 +152,13 @@ class PmbMarketingController extends Controller
             return $installment;
         });
 
+        $candidateName = $registration->candidate?->nama_mahasiswa ?? 'Calon Mahasiswa';
+        PaymentInstallment::notifyPaymentReviewers(
+            'Bukti Transfer PMB Baru (Marketing)',
+            "Marketing mengunggah bukti pembayaran untuk {$candidateName} ({$registration->nomor_pendaftaran}) sebesar Rp ".number_format($nominalBayar, 0, ',', '.')." ({$installment->nomor_kwitansi}).",
+            'warning'
+        );
+
         return response()->json([
             'message' => 'Bukti bayar berhasil diunggah dengan kwitansi '.$installment->nomor_kwitansi.' dan menunggu verifikasi.',
             'receipt_number' => $installment->nomor_kwitansi,
@@ -368,6 +375,14 @@ class PmbMarketingController extends Controller
 
             return [$registration, $token, $initialInstallment];
         });
+
+        if ($initialInstallment) {
+            PaymentInstallment::notifyPaymentReviewers(
+                'Transfer Awal PMB Baru',
+                "Marketing mencatat transfer awal untuk {$data['nama_mahasiswa']} ({$registration->nomor_pendaftaran}) sebesar Rp ".number_format($initialTransfer, 0, ',', '.')." ({$initialInstallment->nomor_kwitansi}).",
+                'warning'
+            );
+        }
 
         return response()->json([
             'message' => $initialInstallment
