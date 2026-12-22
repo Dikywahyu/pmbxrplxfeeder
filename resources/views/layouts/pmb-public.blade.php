@@ -59,12 +59,21 @@
         }
         @media (max-width: 575.98px) {
             .pmb-wa-float-wrap {
-                right: 14px;
-                bottom: 14px;
+                right: 16px;
+                bottom: 16px;
             }
             .pmb-wa-float {
-                padding: .7rem 1rem;
-                font-size: .82rem;
+                width: 48px;
+                height: 48px;
+                padding: 0;
+                justify-content: center;
+                border-radius: 50%;
+            }
+            .pmb-wa-float.dropdown-toggle::after {
+                display: none;
+            }
+            .pmb-wa-float i {
+                font-size: 1.45rem;
             }
         }
         @media print {
@@ -80,7 +89,7 @@
     <div class="pmb-wa-float-wrap dropup">
         <button class="pmb-wa-float dropdown-toggle" type="button" data-bs-toggle="dropdown" aria-expanded="false" aria-label="Hubungi Admin PMB via WhatsApp">
             <i class="ti ti-brand-whatsapp" aria-hidden="true"></i>
-            <span>Tanya Admin PMB</span>
+            <span class="d-none d-sm-inline">Tanya Admin PMB</span>
         </button>
         <ul class="dropdown-menu dropdown-menu-end shadow border-0 rounded-3 p-2 mb-2" style="min-width: 230px;">
             <li><h6 class="dropdown-header small fw-bold text-uppercase" style="color:#6B7280;">Pilih Admin PMB</h6></li>

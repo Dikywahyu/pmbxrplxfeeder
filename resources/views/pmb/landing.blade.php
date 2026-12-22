@@ -372,10 +372,34 @@ $pmbStructuredData = [
 
     @media (max-width: 991.98px) {
         .cwcu-quick-strip-wrap {
-            margin-top: 1.25rem;
+            margin-top: 1rem;
         }
         .cwcu-hero {
-            padding: 3.5rem 0 3.75rem;
+            min-height: 440px;
+            padding: 3rem 0 3.25rem;
+        }
+    }
+
+    @media (max-width: 575.98px) {
+        .cwcu-hero {
+            min-height: 380px;
+            padding: 2rem 0 2.5rem;
+        }
+        .cwcu-hero h1 {
+            font-size: 1.65rem;
+            line-height: 1.2;
+            margin: .85rem 0 .85rem;
+        }
+        .cwcu-hero p {
+            font-size: .95rem;
+            line-height: 1.6;
+        }
+        .cwcu-hero-card {
+            padding: 1.35rem 1.15rem;
+        }
+        .cwcu-hero-card img {
+            width: 96px;
+            height: 96px;
         }
     }
 
@@ -419,8 +443,33 @@ $pmbStructuredData = [
     }
 
     @media (max-width: 991.98px) {
-        .cwcu-quick-col:not(:last-child) {
+        .cwcu-quick-col:nth-child(odd) {
+            border-right: 1px solid var(--cwcu-border);
+        }
+        .cwcu-quick-col:nth-child(-n+2) {
             border-bottom: 1px solid var(--cwcu-border);
+        }
+    }
+
+    @media (max-width: 575.98px) {
+        .cwcu-quick-item {
+            padding: .875rem .75rem;
+            gap: .6rem;
+            align-items: flex-start;
+        }
+        .cwcu-quick-icon {
+            width: 34px;
+            height: 34px;
+            font-size: 1.05rem;
+            border-radius: .6rem;
+        }
+        .cwcu-quick-title {
+            font-size: .82rem;
+            line-height: 1.25;
+        }
+        .cwcu-quick-sub {
+            font-size: .72rem;
+            line-height: 1.35;
         }
     }
 
@@ -625,21 +674,31 @@ $pmbStructuredData = [
     @media (max-width: 575.98px) {
         .cwcu-alur-grid {
             grid-template-columns: 1fr;
-            gap: .95rem;
-            padding-left: 1.35rem;
+            gap: .875rem;
+            margin-left: .25rem;
+            padding-left: 1.75rem;
             border-left: 2px solid rgba(251, 191, 36, .45);
         }
 
         .cwcu-alur-node {
             display: block;
             position: absolute;
-            left: calc(-1.35rem - 7px);
-            top: 1.35rem;
+            left: calc(-1.75rem - 7px);
+            top: 1.25rem;
             width: 12px;
             height: 12px;
             border-radius: 50%;
             background: #FBBF24;
             border: 2px solid #6B1115;
+        }
+
+        .cwcu-alur-card {
+            padding: 1rem;
+        }
+
+        .cwcu-alur-num {
+            font-size: 1.5rem;
+            margin-bottom: .65rem;
         }
     }
 
@@ -812,6 +871,10 @@ $pmbStructuredData = [
         padding: 1.35rem 1.25rem 1.15rem 1.85rem;
     }
 
+    .cwcu-book-tags {
+        display: contents;
+    }
+
     .cwcu-book-float-tag {
         position: absolute;
         z-index: 3;
@@ -937,19 +1000,109 @@ $pmbStructuredData = [
     }
 
     @media (max-width: 991.98px) {
+        .pmb-landing-carousel .carousel-item {
+            min-height: 440px;
+            background: linear-gradient(135deg, #7F1D1D 0%, #9E1B1F 55%, #4C0B10 100%);
+        }
         .pmb-landing-carousel .pmb-slider-img {
-            height: auto;
-            max-height: none;
-            object-fit: contain;
+            min-height: 440px;
+            height: 440px;
+            object-fit: cover;
+            object-position: center right;
+        }
+        .pmb-landing-carousel .pmb-slider-caption {
+            padding: 2.25rem 1.25rem 2.75rem;
+            background: linear-gradient(180deg, rgba(76, 11, 16, .12) 0%, rgba(76, 11, 16, .85) 65%, rgba(27, 11, 13, .95) 100%);
+        }
+        .pmb-landing-carousel .carousel-indicators {
+            bottom: .85rem;
         }
         .pmb-landing-carousel .carousel-control-prev,
         .pmb-landing-carousel .carousel-control-next {
-            width: 32px;
-            height: 32px;
-            margin: 0 .4rem;
+            width: 34px;
+            height: 34px;
+            margin: 0 .45rem;
         }
         .cwcu-sec {
-            padding: 3.5rem 0;
+            padding: 3.25rem 0;
+        }
+    }
+
+    @media (max-width: 767.98px) {
+        .cwcu-guide-left {
+            padding: 2.5rem 1.5rem;
+        }
+        .cwcu-book-stage {
+            flex-direction: column;
+            padding: .25rem;
+            gap: 1rem;
+        }
+        .cwcu-book-3d {
+            width: 168px;
+        }
+        .cwcu-book-cover {
+            padding: 1rem .95rem .95rem 1.45rem;
+        }
+        .cwcu-book-tags {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: .5rem;
+        }
+        .cwcu-book-float-tag {
+            position: static;
+            animation: none;
+        }
+    }
+
+    @media (max-width: 575.98px) {
+        .pmb-landing-carousel .carousel-item {
+            min-height: 380px;
+        }
+        .pmb-landing-carousel .pmb-slider-img {
+            min-height: 380px;
+            height: 380px;
+        }
+        .cwcu-sec {
+            padding: 2.75rem 0;
+        }
+        .cwcu-h2 {
+            font-size: 1.5rem;
+            line-height: 1.28;
+        }
+        .cwcu-lead {
+            font-size: .96rem;
+            line-height: 1.65;
+        }
+        .cwcu-bento-frame {
+            padding: 1.75rem 1.25rem;
+        }
+        .cwcu-logo-circle {
+            padding: .6rem;
+        }
+        .cwcu-logo-circle img {
+            width: 96px;
+            height: 96px;
+        }
+        .cwcu-bento-badge {
+            font-size: .75rem;
+            padding: .4rem .75rem;
+        }
+        .cwcu-prodi-card {
+            padding: 1rem;
+        }
+        .cwcu-prodi-desc {
+            display: -webkit-box;
+            -webkit-line-clamp: 2;
+            -webkit-box-orient: vertical;
+            overflow: hidden;
+        }
+        .cwcu-final-cta {
+            padding: 3rem 0;
+        }
+        .cwcu-cta-btn {
+            width: 100%;
+            text-align: center;
         }
     }
 
@@ -1051,39 +1204,39 @@ $pmbStructuredData = [
         <div class="container">
             <div class="cwcu-quick-box">
                 <div class="row g-0">
-                    <div class="col-12 col-sm-6 col-lg-3 cwcu-quick-col">
+                    <div class="col-6 col-lg-3 cwcu-quick-col">
                         <div class="cwcu-quick-item">
                             <span class="cwcu-quick-icon"><i class="ti ti-device-desktop" aria-hidden="true"></i></span>
                             <div>
-                                <div class="fw-bold" style="color: var(--cwcu-ink);">Daftar 100% Online</div>
-                                <div class="small" style="color: var(--cwcu-secondary);">Praktis dari rumah tanpa antre</div>
+                                <div class="fw-bold cwcu-quick-title" style="color: var(--cwcu-ink);">Daftar 100% Online</div>
+                                <div class="small cwcu-quick-sub" style="color: var(--cwcu-secondary);">Praktis dari rumah tanpa antre</div>
                             </div>
                         </div>
                     </div>
-                    <div class="col-12 col-sm-6 col-lg-3 cwcu-quick-col">
+                    <div class="col-6 col-lg-3 cwcu-quick-col">
                         <div class="cwcu-quick-item">
                             <span class="cwcu-quick-icon"><i class="ti ti-percentage" aria-hidden="true"></i></span>
                             <div>
-                                <div class="fw-bold" style="color: var(--cwcu-ink);">Bisa Diangsur</div>
-                                <div class="small tabular-nums" style="color: var(--cwcu-secondary);">Awal 50%, lunas saat diterima</div>
+                                <div class="fw-bold cwcu-quick-title" style="color: var(--cwcu-ink);">Bisa Diangsur</div>
+                                <div class="small tabular-nums cwcu-quick-sub" style="color: var(--cwcu-secondary);">Awal 50%, lunas saat diterima</div>
                             </div>
                         </div>
                     </div>
-                    <div class="col-12 col-sm-6 col-lg-3 cwcu-quick-col">
+                    <div class="col-6 col-lg-3 cwcu-quick-col">
                         <div class="cwcu-quick-item">
                             <span class="cwcu-quick-icon"><i class="ti ti-receipt" aria-hidden="true"></i></span>
                             <div>
-                                <div class="fw-bold" style="color: var(--cwcu-ink);">Kwitansi Otomatis</div>
-                                <div class="small" style="color: var(--cwcu-secondary);">Bukti pembayaran tercatat rapi</div>
+                                <div class="fw-bold cwcu-quick-title" style="color: var(--cwcu-ink);">Kwitansi Otomatis</div>
+                                <div class="small cwcu-quick-sub" style="color: var(--cwcu-secondary);">Bukti pembayaran tercatat rapi</div>
                             </div>
                         </div>
                     </div>
-                    <div class="col-12 col-sm-6 col-lg-3 cwcu-quick-col">
+                    <div class="col-6 col-lg-3 cwcu-quick-col">
                         <div class="cwcu-quick-item">
                             <span class="cwcu-quick-icon"><i class="ti ti-brand-whatsapp" aria-hidden="true"></i></span>
                             <div>
-                                <div class="fw-bold" style="color: var(--cwcu-ink);">Didampingi Admin</div>
-                                <div class="small" style="color: var(--cwcu-secondary);">Konsultasi cepat via WhatsApp</div>
+                                <div class="fw-bold cwcu-quick-title" style="color: var(--cwcu-ink);">Didampingi Admin</div>
+                                <div class="small cwcu-quick-sub" style="color: var(--cwcu-secondary);">Konsultasi cepat via WhatsApp</div>
                             </div>
                         </div>
                     </div>
@@ -1212,7 +1365,7 @@ $pmbStructuredData = [
                                     <span class="badge rounded-pill px-3 py-2 fw-bold tabular-nums" style="background: #FEF2F2; color: var(--cwcu-red-dark);">{{ $program->jenjang }} · {{ $program->kode_prodi }}</span>
                                 </div>
                                 <h3 class="h5 fw-bold mb-2" style="color: var(--cwcu-ink);">{{ $program->nama_prodi }}</h3>
-                                <p class="mb-4" style="color: var(--cwcu-secondary); font-size: .95rem; line-height: 1.6;">Program studi jenjang {{ $program->jenjang }} {{ $program->nama_prodi }}.</p>
+                                <p class="cwcu-prodi-desc mb-3 mb-sm-4" style="color: var(--cwcu-secondary); font-size: .95rem; line-height: 1.6;">Program studi jenjang {{ $program->jenjang }} {{ $program->nama_prodi }}.</p>
                                 <a class="cwcu-prodi-btn" href="{{ $startUrl }}">
                                     Lihat Detail &amp; Daftar <i class="ti ti-arrow-right"></i>
                                 </a>
@@ -1300,8 +1453,6 @@ $pmbStructuredData = [
                                     <circle cx="160" cy="160" r="110" stroke="rgba(253,230,138,.22)" stroke-width="1.5" stroke-dasharray="6 6"/>
                                 </svg>
                                 <div class="cwcu-book-stage">
-                                    <span class="cwcu-book-float-tag is-top"><i class="ti ti-file-text text-danger"></i>Format PDF</span>
-                                    <span class="cwcu-book-float-tag is-bottom"><i class="ti ti-download text-danger"></i>Gratis Unduh</span>
                                     <div class="cwcu-book-3d">
                                         <div class="cwcu-book-spine" aria-hidden="true"></div>
                                         <div class="cwcu-book-cover">
@@ -1317,6 +1468,10 @@ $pmbStructuredData = [
                                                 <span>Edisi Resmi • Program Sarjana (S1)</span>
                                             </div>
                                         </div>
+                                    </div>
+                                    <div class="cwcu-book-tags">
+                                        <span class="cwcu-book-float-tag is-top"><i class="ti ti-file-text text-danger"></i>Format PDF</span>
+                                        <span class="cwcu-book-float-tag is-bottom"><i class="ti ti-download text-danger"></i>Gratis Unduh</span>
                                     </div>
                                 </div>
                             </div>
@@ -1389,10 +1544,12 @@ $pmbStructuredData = [
         </svg>
         <div class="container position-relative" style="z-index: 1;" data-reveal>
             <div class="row g-4 g-lg-5 align-items-start">
-                <div class="col-12 col-lg-5 cwcu-faq-sticky">
-                    <span class="cwcu-eyebrow">Tanya Jawab</span>
-                    <h2 class="cwcu-h2" style="color: var(--cwcu-ink);">Pertanyaan yang Sering Diajukan</h2>
-                    <p class="cwcu-lead mb-4">Jawaban cepat seputar pendaftaran online, pembayaran angsuran 50%, berkas, dan seleksi.</p>
+                <div class="col-12 col-lg-5 cwcu-faq-sticky order-2 order-lg-1">
+                    <div class="d-none d-lg-block">
+                        <span class="cwcu-eyebrow">Tanya Jawab</span>
+                        <h2 class="cwcu-h2" style="color: var(--cwcu-ink);">Pertanyaan yang Sering Diajukan</h2>
+                        <p class="cwcu-lead mb-4">Jawaban cepat seputar pendaftaran online, pembayaran angsuran 50%, berkas, dan seleksi.</p>
+                    </div>
                     <div class="rounded-4 p-4" style="background: linear-gradient(145deg, #7F1D1D 0%, #5C1115 100%); color: #FFFFFF;">
                         <h3 class="h5 fw-bold text-white mb-1">Masih punya pertanyaan?</h3>
                         <p class="small mb-3" style="color: rgba(255, 255, 255, .88);">Tim Admin PMB siap membantu calon mahasiswa dan orang tua secara langsung via WhatsApp.</p>
@@ -1406,7 +1563,12 @@ $pmbStructuredData = [
                         </div>
                     </div>
                 </div>
-                <div class="col-12 col-lg-7">
+                <div class="col-12 col-lg-7 order-1 order-lg-2">
+                    <div class="d-lg-none mb-3">
+                        <span class="cwcu-eyebrow">Tanya Jawab</span>
+                        <h2 class="cwcu-h2" style="color: var(--cwcu-ink);">Pertanyaan yang Sering Diajukan</h2>
+                        <p class="cwcu-lead mb-0">Jawaban cepat seputar pendaftaran online, pembayaran angsuran 50%, berkas, dan seleksi.</p>
+                    </div>
                     <div class="cwcu-faq-list" id="pmbFaqAccordion">
                         @foreach($faqItems as $idx => $faq)
                             <div class="cwcu-faq-item {{ $idx >= 6 ? 'd-none' : '' }}" data-faq-extra="{{ $idx >= 6 ? 'true' : 'false' }}">
@@ -1453,7 +1615,7 @@ $pmbStructuredData = [
                     <h2 class="cwcu-h2 text-white mb-2">Siap memulai langkah Anda?</h2>
                     <p class="mb-0" style="color: rgba(255, 255, 255, .92); font-size: 1.06rem;">Masuk ke portal dan lihat informasi penerimaan yang sedang dibuka.</p>
                 </div>
-                <a class="btn btn-light btn-lg rounded-3 fw-bold flex-shrink-0 px-4 text-danger" href="{{ $startUrl }}">{{ auth()->check() ? 'Lanjutkan pendaftaran' : 'Masuk / Daftar' }} <i class="ti ti-arrow-up-right ms-1"></i></a>
+                <a class="btn btn-light btn-lg rounded-3 fw-bold flex-shrink-0 px-4 text-danger cwcu-cta-btn" href="{{ $startUrl }}">{{ auth()->check() ? 'Lanjutkan pendaftaran' : 'Masuk / Daftar' }} <i class="ti ti-arrow-up-right ms-1"></i></a>
             </div>
         </div>
     </section>

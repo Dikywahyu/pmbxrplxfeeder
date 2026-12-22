@@ -105,19 +105,28 @@
     @media (max-width: 991.98px) {
         .pmb-public-nav .navbar {
             min-height: 64px;
+            padding: .45rem 0;
         }
 
         .pmb-public-logo {
-            width: 42px;
-            height: 42px;
+            width: 34px;
+            height: 34px;
         }
 
         .pmb-public-brand {
             font-size: .82rem;
+            line-height: 1.2;
         }
 
         .pmb-public-brand small {
             font-size: .54rem;
+        }
+
+        .pmb-mobile-cta {
+            padding: .34rem .75rem !important;
+            font-size: .75rem !important;
+            line-height: 1.2;
+            white-space: nowrap;
         }
 
         .pmb-public-nav .navbar-collapse {
@@ -144,7 +153,7 @@
     }
 </style>
 
-<div class="pmb-utility">
+<div class="pmb-utility d-none d-md-block">
     <div class="container d-flex flex-wrap justify-content-between align-items-center gap-2 py-2">
         <span><i class="ti ti-map-pin me-1 text-danger"></i>Jl. Karel Satsuit Tubun No. 28A, Malang</span>
         <a href="{{ $startUrl }}"><i class="ti ti-user-circle me-1"></i>{{ auth()->check() ? 'Portal Pendaftaran' : 'Masuk / Daftar' }}</a>
@@ -154,14 +163,14 @@
 <header class="pmb-public-nav" id="pmbPublicNav">
     <div class="container">
         <nav class="navbar navbar-expand-lg">
-            <a class="d-flex align-items-center gap-2 text-decoration-none me-2" href="{{ route('home') }}" aria-label="Beranda PMB">
+            <a class="d-flex align-items-center gap-2 text-decoration-none me-2" style="min-width: 0;" href="{{ route('home') }}" aria-label="Beranda PMB">
                 <img class="pmb-public-logo" src="{{ asset('logo.png') }}" alt="Logo Universitas (UK) Cipta Wacana">
-                <span class="pmb-public-brand">Universitas (UK) Cipta Wacana<small>PENERIMAAN MAHASISWA BARU</small></span>
+                <span class="pmb-public-brand text-truncate">Universitas (UK) Cipta Wacana<small class="d-none d-sm-block">PENERIMAAN MAHASISWA BARU</small></span>
             </a>
 
-            <div class="d-flex align-items-center gap-2 ms-auto d-lg-none">
-                <a class="btn btn-sm btn-cwcu rounded-pill px-3" href="{{ $startUrl }}">{{ auth()->check() ? 'Lanjutkan' : 'Daftar' }}</a>
-                <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#pmbPublicNavbar" aria-controls="pmbPublicNavbar" aria-expanded="false" aria-label="Buka menu navigasi">
+            <div class="d-flex align-items-center gap-2 ms-auto d-lg-none flex-shrink-0">
+                <a class="btn btn-sm btn-cwcu rounded-pill pmb-mobile-cta" href="{{ $startUrl }}">{{ auth()->check() ? 'Lanjutkan' : 'Daftar' }}</a>
+                <button class="navbar-toggler flex-shrink-0" type="button" data-bs-toggle="collapse" data-bs-target="#pmbPublicNavbar" aria-controls="pmbPublicNavbar" aria-expanded="false" aria-label="Buka menu navigasi">
                     <i class="ti ti-menu-2 fs-5" style="color: #111827;"></i>
                 </button>
             </div>

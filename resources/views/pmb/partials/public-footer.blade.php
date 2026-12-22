@@ -76,7 +76,7 @@
                 <p class="mb-2" style="max-width: 380px; line-height: 1.7;">Portal resmi pendaftaran mahasiswa baru online, layanan informasi jalur seleksi, program studi, dan pembayaran terpadu.</p>
                 <div class="small"><i class="ti ti-map-pin me-1 text-warning"></i>Jl. Karel Satsuit Tubun No. 28A, Malang</div>
             </div>
-            <div class="col-6 col-md-4 col-lg-3">
+            <div class="col-12 col-sm-6 col-md-4 col-lg-3">
                 <h3 class="pmb-footer-title">Tautan Cepat</h3>
                 <ul class="pmb-footer-links">
                     <li><a href="{{ $isHome ? '#tentang' : route('home').'#tentang' }}">Tentang PMB</a></li>
@@ -86,7 +86,7 @@
                     <li><a href="{{ $isHome ? '#faq' : route('home').'#faq' }}">FAQ / Tanya Jawab</a></li>
                 </ul>
             </div>
-            <div class="col-6 col-md-8 col-lg-4">
+            <div class="col-12 col-sm-6 col-md-8 col-lg-4">
                 <h3 class="pmb-footer-title">Layanan &amp; Kontak PMB</h3>
                 <ul class="pmb-footer-links">
                     <li><a href="{{ $startUrl }}"><i class="ti ti-login me-1"></i>Portal Pendaftaran Mahasiswa</a></li>
