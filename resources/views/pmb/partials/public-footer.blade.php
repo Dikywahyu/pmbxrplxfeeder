@@ -2,10 +2,11 @@
 @php($isHome = request()->routeIs('home'))
 <style>
     .pmb-public-footer {
-        padding: 3.5rem 0 1.75rem;
-        background: #111827;
+        padding: 3.75rem 0 1.75rem;
+        background: #0F172A;
         color: #E5E7EB;
         font-size: .94rem;
+        border-top: 1px solid rgba(255, 255, 255, .08);
     }
 
     .pmb-footer-logo {

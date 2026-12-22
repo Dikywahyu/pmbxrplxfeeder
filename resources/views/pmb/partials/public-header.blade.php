@@ -69,25 +69,27 @@
 
     .pmb-nav-links .nav-link:hover,
     .pmb-nav-links .nav-link.active {
-        color: #B91C1C;
-        background: rgba(185, 28, 28, .06);
+        color: #9E1B1F;
+        background: rgba(158, 27, 31, .06);
     }
 
     .btn-cwcu {
-        border-color: #C8102E;
-        background: linear-gradient(135deg, #C8102E, #991B1B);
+        border-color: #9E1B1F;
+        background: #9E1B1F;
         color: #fff;
         font-weight: 700;
-        box-shadow: 0 4px 12px rgba(200, 16, 46, .24);
-        transition: transform .2s ease, box-shadow .2s ease, background .2s ease;
+        transition: transform .18s ease, background .18s ease, border-color .18s ease;
     }
 
     .btn-cwcu:hover {
         border-color: #7F1D1D;
-        background: linear-gradient(135deg, #B91C1C, #7F1D1D);
+        background: #7F1D1D;
         color: #fff;
         transform: translateY(-1px);
-        box-shadow: 0 8px 18px rgba(127, 29, 29, .32);
+    }
+
+    .btn-cwcu:active {
+        transform: scale(0.97);
     }
 
     .pmb-public-nav .navbar-toggler {
