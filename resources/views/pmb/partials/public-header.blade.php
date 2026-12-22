@@ -108,6 +108,11 @@
             padding: .45rem 0;
         }
 
+        .pmb-brand-link {
+            min-width: 0;
+            flex: 1 1 0%;
+        }
+
         .pmb-public-logo {
             width: 34px;
             height: 34px;
@@ -163,9 +168,9 @@
 <header class="pmb-public-nav" id="pmbPublicNav">
     <div class="container">
         <nav class="navbar navbar-expand-lg">
-            <a class="d-flex align-items-center gap-2 text-decoration-none me-2" style="min-width: 0;" href="{{ route('home') }}" aria-label="Beranda PMB">
+            <a class="d-flex align-items-center gap-2 text-decoration-none me-2 pmb-brand-link" href="{{ route('home') }}" aria-label="Beranda PMB">
                 <img class="pmb-public-logo" src="{{ asset('logo.png') }}" alt="Logo Universitas (UK) Cipta Wacana">
-                <span class="pmb-public-brand text-truncate">Universitas (UK) Cipta Wacana<small class="d-none d-sm-block">PENERIMAAN MAHASISWA BARU</small></span>
+                <span class="pmb-public-brand">Universitas (UK)<br class="d-sm-none"> Cipta Wacana<small class="d-none d-sm-block">PENERIMAAN MAHASISWA BARU</small></span>
             </a>
 
             <div class="d-flex align-items-center gap-2 ms-auto d-lg-none flex-shrink-0">
