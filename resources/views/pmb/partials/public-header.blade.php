@@ -1,0 +1,174 @@
+@php($startUrl = auth()->check() ? route('pmb.index') : route('login'))
+@php($isHome = request()->routeIs('home'))
+<style>
+    .pmb-utility {
+        min-height: 34px;
+        background: #f7f7f7;
+        color: #58666b;
+        font-size: .72rem;
+    }
+
+    .pmb-utility a {
+        color: inherit;
+        text-decoration: none;
+    }
+
+    .pmb-public-nav {
+        position: sticky;
+        z-index: 30;
+        top: 0;
+        border-bottom: 1px solid #eee;
+        background: rgba(255, 255, 255, .97);
+        backdrop-filter: blur(12px);
+    }
+
+    .pmb-public-nav .navbar {
+        min-height: 76px;
+        padding: .5rem 0;
+    }
+
+    .pmb-public-logo {
+        width: 52px;
+        height: 52px;
+        object-fit: contain;
+        flex-shrink: 0;
+    }
+
+    .pmb-public-brand {
+        color: #263d43;
+        font-size: .98rem;
+        font-weight: 800;
+        line-height: 1.15;
+    }
+
+    .pmb-public-brand small {
+        display: block;
+        margin-top: .2rem;
+        color: #77858a;
+        font-size: .64rem;
+        font-weight: 600;
+        letter-spacing: .08em;
+    }
+
+    .pmb-nav-links .nav-link {
+        color: #4d5c60;
+        font-size: .88rem;
+        font-weight: 600;
+        padding: .5rem .75rem;
+    }
+
+    .pmb-nav-links .nav-link:hover,
+    .pmb-nav-links .nav-link.active {
+        color: #d71920;
+    }
+
+    .btn-cwcu {
+        border-color: #d71920;
+        background: #d71920;
+        color: #fff;
+    }
+
+    .btn-cwcu:hover {
+        border-color: #8d1118;
+        background: #8d1118;
+        color: #fff;
+    }
+
+    .pmb-public-nav .navbar-toggler {
+        border: 1px solid #e2e8f0;
+        padding: .35rem .55rem;
+        border-radius: .5rem;
+    }
+
+    .pmb-public-nav .navbar-toggler:focus {
+        box-shadow: 0 0 0 .15rem rgba(215, 25, 32, .2);
+    }
+
+    @media (max-width: 991.98px) {
+        .pmb-public-nav .navbar {
+            min-height: 64px;
+        }
+
+        .pmb-public-logo {
+            width: 42px;
+            height: 42px;
+        }
+
+        .pmb-public-brand {
+            font-size: .82rem;
+        }
+
+        .pmb-public-brand small {
+            font-size: .54rem;
+        }
+
+        .pmb-public-nav .navbar-collapse {
+            margin-top: .65rem;
+            padding-top: .65rem;
+            border-top: 1px solid #f1f5f9;
+        }
+
+        .pmb-nav-links .nav-link {
+            padding: .55rem .25rem;
+            border-bottom: 1px dashed #f1f5f9;
+        }
+
+        .pmb-nav-links .nav-item:last-child .nav-link {
+            border-bottom: 0;
+        }
+    }
+
+    @media print {
+        .pmb-utility,
+        .pmb-public-nav {
+            display: none !important;
+        }
+    }
+</style>
+
+<div class="pmb-utility">
+    <div class="container d-flex flex-wrap justify-content-between align-items-center gap-2 py-2">
+        <span><i class="ti ti-map-pin me-1 text-danger"></i>Jl. Karel Satsuit Tubun No. 28A, Malang</span>
+        <a href="{{ $startUrl }}"><i class="ti ti-user-circle me-1"></i>{{ auth()->check() ? 'Portal Pendaftaran' : 'Masuk / Daftar' }}</a>
+    </div>
+</div>
+
+<header class="pmb-public-nav">
+    <div class="container">
+        <nav class="navbar navbar-expand-lg">
+            <a class="d-flex align-items-center gap-2 text-decoration-none me-2" href="{{ route('home') }}" aria-label="Beranda PMB">
+                <img class="pmb-public-logo" src="{{ asset('logo.png') }}" alt="Logo Universitas (UK) Cipta Wacana">
+                <span class="pmb-public-brand">Universitas (UK) Cipta Wacana<small>PENERIMAAN MAHASISWA BARU</small></span>
+            </a>
+
+            <div class="d-flex align-items-center gap-2 ms-auto d-lg-none">
+                <a class="btn btn-sm btn-cwcu rounded-pill px-3" href="{{ $startUrl }}">{{ auth()->check() ? 'Lanjutkan' : 'Daftar' }}</a>
+                <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#pmbPublicNavbar" aria-controls="pmbPublicNavbar" aria-expanded="false" aria-label="Buka menu navigasi">
+                    <i class="ti ti-menu-2 fs-5 text-dark"></i>
+                </button>
+            </div>
+
+            <div class="collapse navbar-collapse" id="pmbPublicNavbar">
+                <ul class="navbar-nav ms-auto align-items-lg-center gap-lg-2 pmb-nav-links">
+                    <li class="nav-item">
+                        <a class="nav-link" href="{{ $isHome ? '#tentang' : route('home').'#tentang' }}">Tentang</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link {{ request()->routeIs('pmb.admissions') ? 'active' : '' }}" href="{{ route('pmb.admissions') }}">Jalur PMB</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="{{ $isHome ? '#alur' : route('home').'#alur' }}">Alur PMB</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link fw-bold text-danger {{ request()->routeIs('tutorial.*', 'panduan.*') ? 'active' : '' }}" href="{{ route('tutorial.index') }}">
+                            <i class="ti ti-book me-1"></i>Tutorial
+                        </a>
+                    </li>
+                    <li class="nav-item d-none d-lg-block ms-lg-2">
+                        <a class="btn btn-sm btn-cwcu rounded-pill px-3" href="{{ $startUrl }}">{{ auth()->check() ? 'Lanjutkan' : 'Daftar' }}</a>
+                    </li>
+                </ul>
+            </div>
+        </nav>
+    </div>
+</header>

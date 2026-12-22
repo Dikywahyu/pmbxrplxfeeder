@@ -236,18 +236,7 @@ $colorMap = [
 'ac-red' => 'bg-icon-red',
 ];
 @endphp
-<header class="tutorial-nav">
-    <div class="container d-flex align-items-center justify-content-between gap-3">
-        <a class="d-flex align-items-center gap-2 text-decoration-none" href="{{ route('home') }}">
-            <img class="tutorial-logo" src="{{ asset('logo.png') }}" alt="Logo Universitas Cipta Wacana">
-            <span class="tutorial-title">Universitas Cipta Wacana<small>PORTAL PENERIMAAN MAHASISWA BARU</small></span>
-        </a>
-        <div class="d-flex align-items-center gap-2">
-            <a class="btn btn-outline-secondary rounded-pill px-3" href="{{ route('home') }}"><i class="ti ti-arrow-left me-1"></i>Beranda PMB</a>
-            <a class="btn btn-danger rounded-pill px-3" href="{{ $startUrl }}">{{ auth()->check() ? 'Pendaftaran saya' : 'Masuk / Daftar' }}</a>
-        </div>
-    </div>
-</header>
+@include('pmb.partials.public-header')
 
 <section class="tutorial-hero">
     <div class="container">

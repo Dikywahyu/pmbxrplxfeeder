@@ -157,6 +157,10 @@ Route::prefix('admin/pmb')->name('admin.pmb.')->middleware(['auth', 'verified', 
     Route::post('/requirements', [PmbController::class, 'storeDocumentRequirement'])->middleware('can:pmb-manage')->name('requirements.store');
     Route::put('/requirements/{requirementId}', [PmbController::class, 'updateDocumentRequirement'])->middleware('can:pmb-manage')->name('requirements.update');
     Route::delete('/requirements/{requirementId}', [PmbController::class, 'destroyDocumentRequirement'])->middleware('can:pmb-manage')->name('requirements.destroy');
+    Route::post('/sliders', [PmbController::class, 'storeSlider'])->middleware('can:pmb-manage')->name('sliders.store');
+    Route::put('/sliders/{sliderId}', [PmbController::class, 'updateSlider'])->middleware('can:pmb-manage')->name('sliders.update');
+    Route::patch('/sliders/{sliderId}/status', [PmbController::class, 'updateSliderStatus'])->middleware('can:pmb-manage')->name('sliders.status');
+    Route::delete('/sliders/{sliderId}', [PmbController::class, 'destroySlider'])->middleware('can:pmb-manage')->name('sliders.destroy');
     Route::post('/referrals', [PmbController::class, 'storeReferral'])->middleware('can:pmb-manage')->name('referrals.store');
     Route::post('/referrals/import', [PmbController::class, 'importReferrals'])->middleware('can:pmb-manage')->name('referrals.import');
     Route::get('/referrals/import-template', [PmbController::class, 'downloadReferralImportTemplate'])->middleware('can:pmb-manage')->name('referrals.import-template');
@@ -249,7 +253,16 @@ Route::get('/informasi-jalur-pmb', function () {
     return view('pmb.admissions', compact('openAdmissionSchedules', 'upcomingAdmissionSchedules'));
 })->name('pmb.admissions');
 
-Route::view('/', 'pmb.landing')->name('home');
+Route::get('/', function () {
+    $sliders = \Illuminate\Support\Facades\Schema::hasTable('pmb_landing_sliders')
+        ? \App\Models\Pmb\LandingSlider::where('is_active', true)
+            ->orderBy('sort_order')
+            ->orderBy('id')
+            ->get()
+        : collect();
+
+    return view('pmb.landing', compact('sliders'));
+})->name('home');
 
 // Panduan & Tutorial PMB (View & Route Resmi)
 Route::get('/tutorial', [PmbTutorialController::class, 'index'])->name('tutorial.index');

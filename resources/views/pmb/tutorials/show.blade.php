@@ -292,22 +292,7 @@
 @endpush
 
 @section('content')
-<header class="tutorial-nav">
-    <div class="container d-flex align-items-center justify-content-between gap-3">
-        <a class="d-flex align-items-center gap-2 text-decoration-none" href="{{ route('home') }}">
-            <img class="tutorial-logo" src="{{ asset('logo.png') }}" alt="Logo Universitas Cipta Wacana">
-            <span class="tutorial-title">Universitas Cipta Wacana<small>PORTAL PENERIMAAN MAHASISWA BARU</small></span>
-        </a>
-        <div class="d-flex align-items-center gap-2">
-            <a class="btn btn-outline-secondary rounded-pill px-3 btn-back" href="{{ route('tutorial.index') }}">
-                <i class="ti ti-arrow-left me-1"></i>Semua Panduan
-            </a>
-            <button class="btn btn-outline-dark rounded-pill px-3 btn-print" onclick="window.print()">
-                <i class="ti ti-printer me-1"></i>Cetak / PDF
-            </button>
-        </div>
-    </div>
-</header>
+@include('pmb.partials.public-header')
 
 <section class="tutorial-detail-hero">
     <div class="container">
@@ -319,7 +304,13 @@
                 <h1>{{ $tutorial['role'] }}</h1>
                 <p>{{ $tutorial['subtitle'] }}</p>
             </div>
-            <div class="role-switcher">
+            <div class="d-flex flex-wrap align-items-center gap-2 role-switcher">
+                <a class="btn btn-light rounded-pill px-3 btn-back text-danger fw-semibold" href="{{ route('tutorial.index') }}">
+                    <i class="ti ti-arrow-left me-1"></i>Semua Panduan
+                </a>
+                <button class="btn btn-outline-light rounded-pill px-3 btn-print" onclick="window.print()">
+                    <i class="ti ti-printer me-1"></i>Cetak / PDF
+                </button>
                 <div class="dropdown">
                     <button class="btn btn-light dropdown-toggle rounded-pill fw-semibold px-4 py-2" type="button" id="roleSwitchBtn" data-bs-toggle="dropdown" aria-expanded="false">
                         <i class="ti ti-switch-horizontal me-1"></i> Ganti Role

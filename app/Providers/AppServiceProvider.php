@@ -127,6 +127,15 @@ class AppServiceProvider extends ServiceProvider
                     'permission' => 'pmb-manage',
                 ],
                 [
+                    'title' => 'Slider Beranda',
+                    'icon' => 'solar:gallery-wide-line-duotone',
+                    'url' => route('admin.pmb.section', ['section' => 'sliders']),
+                    'category' => 'Penerimaan Mahasiswa Baru',
+                    'apps_menu' => true,
+                    'active' => request()->is('admin/pmb/section/sliders'),
+                    'permission' => 'pmb-manage',
+                ],
+                [
                     'title' => 'Biaya PMB',
                     'icon' => 'solar:wallet-money-line-duotone',
                     'url' => route('admin.pmb.section', ['section' => 'fees']),

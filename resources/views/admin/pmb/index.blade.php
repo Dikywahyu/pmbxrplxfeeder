@@ -177,7 +177,7 @@
             <div class="row align-items-center">
                 <div class="col-9 position-relative" style="z-index:1">
                     @php
-                        $sectionTitles = ['overview' => 'Ringkasan PMB', 'registrations' => 'Data Pendaftar', 'periods' => 'Periode Pendaftaran', 'paths' => 'Jalur Pendaftaran', 'programs' => 'Program Studi', 'fees' => 'Pengaturan Biaya', 'payments' => 'Konfirmasi Pembayaran', 'referrals' => 'Marketing & Referral', 'requirements' => 'Persyaratan Berkas', 'marketing' => 'Input Pendaftar PMB'];
+                        $sectionTitles = ['overview' => 'Ringkasan PMB', 'registrations' => 'Data Pendaftar', 'periods' => 'Periode Pendaftaran', 'paths' => 'Jalur Pendaftaran', 'programs' => 'Program Studi', 'fees' => 'Pengaturan Biaya', 'payments' => 'Konfirmasi Pembayaran', 'referrals' => 'Marketing & Referral', 'requirements' => 'Persyaratan Berkas', 'sliders' => 'Slider Beranda', 'marketing' => 'Input Pendaftar PMB'];
                     @endphp
                     <span class="pmb-hero-eyebrow">Portal administrasi</span>
                     <h4 class="fw-semibold mb-1">{{ $sectionTitles[$section] ?? 'Administrasi PMB' }}</h4>
@@ -381,6 +381,13 @@
             ['path_id', 'Jalur pendaftaran', 'select'], ['nama_dokumen', 'Nama berkas', 'text'],
             ['is_required', 'Wajib diunggah', 'select', [['1', 'Ya'], ['0', 'Tidak']]],
             ['format_file', 'Format berkas (pisahkan koma)', 'text'],
+        ],
+        sliders: [
+            ['title', 'Judul overlay (opsional)', 'text'],
+            ['subtitle', 'Subjudul overlay (opsional)', 'text'],
+            ['link_url', 'Tautan klik (opsional)', 'url'],
+            ['sort_order', 'Urutan tampil', 'integer'],
+            ['image', 'Ganti gambar slider (opsional)', 'file'],
         ],
     };
 
@@ -1395,8 +1402,11 @@
                 input.className = 'form-control';
                 input.name = name;
                 if (type === 'number') { input.type = 'number'; input.min = '0'; input.step = '1000'; }
+                if (type === 'integer') { input.type = 'number'; input.min = '0'; input.step = '1'; }
                 if (type === 'date') input.type = 'date';
                 if (type === 'email') { input.type = 'email'; input.required = true; }
+                if (type === 'url') { input.type = 'url'; }
+                if (type === 'file') { input.type = 'file'; input.accept = 'image/*'; }
                 if (type === 'select') {
                     input.classList.add('form-select');
                     const options = choices || payload.options?.[name] || [];
@@ -1404,7 +1414,9 @@
                         const option = document.createElement('option'); option.value = value; option.textContent = text; input.append(option);
                     });
                 }
-                input.value = payload.record[name] ?? '';
+                if (type !== 'file') {
+                    input.value = payload.record[name] ?? '';
+                }
                 caption.htmlFor = `pmb-edit-${name}`; input.id = caption.htmlFor;
                 wrapper.append(caption, input); editFields.append(wrapper);
             });

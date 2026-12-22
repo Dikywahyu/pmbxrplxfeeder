@@ -206,6 +206,44 @@ $pmbStructuredData = [
         filter: grayscale(1) brightness(0) invert(1);
     }
 
+    .pmb-landing-carousel {
+        position: relative;
+        overflow: hidden;
+        background: #8d1118;
+    }
+
+    .pmb-landing-carousel .carousel-item {
+        position: relative;
+    }
+
+    .pmb-landing-carousel .pmb-slider-img {
+        width: 100%;
+        height: clamp(220px, 38vw, 520px);
+        object-fit: cover;
+        object-position: center;
+        display: block;
+    }
+
+    .pmb-landing-carousel .pmb-slider-caption {
+        position: absolute;
+        inset: auto 0 0 0;
+        padding: 2.5rem 1.5rem 2.25rem;
+        background: linear-gradient(180deg, transparent, rgba(16, 24, 40, .78));
+        color: #fff;
+    }
+
+    .pmb-landing-carousel .carousel-control-prev,
+    .pmb-landing-carousel .carousel-control-next {
+        width: 48px;
+        height: 48px;
+        top: 50%;
+        transform: translateY(-50%);
+        margin: 0 1rem;
+        border-radius: 50%;
+        background: rgba(15, 23, 42, .45);
+        backdrop-filter: blur(4px);
+    }
+
     .pmb-section {
         padding: 4.4rem 0;
     }
@@ -618,29 +656,50 @@ $pmbStructuredData = [
 
 @section('content')
 @php($startUrl = auth()->check() ? route('pmb.index') : route('login'))
-<div class="pmb-utility">
-    <div class="container d-flex flex-wrap justify-content-between align-items-center gap-2 py-2">
-        <span><i class="ti ti-map-pin me-1 text-danger"></i>Jl. Karel Satsuit Tubun No. 28A, Malang</span>
-        <a href="{{ route('login') }}"><i class="ti ti-user-circle me-1"></i>Masuk / Daftar</a>
-    </div>
-</div>
-<header class="pmb-public-nav">
-    <div class="container d-flex align-items-center justify-content-between gap-3">
-        <a class="d-flex align-items-center gap-2 text-decoration-none" href="{{ route('home') }}" aria-label="Beranda PMB">
-            <img class="pmb-public-logo" src="{{ asset('logo.png') }}" alt="Logo Universitas (UK) Cipta Wacana">
-            <span class="pmb-public-brand">Universitas (UK) Cipta Wacana<small>PENERIMAAN MAHASISWA BARU</small></span>
-        </a>
-        <nav class="pmb-nav-links d-flex align-items-center gap-3 gap-lg-4">
-            <a class="nav-extra" href="#tentang">Tentang</a>
-            <a class="nav-extra" href="{{ route('pmb.admissions') }}">Jalur PMB</a>
-            <a class="nav-extra" href="#alur">Alur PMB</a>
-            <a class="nav-extra fw-bold text-danger" href="{{ route('tutorial.index') }}"><i class="ti ti-book me-1"></i>Tutorial</a>
-            <a class="btn btn-sm btn-cwcu rounded-pill px-3" href="{{ $startUrl }}">{{ auth()->check() ? 'Lanjutkan' : 'Daftar' }}</a>
-        </nav>
-    </div>
-</header>
+@include('pmb.partials.public-header')
 
 <main>
+    @if(($sliders ?? collect())->isNotEmpty())
+        <section class="pmb-landing-carousel" aria-label="Slider Informasi PMB">
+            <div id="pmbLandingCarousel" class="carousel slide" data-bs-ride="carousel" data-bs-interval="5000">
+                @if($sliders->count() > 1)
+                    <div class="carousel-indicators">
+                        @foreach($sliders as $index => $slider)
+                            <button type="button" data-bs-target="#pmbLandingCarousel" data-bs-slide-to="{{ $index }}" @class(['active' => $index === 0]) @if($index === 0) aria-current="true" @endif aria-label="Slide {{ $index + 1 }}"></button>
+                        @endforeach
+                    </div>
+                @endif
+
+                <div class="carousel-inner">
+                    @foreach($sliders as $index => $slider)
+                        <div @class(['carousel-item', 'active' => $index === 0])>
+                            @if($slider->link_url)<a href="{{ $slider->link_url }}" class="d-block">@endif
+                                <img src="{{ $slider->imageUrl() }}" class="pmb-slider-img" alt="{{ $slider->title ?: 'Banner PMB Universitas (UK) Cipta Wacana' }}">
+                            @if($slider->link_url)</a>@endif
+                            @if($slider->title || $slider->subtitle)
+                                <div class="pmb-slider-caption">
+                                    <div class="container">
+                                        @if($slider->title)<h2 class="h3 fw-bold mb-1 text-white">{{ $slider->title }}</h2>@endif
+                                        @if($slider->subtitle)<p class="mb-0 text-white-50">{{ $slider->subtitle }}</p>@endif
+                                    </div>
+                                </div>
+                            @endif
+                        </div>
+                    @endforeach
+                </div>
+
+                @if($sliders->count() > 1)
+                    <button class="carousel-control-prev" type="button" data-bs-target="#pmbLandingCarousel" data-bs-slide="prev" aria-label="Slide sebelumnya">
+                        <span class="carousel-control-prev-icon" aria-hidden="true"></span>
+                    </button>
+                    <button class="carousel-control-next" type="button" data-bs-target="#pmbLandingCarousel" data-bs-slide="next" aria-label="Slide berikutnya">
+                        <span class="carousel-control-next-icon" aria-hidden="true"></span>
+                    </button>
+                @endif
+            </div>
+        </section>
+    @endif
+
     <section class="pmb-hero">
         <div class="container pmb-hero-content">
             <span class="pmb-hero-kicker"><i class="ti ti-sparkles"></i> Penerimaan Mahasiswa Baru</span>

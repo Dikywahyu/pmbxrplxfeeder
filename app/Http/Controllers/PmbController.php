@@ -6,6 +6,7 @@ use App\Models\Pmb\Candidate;
 use App\Models\Pmb\CandidateDocument;
 use App\Models\Pmb\DocumentRequirement;
 use App\Models\Pmb\Fee;
+use App\Models\Pmb\LandingSlider;
 use App\Models\Pmb\Payment;
 use App\Models\Pmb\PaymentInstallment;
 use App\Models\Pmb\Path as PmbPath;
@@ -589,7 +590,7 @@ class PmbController extends Controller
 
     public function adminSection(Request $request, string $section)
     {
-        $allowed = ['registrations', 'periods', 'paths', 'programs', 'fees', 'referrals', 'requirements', 'marketing', 'payments'];
+        $allowed = ['registrations', 'periods', 'paths', 'programs', 'fees', 'referrals', 'requirements', 'sliders', 'marketing', 'payments'];
         abort_unless(in_array($section, $allowed, true), 404);
 
         $user = $request->user();
@@ -865,6 +866,9 @@ class PmbController extends Controller
             ])->render(),
             'programs' => view('admin.pmb.sections.programs', [
                 'programs' => StudyProgram::orderBy('nama_prodi')->get(),
+            ])->render(),
+            'sliders' => view('admin.pmb.sections.sliders', [
+                'sliders' => LandingSlider::orderBy('sort_order')->orderByDesc('id')->get(),
             ])->render(),
             'fees' => (function () {
                 $periods = Period::orderByDesc('tanggal_mulai')->get();
@@ -2136,5 +2140,88 @@ class PmbController extends Controller
         abort_unless(Storage::disk('local')->exists($installment->file_bukti_bayar), 404);
 
         return Storage::disk('local')->download($installment->file_bukti_bayar);
+    }
+
+    public function storeSlider(Request $request)
+    {
+        $data = $request->validate([
+            'title' => ['nullable', 'string', 'max:255'],
+            'subtitle' => ['nullable', 'string', 'max:255'],
+            'link_url' => ['nullable', 'url', 'max:500'],
+            'sort_order' => ['nullable', 'integer', 'min:0'],
+            'image' => ['required', 'image', 'mimes:jpg,jpeg,png,webp', 'max:5120'],
+        ], [
+            'image.required' => 'Gambar slider wajib diunggah.',
+            'image.image' => 'File slider harus berupa gambar.',
+            'image.max' => 'Ukuran gambar slider maksimal 5 MB.',
+        ]);
+
+        $imagePath = $data['image']->store('pmb/sliders', 'public');
+
+        LandingSlider::create([
+            'title' => $data['title'] ?? null,
+            'subtitle' => $data['subtitle'] ?? null,
+            'link_url' => $data['link_url'] ?? null,
+            'image_path' => $imagePath,
+            'sort_order' => $data['sort_order'] ?? 0,
+            'is_active' => true,
+        ]);
+
+        return $this->mutationResponse($request, 'Slider beranda berhasil ditambahkan.');
+    }
+
+    public function updateSlider(Request $request, int $sliderId)
+    {
+        $slider = LandingSlider::findOrFail($sliderId);
+        $data = $request->validate([
+            'title' => ['nullable', 'string', 'max:255'],
+            'subtitle' => ['nullable', 'string', 'max:255'],
+            'link_url' => ['nullable', 'url', 'max:500'],
+            'sort_order' => ['nullable', 'integer', 'min:0'],
+            'image' => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'max:5120'],
+        ], [
+            'image.image' => 'File slider harus berupa gambar.',
+            'image.max' => 'Ukuran gambar slider maksimal 5 MB.',
+        ]);
+
+        $updateData = [
+            'title' => $data['title'] ?? null,
+            'subtitle' => $data['subtitle'] ?? null,
+            'link_url' => $data['link_url'] ?? null,
+            'sort_order' => $data['sort_order'] ?? 0,
+        ];
+
+        if ($request->hasFile('image')) {
+            $newPath = $data['image']->store('pmb/sliders', 'public');
+            $oldPath = $slider->image_path;
+            $updateData['image_path'] = $newPath;
+            if ($oldPath) {
+                Storage::disk('public')->delete($oldPath);
+            }
+        }
+
+        $slider->update($updateData);
+
+        return $this->mutationResponse($request, 'Slider beranda berhasil diperbarui.');
+    }
+
+    public function updateSliderStatus(Request $request, int $sliderId)
+    {
+        $data = $request->validate(['is_active' => ['required', 'boolean']]);
+        LandingSlider::findOrFail($sliderId)->update($data);
+
+        return $this->mutationResponse($request, 'Status slider beranda berhasil diperbarui.');
+    }
+
+    public function destroySlider(Request $request, int $sliderId)
+    {
+        $slider = LandingSlider::findOrFail($sliderId);
+        $oldPath = $slider->image_path;
+        $slider->delete();
+        if ($oldPath) {
+            Storage::disk('public')->delete($oldPath);
+        }
+
+        return $this->mutationResponse($request, 'Slider beranda berhasil dihapus.');
     }
 }
