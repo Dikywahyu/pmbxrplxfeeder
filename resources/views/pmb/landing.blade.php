@@ -1218,7 +1218,7 @@ $pmbStructuredData = [
                             <span class="cwcu-quick-icon"><i class="ti ti-percentage" aria-hidden="true"></i></span>
                             <div>
                                 <div class="fw-bold cwcu-quick-title" style="color: var(--cwcu-ink);">Bisa Diangsur</div>
-                                <div class="small tabular-nums cwcu-quick-sub" style="color: var(--cwcu-secondary);">Awal 50%, lunas saat diterima</div>
+                                <div class="small tabular-nums cwcu-quick-sub" style="color: var(--cwcu-secondary);">Lunas saat diterima</div>
                             </div>
                         </div>
                     </div>
@@ -1267,7 +1267,7 @@ $pmbStructuredData = [
                     <p class="cwcu-lead mb-4">Portal PMB membantu calon mahasiswa dan orang tua memantau setiap tahap dalam satu tempat: melengkapi biodata, memilih periode dan jalur yang tersedia, mengirim dokumen, hingga memantau hasil seleksi.</p>
                     <ul class="list-unstyled d-grid gap-2 mb-4 fw-semibold" style="color: var(--cwcu-ink);">
                         <li><i class="ti ti-circle-check text-danger me-2"></i>Proses pendaftaran transparan dan mudah dipantau orang tua</li>
-                        <li><i class="ti ti-circle-check text-danger me-2"></i>Fleksibilitas pembayaran angsuran (awal 50%, lunas saat diterima)</li>
+                        <li><i class="ti ti-circle-check text-danger me-2"></i>Fleksibilitas pembayaran angsuran</li>
                         <li><i class="ti ti-circle-check text-danger me-2"></i>Kwitansi resmi diterbitkan otomatis untuk setiap transaksi</li>
                     </ul>
                     <a class="btn btn-cwcu btn-lg px-4 rounded-3" href="{{ $startUrl }}">Jelajahi pendaftaran <i class="ti ti-arrow-up-right ms-1"></i></a>
@@ -1482,7 +1482,7 @@ $pmbStructuredData = [
                             <ul class="list-unstyled d-grid gap-2 mb-4" style="color: var(--cwcu-body); font-size: .97rem;">
                                 <li><i class="ti ti-check text-danger me-2 fw-bold"></i>Cara membuat akun &amp; melengkapi biodata pendaftar</li>
                                 <li><i class="ti ti-check text-danger me-2 fw-bold"></i>Cara memilih periode, jalur seleksi, &amp; program studi</li>
-                                <li><i class="ti ti-check text-danger me-2 fw-bold"></i>Ketentuan unggah berkas, cicilan 50%, &amp; cetak kwitansi</li>
+                                <li><i class="ti ti-check text-danger me-2 fw-bold"></i>Ketentuan unggah berkas, &amp; cetak kwitansi</li>
                                 <li><i class="ti ti-check text-danger me-2 fw-bold"></i>Cara mengikuti ujian CBT online (jika jalur mewajibkan)</li>
                             </ul>
                             <div>
