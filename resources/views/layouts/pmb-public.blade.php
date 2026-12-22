@@ -25,35 +25,35 @@
     <style>
         .pmb-wa-float-wrap {
             position: fixed;
-            right: 20px;
-            bottom: 20px;
-            z-index: 1040;
+            right: 24px;
+            bottom: 24px;
+            z-index: 1050;
         }
         .pmb-wa-float {
             display: inline-flex;
             align-items: center;
-            gap: .55rem;
-            padding: .7rem 1.15rem;
-            border: 1px solid rgba(255, 255, 255, .18);
+            gap: .45rem;
+            padding: .58rem .95rem;
+            border: 1px solid rgba(255, 255, 255, .2);
             border-radius: 999px;
-            background: #0F172A;
+            background: #230D10;
             color: #fff !important;
-            font-size: .86rem;
+            font-size: .82rem;
             font-weight: 600;
             text-decoration: none;
-            box-shadow: 0 8px 24px rgba(15, 23, 42, .22);
+            box-shadow: 0 8px 20px rgba(27, 11, 13, .28);
             transition: transform .18s ease, background .18s ease, box-shadow .18s ease;
         }
         .pmb-wa-float:hover {
-            background: #132033;
+            background: #4C0B10;
             transform: translateY(-2px);
-            box-shadow: 0 12px 28px rgba(15, 23, 42, .3);
+            box-shadow: 0 12px 26px rgba(27, 11, 13, .36);
         }
         .pmb-wa-float:active {
             transform: scale(0.97);
         }
         .pmb-wa-float i {
-            font-size: 1.25rem;
+            font-size: 1.15rem;
             line-height: 1;
             color: #22C55E;
         }

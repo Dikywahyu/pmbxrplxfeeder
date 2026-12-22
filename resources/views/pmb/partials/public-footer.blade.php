@@ -3,7 +3,7 @@
 <style>
     .pmb-public-footer {
         padding: 3.75rem 0 1.75rem;
-        background: #0F172A;
+        background: #1B0B0D;
         color: #E5E7EB;
         font-size: .94rem;
         border-top: 1px solid rgba(255, 255, 255, .08);
@@ -14,7 +14,7 @@
         height: 52px;
         object-fit: contain;
         background: #fff;
-        border-radius: .75rem;
+        border-radius: 50%;
         padding: .25rem;
     }
 
