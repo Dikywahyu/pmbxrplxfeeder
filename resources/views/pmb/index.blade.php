@@ -22,6 +22,9 @@
     #pmb-student-portal .form-control,
     #pmb-student-portal .form-select,
     #pmb-student-portal .select2-container { max-width: 100%; }
+    #pmb-student-portal .form-control.is-invalid,
+    #pmb-student-portal .form-select.is-invalid { border-color: #dc3545; background-color: #fff5f5; }
+    #pmb-student-portal .is-invalid + .select2-container .select2-selection--single { border-color: #dc3545 !important; background-color: #fff5f5 !important; }
     #pmb-student-portal .d-flex > * { min-width: 0; }
     .pmb-select2-wrap .select2-container { width:100%!important; }
     .pmb-select2-wrap .select2-container .select2-selection--single { height:38px; border:1px solid #dfe5ef; border-radius:.375rem; }
@@ -123,12 +126,24 @@
         if (profileForm) {
             const validateUrl = profileForm.dataset.validateUrl;
             const csrfToken = profileForm.querySelector('input[name="_token"]')?.value || '';
+            const serverErrors = @json($errors->messages());
             const ajaxTimers = new Map();
 
+            const ensureInvalidFeedback = (input) => {
+                const col = input.closest('[class*="col-"]') || input.parentElement;
+                let invalidEl = col?.querySelector('.invalid-feedback');
+                if (!invalidEl && col) {
+                    invalidEl = document.createElement('div');
+                    invalidEl.className = 'invalid-feedback';
+                    col.appendChild(invalidEl);
+                }
+                return invalidEl;
+            };
+
             const setFieldState = (input, isValid, message, isEmpty = false) => {
-                const feedbackWrap = input.parentElement;
-                const invalidEl = feedbackWrap?.querySelector('.invalid-feedback');
-                const validEl = feedbackWrap?.querySelector('.valid-feedback');
+                const col = input.closest('[class*="col-"]') || input.parentElement;
+                const invalidEl = isValid ? col?.querySelector('.invalid-feedback') : ensureInvalidFeedback(input);
+                const validEl = col?.querySelector('.valid-feedback');
                 input.classList.remove('is-invalid', 'is-valid');
                 if (isEmpty) {
                     if (invalidEl) invalidEl.textContent = '';
@@ -141,15 +156,27 @@
                     if (invalidEl) invalidEl.textContent = '';
                 } else {
                     input.classList.add('is-invalid');
-                    if (invalidEl) invalidEl.textContent = message || 'Nilai tidak valid.';
+                    if (invalidEl) invalidEl.textContent = message || 'Format isian tidak valid.';
                     if (validEl) validEl.textContent = '';
                 }
             };
+
+            Object.entries(serverErrors).forEach(([fieldName, messages]) => {
+                const input = profileForm.querySelector(`[name="${fieldName}"]`);
+                if (input && Array.isArray(messages) && messages.length) {
+                    setFieldState(input, false, messages[0]);
+                }
+            });
 
             const validateFieldViaAjax = async (input) => {
                 const field = input.dataset.ajaxValidate;
                 const value = input.value.trim();
                 if (!field || !validateUrl) return true;
+
+                if (value === '' && input.required) {
+                    setFieldState(input, false, 'Kolom ini wajib diisi.');
+                    return false;
+                }
 
                 try {
                     const response = await fetch(validateUrl, {
@@ -187,24 +214,46 @@
                 });
             });
 
+            profileForm.querySelectorAll('input:not([type="hidden"]):not([data-ajax-validate]), select').forEach((input) => {
+                const clearIfValid = () => {
+                    if (!input.classList.contains('is-invalid')) return;
+                    if (input.checkValidity()) {
+                        setFieldState(input, true, '', true);
+                    }
+                };
+                input.addEventListener('input', clearIfValid);
+                input.addEventListener('change', clearIfValid);
+            });
+
             profileForm.addEventListener('submit', async (event) => {
-                const ajaxInputs = [...profileForm.querySelectorAll('[data-ajax-validate]')];
+                event.preventDefault();
                 let firstInvalid = null;
 
-                for (const input of ajaxInputs) {
-                    const value = input.value.trim();
-                    if (value !== '') {
+                const controls = [...profileForm.querySelectorAll('input:not([type="hidden"]), select')];
+                for (const input of controls) {
+                    if (input.hasAttribute('data-ajax-validate')) {
                         const ok = await validateFieldViaAjax(input);
                         if (!ok && !firstInvalid) firstInvalid = input;
-                    } else {
+                        continue;
+                    }
+                    if (!input.checkValidity()) {
+                        let msg = input.validationMessage || 'Format isian tidak valid.';
+                        if (input.validity.valueMissing) msg = 'Kolom ini wajib diisi.';
+                        else if (input.validity.rangeOverflow && input.type === 'date') msg = 'Tanggal harus sebelum hari ini.';
+                        setFieldState(input, false, msg);
+                        if (!firstInvalid) firstInvalid = input;
+                    } else if (input.classList.contains('is-invalid')) {
                         setFieldState(input, true, '', true);
                     }
                 }
 
                 if (firstInvalid) {
-                    event.preventDefault();
-                    firstInvalid.focus();
+                    firstInvalid.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                    firstInvalid.focus({ preventScroll: true });
+                    return;
                 }
+
+                profileForm.submit();
             });
         }
     });
@@ -370,7 +419,7 @@
             <h5 class="card-title mb-0">1. Data diri calon mahasiswa</h5><small class="text-muted">Data akan tersimpan dan dapat dilengkapi kembali.</small>
         </div>
         <div class="card-body">
-            <form method="POST" action="{{ route('pmb.profile.update') }}" data-profile-form data-validate-url="{{ route('pmb.profile.validate-field') }}">
+            <form method="POST" action="{{ route('pmb.profile.update') }}" data-profile-form data-validate-url="{{ route('pmb.profile.validate-field') }}" novalidate>
                 @csrf @method('PUT')
                 <div class="row g-3">
                     <div class="col-12">
@@ -444,7 +493,9 @@
                     @php($incomeNameField = str_replace('id_', 'nama_', $field[0]))
                     <div class="col-md-3"><label class="form-label">Penghasilan {{ $parentGroup }} @if($isRequiredParentGroup)<span class="text-danger d-none" data-parent-required-mark="{{ $parentGroup }}">*</span>@endif</label><select class="form-select" name="{{ $field[0] }}" data-income-select="{{ $field[0] }}" @if($isRequiredParentGroup) data-parent-field="{{ $parentGroup }}" @endif><option value="">Pilih penghasilan</option>@foreach($incomeOptions as $income)<option value="{{ $income->id_penghasilan }}" data-name="{{ $income->nama_penghasilan }}" @selected(old($field[0], $candidate->{$field[0]} ?? '') == $income->id_penghasilan)>{{ $income->nama_penghasilan }}</option>@endforeach</select><input type="hidden" name="{{ $incomeNameField }}" value="{{ old($incomeNameField, $candidate->{$incomeNameField} ?? '') }}" data-income-name="{{ $field[0] }}"></div>
                     @elseif(str_starts_with($field[0], 'nama_penghasilan_'))
-                    @elseif(in_array($field[0], ['nama_ayah', 'nama_ibu_kandung'], true))
+                    @elseif($field[0] === 'nama_ibu_kandung')
+                    <div class="col-md-3"><label class="form-label">{{ $field[1] }} <span class="text-danger">*</span></label><input class="form-control" name="{{ $field[0] }}" type="text" value="{{ old($field[0], $candidate->{$field[0]} ?? '') }}" data-parent-trigger="{{ $parentGroup }}" required></div>
+                    @elseif($field[0] === 'nama_ayah')
                     <div class="col-md-3"><label class="form-label">{{ $field[1] }}</label><input class="form-control" name="{{ $field[0] }}" type="text" value="{{ old($field[0], $candidate->{$field[0]} ?? '') }}" data-parent-trigger="{{ $parentGroup }}"></div>
                     @elseif(in_array($field[0], ['nik_ayah', 'nik_ibu'], true))
                     <div class="col-md-3"><label class="form-label">{{ $field[1] }} <span class="text-danger d-none" data-parent-required-mark="{{ $parentGroup }}">*</span></label><input class="form-control" name="{{ $field[0] }}" type="text" inputmode="numeric" maxlength="16" placeholder="16 angka" value="{{ old($field[0], $candidate->{$field[0]} ?? '') }}" data-parent-field="{{ $parentGroup }}" data-ajax-validate="{{ $field[0] }}"><div class="invalid-feedback"></div><div class="valid-feedback"></div></div>

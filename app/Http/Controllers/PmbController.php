@@ -279,14 +279,14 @@ class PmbController extends Controller
         }
 
         if (in_array($field, ['rt', 'rw'], true)) {
-            $isValid = preg_match('/^[0-9]{2}$/', $value) === 1;
+            $isValid = preg_match('/^[0-9]{1,2}$/', $value) === 1;
             $label = strtoupper($field);
 
             return response()->json([
                 'valid' => $isValid,
                 'message' => $isValid
-                    ? "{$label} sesuai (2 karakter)."
-                    : "{$label} harus tepat 2 karakter angka (contoh: 01).",
+                    ? "{$label} sesuai (maksimal 2 digit)."
+                    : "{$label} maksimal 2 digit angka (contoh: 01 atau 99).",
             ]);
         }
 
@@ -317,8 +317,8 @@ class PmbController extends Controller
             'telepon' => ['nullable', 'string', 'max:20'],
             'jalan' => ['nullable', 'string', 'max:255'],
             'dusun' => ['nullable', 'string', 'max:255'],
-            'rt' => ['nullable', 'digits:2'],
-            'rw' => ['nullable', 'digits:2'],
+            'rt' => ['nullable', 'regex:/^[0-9]{1,2}$/'],
+            'rw' => ['nullable', 'regex:/^[0-9]{1,2}$/'],
             'kelurahan' => ['nullable', 'string', 'max:255'],
             'kode_pos' => ['nullable', 'string', 'max:10'],
             'id_wilayah' => ['nullable', Rule::exists('wilayahs', 'id_wilayah')->where('id_negara', 'ID')->where('id_level_wilayah', '3')],
@@ -338,7 +338,7 @@ class PmbController extends Controller
             'nama_pekerjaan_ayah' => ['nullable', 'string', 'max:255'],
             'id_penghasilan_ayah' => ['nullable', 'required_with:nama_ayah', Rule::exists('penghasilans', 'id_penghasilan')],
             'nama_penghasilan_ayah' => ['nullable', 'string', 'max:255'],
-            'nama_ibu_kandung' => ['nullable', 'string', 'max:255'],
+            'nama_ibu_kandung' => ['required', 'string', 'max:255'],
             'nik_ibu' => ['nullable', 'required_with:nama_ibu_kandung', 'digits:16'],
             'tanggal_lahir_ibu' => ['nullable', 'required_with:nama_ibu_kandung', 'date', 'before:today'],
             'id_pendidikan_ibu' => ['nullable', 'required_with:nama_ibu_kandung', Rule::exists('jenjang_pendidikans', 'id_jenjang_didik')],
@@ -357,14 +357,15 @@ class PmbController extends Controller
             'nama_penghasilan_wali' => ['nullable', 'string', 'max:255'],
         ], [
             'nik.digits' => 'NIK mahasiswa harus terdiri dari 16 angka.',
-            'rt.digits' => 'RT harus terdiri dari tepat 2 angka (contoh: 01).',
-            'rw.digits' => 'RW harus terdiri dari tepat 2 angka (contoh: 02).',
+            'rt.regex' => 'RT maksimal 2 digit angka (contoh: 01 atau 99).',
+            'rw.regex' => 'RW maksimal 2 digit angka (contoh: 01 atau 99).',
             'nik_ayah.digits' => 'NIK ayah harus terdiri dari 16 angka.',
             'nik_ayah.required_with' => 'NIK ayah wajib diisi jika nama ayah diisi.',
             'tanggal_lahir_ayah.required_with' => 'Tanggal lahir ayah wajib diisi jika nama ayah diisi.',
             'id_pendidikan_ayah.required_with' => 'Pendidikan ayah wajib dipilih jika nama ayah diisi.',
             'id_pekerjaan_ayah.required_with' => 'Pekerjaan ayah wajib dipilih jika nama ayah diisi.',
             'id_penghasilan_ayah.required_with' => 'Penghasilan ayah wajib dipilih jika nama ayah diisi.',
+            'nama_ibu_kandung.required' => 'Nama ibu kandung wajib diisi.',
             'nik_ibu.digits' => 'NIK ibu harus terdiri dari 16 angka.',
             'nik_ibu.required_with' => 'NIK ibu wajib diisi jika nama ibu kandung diisi.',
             'tanggal_lahir_ibu.required_with' => 'Tanggal lahir ibu wajib diisi jika nama ibu kandung diisi.',
