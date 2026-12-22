@@ -323,12 +323,7 @@ $colorMap = [
     </div>
 </main>
 
-<footer class="py-4 border-top bg-white text-center text-muted small">
-    <div class="container">
-        <p class="mb-1"><strong>Universitas (UK) Cipta Wacana</strong> — Penerimaan Mahasiswa Baru</p>
-        <p class="mb-0">Dokumentasi operasional sistem PMB XRPL Feeder.</p>
-    </div>
-</footer>
+@include('pmb.partials.public-footer')
 
 @push('scripts')
 <script>

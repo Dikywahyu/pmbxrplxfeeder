@@ -463,10 +463,5 @@
     </div>
 </main>
 
-<footer class="py-4 border-top bg-white text-center text-muted small">
-    <div class="container">
-        <p class="mb-1"><strong>Universitas (UK) Cipta Wacana</strong> — Penerimaan Mahasiswa Baru</p>
-        <p class="mb-0">Dokumentasi panduan resmi untuk role <strong>{{ $tutorial['role'] }}</strong>.</p>
-    </div>
-</footer>
+@include('pmb.partials.public-footer')
 @endsection

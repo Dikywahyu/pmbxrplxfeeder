@@ -1520,6 +1520,38 @@ $pmbStructuredData = [
                         'q' => 'Apakah semua jalur wajib mengikuti ujian CBT?',
                         'a' => 'Tidak semua jalur mewajibkan CBT. Ujian CBT hanya muncul dan wajib diikuti apabila jalur pendaftaran yang Anda pilih memiliki jadwal ujian CBT aktif.',
                     ],
+                    [
+                        'q' => 'Bagaimana jika saya sudah transfer cicilan atau pelunasan, bagaimana proses verifikasinya?',
+                        'a' => 'Pembayaran akan diverifikasi oleh petugas keuangan/BAUK. Setelah disetujui, status tagihan otomatis diperbarui dan kwitansi resmi (KW-PMB) dapat langsung diunduh atau dicetak dari akun pendaftaran.',
+                    ],
+                    [
+                        'q' => 'Apakah orang tua dapat memantau status pembayaran dan berkas anaknya?',
+                        'a' => 'Bisa. Melalui akun pendaftaran yang sama (atau dengan pendampingan petugas/marketing), seluruh riwayat cicilan, sisa tagihan, kwitansi, dan status kelengkapan berkas dapat dipantau secara langsung.',
+                    ],
+                    [
+                        'q' => 'Bagaimana jika bukti transfer ditolak atau salah unggah?',
+                        'a' => 'Pendaftar dapat langsung mengunggah ulang bukti transfer yang benar melalui portal pembayaran selama tagihan belum berstatus lunas.',
+                    ],
+                    [
+                        'q' => 'Apakah saya bisa mengubah pilihan jalur atau program studi setelah mendaftar?',
+                        'a' => 'Pilihan jalur atau program studi masih dapat diubah selama status pendaftaran masih Draft dan belum ada proses pembayaran yang diverifikasi.',
+                    ],
+                    [
+                        'q' => 'Bagaimana cara mengetahui jalur pendaftaran mana saja yang sedang dibuka saat ini?',
+                        'a' => 'Silakan buka halaman Jalur PMB di menu atas untuk melihat seluruh jalur yang sedang dibuka maupun jadwal gelombang yang akan datang beserta tanggal tutupnya.',
+                    ],
+                    [
+                        'q' => 'Apakah wajib menggunakan akun Google saat mendaftar atau bisa memakai email biasa?',
+                        'a' => 'Pendaftaran dapat menggunakan akun Google maupun email aktif yang didaftarkan melalui portal atau tautan klaim marketing.',
+                    ],
+                    [
+                        'q' => 'Bagaimana jika saya lupa kata sandi atau kesulitan login?',
+                        'a' => 'Gunakan fitur reset kata sandi pada halaman masuk, atau hubungi Admin PMB melalui WhatsApp (0889-0193-4037 / 0851-6911-0532) untuk dibantu pengecekan akun.',
+                    ],
+                    [
+                        'q' => 'Apa langkah selanjutnya setelah dinyatakan Lulus / Diterima?',
+                        'a' => 'Pastikan seluruh tagihan biaya pendaftaran sudah lunas 100% agar status dapat ditetapkan sebagai Diterima, lalu ikuti arahan daftar ulang dan pembayaran SPP semester sesuai informasi dari panitia PMB.',
+                    ],
                 ];
             ?>
             <div class="row g-4 g-lg-5 align-items-start">
@@ -1580,46 +1612,7 @@ $pmbStructuredData = [
     </section>
 </main>
 
-<footer class="pmb-public-footer">
-    <div class="container">
-        <div class="row g-4">
-            <div class="col-12 col-lg-5">
-                <div class="d-flex align-items-center gap-3 mb-3">
-                    <img class="pmb-footer-logo" src="{{ asset('logo.png') }}" alt="Logo Universitas (UK) Cipta Wacana">
-                    <div>
-                        <div class="fw-bold text-white fs-6">Universitas (UK) Cipta Wacana</div>
-                        <div class="small text-warning fw-semibold">Penerimaan Mahasiswa Baru</div>
-                    </div>
-                </div>
-                <p class="mb-2" style="max-width: 380px; line-height: 1.7;">Portal resmi pendaftaran mahasiswa baru online, layanan informasi jalur seleksi, program studi, dan pembayaran terpadu.</p>
-                <div class="small"><i class="ti ti-map-pin me-1 text-warning"></i>Jl. Karel Satsuit Tubun No. 28A, Malang</div>
-            </div>
-            <div class="col-6 col-md-4 col-lg-3">
-                <h3 class="pmb-footer-title">Tautan Cepat</h3>
-                <ul class="pmb-footer-links">
-                    <li><a href="#tentang">Tentang PMB</a></li>
-                    <li><a href="{{ route('pmb.admissions') }}">Jalur &amp; Jadwal PMB</a></li>
-                    <li><a href="#prodi">Katalog Program Studi</a></li>
-                    <li><a href="#alur">Alur Pendaftaran</a></li>
-                    <li><a href="#faq">FAQ / Tanya Jawab</a></li>
-                </ul>
-            </div>
-            <div class="col-6 col-md-8 col-lg-4">
-                <h3 class="pmb-footer-title">Layanan &amp; Kontak PMB</h3>
-                <ul class="pmb-footer-links">
-                    <li><a href="{{ $startUrl }}"><i class="ti ti-login me-1"></i>Portal Pendaftaran Mahasiswa</a></li>
-                    <li><a href="{{ auth()->check() ? route('tutorial.index') : route('tutorial.show', ['role' => 'calon-mahasiswa']) }}"><i class="ti ti-book me-1"></i>Panduan Calon Mahasiswa</a></li>
-                    <li><a href="https://wa.me/6288901934037" target="_blank" rel="noopener"><i class="ti ti-brand-whatsapp me-1 text-success"></i>WhatsApp Admin 1: 0889-0193-4037</a></li>
-                    <li><a href="https://wa.me/6285169110532" target="_blank" rel="noopener"><i class="ti ti-brand-whatsapp me-1 text-success"></i>WhatsApp Admin 2: 0851-6911-0532</a></li>
-                </ul>
-            </div>
-        </div>
-        <div class="pmb-footer-bottom d-flex flex-column flex-sm-row justify-content-between align-items-sm-center gap-2">
-            <span>&copy; {{ date('Y') }} Universitas (UK) Cipta Wacana. Seluruh hak cipta dilindungi.</span>
-            <span>Portal PMB Resmi</span>
-        </div>
-    </div>
-</footer>
+@include('pmb.partials.public-footer')
 @endsection
 
 @push('scripts')

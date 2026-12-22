@@ -90,7 +90,7 @@
         <div class="admissions-empty mt-3 d-none" id="admissionNoMatch"><i class="ti ti-search-off"></i>Tidak ada jalur yang cocok dengan pencarian.</div>
     </div>
 </main>
-<footer class="admissions-footer"><div class="container d-flex flex-wrap justify-content-between gap-2"><span>Portal Penerimaan Mahasiswa Baru · Universitas Cipta Wacana</span><a class="text-decoration-none" href="{{ route('home') }}">Kembali ke beranda</a></div></footer>
+@include('pmb.partials.public-footer')
 <script>
     document.addEventListener('DOMContentLoaded', () => {
         const filters = document.querySelectorAll('[data-admission-filter]');
