@@ -908,11 +908,14 @@
                 },
             });
         });
-        $(content).find('[data-income-select]').each(function () {
-            const select = this;
-            $(select).off('change.pmbIncome').on('change.pmbIncome', () => {
-                const target = content.querySelector(`[data-income-name="${select.dataset.incomeSelect}"]`);
-                if (target) target.value = select.selectedOptions[0]?.dataset.name || '';
+        [['data-income-select', 'data-income-name', 'pmbIncome'], ['data-pendidikan-select', 'data-pendidikan-name', 'pmbPendidikan'], ['data-pekerjaan-select', 'data-pekerjaan-name', 'pmbPekerjaan']].forEach(([attrSelect, attrName, ns]) => {
+            $(content).find(`[${attrSelect}]`).each(function () {
+                const select = this;
+                $(select).off(`change.${ns}`).on(`change.${ns}`, () => {
+                    const key = select.getAttribute(attrSelect);
+                    const target = content.querySelector(`[${attrName}="${key}"]`);
+                    if (target) target.value = select.selectedOptions[0]?.dataset.name || '';
+                });
             });
         });
     };

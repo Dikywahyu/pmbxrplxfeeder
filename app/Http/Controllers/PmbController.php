@@ -129,6 +129,9 @@ class PmbController extends Controller
         $agamaOptions = DB::table('agamas')->orderBy('nama_agama')->get();
         $transportOptions = DB::table('alat_transportasis')->orderBy('nama_alat_transportasi')->get();
         $incomeOptions = DB::table('penghasilans')->orderBy('id_penghasilan')->get();
+        $educationOptions = DB::table('jenjang_pendidikans')->orderBy('id')->get();
+        $jobOptions = DB::table('pekerjaans')->orderBy('nama_pekerjaan')->get();
+        $countryOptions = DB::table('negaras')->orderByRaw("CASE WHEN id_negara = 'ID' THEN 0 ELSE 1 END")->orderBy('nama_negara')->get();
         $regionCode = trim((string) old('id_wilayah', $candidate?->id_wilayah ?? ''));
         $candidateRegion = $regionCode !== ''
             ? DB::table('wilayahs')->where('id_wilayah', $regionCode)->first()
@@ -148,6 +151,9 @@ class PmbController extends Controller
             'agamaOptions',
             'transportOptions',
             'incomeOptions',
+            'educationOptions',
+            'jobOptions',
+            'countryOptions',
             'candidateRegion',
             'isActingAsCandidate',
             'actingTargetEmail',
@@ -259,6 +265,42 @@ class PmbController extends Controller
         ]);
     }
 
+    public function validateProfileField(Request $request)
+    {
+        $field = (string) $request->input('field', '');
+        $value = trim((string) $request->input('value', ''));
+
+        if (! in_array($field, ['rt', 'rw', 'nik', 'nik_ayah', 'nik_ibu'], true)) {
+            return response()->json(['valid' => false, 'message' => 'Kolom validasi tidak dikenali.'], 422);
+        }
+
+        if ($value === '') {
+            return response()->json(['valid' => true, 'empty' => true, 'message' => '']);
+        }
+
+        if (in_array($field, ['rt', 'rw'], true)) {
+            $isValid = preg_match('/^[0-9]{2}$/', $value) === 1;
+            $label = strtoupper($field);
+
+            return response()->json([
+                'valid' => $isValid,
+                'message' => $isValid
+                    ? "{$label} sesuai (2 karakter)."
+                    : "{$label} harus tepat 2 karakter angka (contoh: 01).",
+            ]);
+        }
+
+        $isValid = preg_match('/^[0-9]{16}$/', $value) === 1;
+        $len = mb_strlen($value);
+
+        return response()->json([
+            'valid' => $isValid,
+            'message' => $isValid
+                ? 'Jumlah NIK sesuai (16 angka).'
+                : "Jumlah NIK harus tepat 16 angka (saat ini {$len} karakter).",
+        ]);
+    }
+
     public function saveCandidateProfile(Request $request)
     {
         $data = $request->validate([
@@ -275,12 +317,12 @@ class PmbController extends Controller
             'telepon' => ['nullable', 'string', 'max:20'],
             'jalan' => ['nullable', 'string', 'max:255'],
             'dusun' => ['nullable', 'string', 'max:255'],
-            'rt' => ['nullable', 'string', 'max:5'],
-            'rw' => ['nullable', 'string', 'max:5'],
+            'rt' => ['nullable', 'digits:2'],
+            'rw' => ['nullable', 'digits:2'],
             'kelurahan' => ['nullable', 'string', 'max:255'],
             'kode_pos' => ['nullable', 'string', 'max:10'],
             'id_wilayah' => ['nullable', Rule::exists('wilayahs', 'id_wilayah')->where('id_negara', 'ID')->where('id_level_wilayah', '3')],
-            'id_negara' => ['nullable', 'string', 'max:5'],
+            'id_negara' => ['nullable', Rule::exists('negaras', 'id_negara')],
             'nomor_daftar_kip' => ['nullable', 'string', 'max:90'],
             'nomor_kip' => ['nullable', 'string', 'max:50'],
             'nomor_kks' => ['nullable', 'string', 'max:50'],
@@ -288,36 +330,62 @@ class PmbController extends Controller
             'penerima_kps' => ['nullable', 'boolean'],
             'terdaftar_dtks' => ['nullable', 'boolean'],
             'nama_ayah' => ['nullable', 'string', 'max:255'],
-            'nik_ayah' => ['nullable', 'string', 'max:20'],
-            'tanggal_lahir_ayah' => ['nullable', 'date', 'before:today'],
-            'id_pendidikan_ayah' => ['nullable', 'string', 'max:5'],
+            'nik_ayah' => ['nullable', 'required_with:nama_ayah', 'digits:16'],
+            'tanggal_lahir_ayah' => ['nullable', 'required_with:nama_ayah', 'date', 'before:today'],
+            'id_pendidikan_ayah' => ['nullable', 'required_with:nama_ayah', Rule::exists('jenjang_pendidikans', 'id_jenjang_didik')],
             'nama_pendidikan_ayah' => ['nullable', 'string', 'max:255'],
-            'id_pekerjaan_ayah' => ['nullable', 'string', 'max:5'],
+            'id_pekerjaan_ayah' => ['nullable', 'required_with:nama_ayah', Rule::exists('pekerjaans', 'id_pekerjaan')],
             'nama_pekerjaan_ayah' => ['nullable', 'string', 'max:255'],
-            'id_penghasilan_ayah' => ['nullable', Rule::exists('penghasilans', 'id_penghasilan')],
+            'id_penghasilan_ayah' => ['nullable', 'required_with:nama_ayah', Rule::exists('penghasilans', 'id_penghasilan')],
             'nama_penghasilan_ayah' => ['nullable', 'string', 'max:255'],
             'nama_ibu_kandung' => ['nullable', 'string', 'max:255'],
-            'nik_ibu' => ['nullable', 'string', 'max:20'],
-            'tanggal_lahir_ibu' => ['nullable', 'date', 'before:today'],
-            'id_pendidikan_ibu' => ['nullable', 'string', 'max:5'],
+            'nik_ibu' => ['nullable', 'required_with:nama_ibu_kandung', 'digits:16'],
+            'tanggal_lahir_ibu' => ['nullable', 'required_with:nama_ibu_kandung', 'date', 'before:today'],
+            'id_pendidikan_ibu' => ['nullable', 'required_with:nama_ibu_kandung', Rule::exists('jenjang_pendidikans', 'id_jenjang_didik')],
             'nama_pendidikan_ibu' => ['nullable', 'string', 'max:255'],
-            'id_pekerjaan_ibu' => ['nullable', 'string', 'max:5'],
+            'id_pekerjaan_ibu' => ['nullable', 'required_with:nama_ibu_kandung', Rule::exists('pekerjaans', 'id_pekerjaan')],
             'nama_pekerjaan_ibu' => ['nullable', 'string', 'max:255'],
-            'id_penghasilan_ibu' => ['nullable', Rule::exists('penghasilans', 'id_penghasilan')],
+            'id_penghasilan_ibu' => ['nullable', 'required_with:nama_ibu_kandung', Rule::exists('penghasilans', 'id_penghasilan')],
             'nama_penghasilan_ibu' => ['nullable', 'string', 'max:255'],
             'nama_wali' => ['nullable', 'string', 'max:255'],
             'tanggal_lahir_wali' => ['nullable', 'date', 'before:today'],
-            'id_pendidikan_wali' => ['nullable', 'string', 'max:5'],
+            'id_pendidikan_wali' => ['nullable', Rule::exists('jenjang_pendidikans', 'id_jenjang_didik')],
             'nama_pendidikan_wali' => ['nullable', 'string', 'max:255'],
-            'id_pekerjaan_wali' => ['nullable', 'string', 'max:5'],
+            'id_pekerjaan_wali' => ['nullable', Rule::exists('pekerjaans', 'id_pekerjaan')],
             'nama_pekerjaan_wali' => ['nullable', 'string', 'max:255'],
             'id_penghasilan_wali' => ['nullable', Rule::exists('penghasilans', 'id_penghasilan')],
             'nama_penghasilan_wali' => ['nullable', 'string', 'max:255'],
-        ], ['nik.digits' => 'NIK harus terdiri dari 16 angka.']);
+        ], [
+            'nik.digits' => 'NIK mahasiswa harus terdiri dari 16 angka.',
+            'rt.digits' => 'RT harus terdiri dari tepat 2 angka (contoh: 01).',
+            'rw.digits' => 'RW harus terdiri dari tepat 2 angka (contoh: 02).',
+            'nik_ayah.digits' => 'NIK ayah harus terdiri dari 16 angka.',
+            'nik_ayah.required_with' => 'NIK ayah wajib diisi jika nama ayah diisi.',
+            'tanggal_lahir_ayah.required_with' => 'Tanggal lahir ayah wajib diisi jika nama ayah diisi.',
+            'id_pendidikan_ayah.required_with' => 'Pendidikan ayah wajib dipilih jika nama ayah diisi.',
+            'id_pekerjaan_ayah.required_with' => 'Pekerjaan ayah wajib dipilih jika nama ayah diisi.',
+            'id_penghasilan_ayah.required_with' => 'Penghasilan ayah wajib dipilih jika nama ayah diisi.',
+            'nik_ibu.digits' => 'NIK ibu harus terdiri dari 16 angka.',
+            'nik_ibu.required_with' => 'NIK ibu wajib diisi jika nama ibu kandung diisi.',
+            'tanggal_lahir_ibu.required_with' => 'Tanggal lahir ibu wajib diisi jika nama ibu kandung diisi.',
+            'id_pendidikan_ibu.required_with' => 'Pendidikan ibu wajib dipilih jika nama ibu kandung diisi.',
+            'id_pekerjaan_ibu.required_with' => 'Pekerjaan ibu wajib dipilih jika nama ibu kandung diisi.',
+            'id_penghasilan_ibu.required_with' => 'Penghasilan ibu wajib dipilih jika nama ibu kandung diisi.',
+        ]);
 
         $data['penerima_kps'] = $request->boolean('penerima_kps');
         $data['terdaftar_dtks'] = $request->boolean('terdaftar_dtks');
         foreach (['ayah', 'ibu', 'wali'] as $parent) {
+            $eduId = $data['id_pendidikan_'.$parent] ?? null;
+            $data['nama_pendidikan_'.$parent] = $eduId
+                ? DB::table('jenjang_pendidikans')->where('id_jenjang_didik', $eduId)->value('nama_jenjang_didik')
+                : null;
+
+            $jobId = $data['id_pekerjaan_'.$parent] ?? null;
+            $data['nama_pekerjaan_'.$parent] = $jobId
+                ? DB::table('pekerjaans')->where('id_pekerjaan', $jobId)->value('nama_pekerjaan')
+                : null;
+
             $incomeId = $data['id_penghasilan_'.$parent] ?? null;
             $data['nama_penghasilan_'.$parent] = $incomeId
                 ? DB::table('penghasilans')->where('id_penghasilan', $incomeId)->value('nama_penghasilan')
@@ -775,12 +843,15 @@ class PmbController extends Controller
             $agamaOptions = DB::table('agamas')->orderBy('nama_agama')->get();
             $transportOptions = DB::table('alat_transportasis')->orderBy('nama_alat_transportasi')->get();
             $incomeOptions = DB::table('penghasilans')->orderBy('id_penghasilan')->get();
+            $educationOptions = DB::table('jenjang_pendidikans')->orderBy('id')->get();
+            $jobOptions = DB::table('pekerjaans')->orderBy('nama_pekerjaan')->get();
+            $countryOptions = DB::table('negaras')->orderByRaw("CASE WHEN id_negara = 'ID' THEN 0 ELSE 1 END")->orderBy('nama_negara')->get();
 
             return response()->json([
                 'html' => view('admin.pmb.sections.marketing', compact(
                     'referral', 'fees', 'registrations', 'marketingStages', 'marketingProgramDistribution',
                     'marketingPendingClaims', 'marketingDocumentFixCount', 'marketingPaymentRejectedCount',
-                    'agamaOptions', 'transportOptions', 'incomeOptions'
+                    'agamaOptions', 'transportOptions', 'incomeOptions', 'educationOptions', 'jobOptions', 'countryOptions'
                 ))->render(),
             ]);
         }

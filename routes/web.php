@@ -120,6 +120,7 @@ Route::middleware(['auth'])->prefix('pmb')->name('pmb.')->group(function () {
     Route::get('/exams/attempts/{attemptId}/result', [CbtController::class, 'result'])->name('exams.result');
     Route::post('/registrations', [PmbController::class, 'store'])->name('registrations.store');
     Route::put('/profile', [PmbController::class, 'saveCandidateProfile'])->name('profile.update');
+    Route::post('/profile/validate-field', [PmbController::class, 'validateProfileField'])->name('profile.validate-field');
     Route::post('/registrations/{registrationId}/payments/{paymentId}/proof', [PmbController::class, 'uploadPaymentProof'])
         ->name('payments.proof');
     Route::get('/payments/{paymentId}/proof', [PmbController::class, 'downloadPaymentProof'])

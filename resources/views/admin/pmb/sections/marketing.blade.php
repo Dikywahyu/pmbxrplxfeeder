@@ -50,8 +50,8 @@
 
                             @php($marketingOptionalBio = [
                                 ['nisn', 'NISN', 'text', 20], ['npwp', 'NPWP', 'text', 25],
-                                ['telepon', 'Telepon', 'text', 20], ['dusun', 'Dusun', 'text', 255], ['rt', 'RT', 'text', 5], ['rw', 'RW', 'text', 5],
-                                ['kode_pos', 'Kode pos', 'text', 10], ['id_negara', 'Kode negara', 'text', 5],
+                                ['telepon', 'Telepon', 'text', 20], ['dusun', 'Dusun', 'text', 255], ['rt', 'RT', 'text', 2], ['rw', 'RW', 'text', 2],
+                                ['kode_pos', 'Kode pos', 'text', 10],
                             ])
                             <div class="col-12">
                                 <details class="marketing-optional-section">
@@ -61,9 +61,10 @@
                                         <div class="col-6 col-md-3"><label class="form-label" for="marketing-id-agama">Agama</label><select class="form-select" id="marketing-id-agama" name="id_agama"><option value="">Pilih agama</option>@foreach($agamaOptions as $agama)<option value="{{ $agama->id_agama }}">{{ $agama->nama_agama }}</option>@endforeach</select></div>
                                         <div class="col-6 col-md-3"><label class="form-label" for="marketing-id-transport">Alat transportasi</label><select class="form-select" id="marketing-id-transport" name="id_alat_transportasi"><option value="">Pilih transportasi</option>@foreach($transportOptions as $transport)<option value="{{ $transport->id_alat_transportasi }}">{{ $transport->nama_alat_transportasi }}</option>@endforeach</select></div>
                                         <div class="col-12 col-md-6"><label class="form-label" for="marketing-id-wilayah">Kecamatan</label><select class="form-select" id="marketing-id-wilayah" name="id_wilayah" data-wilayah-select data-ajax-url="{{ route('pmb.reference.wilayahs') }}"><option value="">Cari nama kecamatan...</option></select><small class="text-muted">Ketik minimal 2 karakter.</small></div>
+                                        <div class="col-12 col-md-6"><label class="form-label" for="marketing-id-negara">Negara</label><select class="form-select" id="marketing-id-negara" name="id_negara">@foreach($countryOptions as $country)<option value="{{ $country->id_negara }}" @selected($country->id_negara === 'ID')>{{ $country->nama_negara }} ({{ $country->id_negara }})</option>@endforeach</select></div>
                                         @foreach($marketingOptionalBio as $field)
                                             @php($fieldId = 'marketing-'.str_replace('_', '-', $field[0]))
-                                            <div class="col-6 col-md-3"><label class="form-label" for="{{ $fieldId }}">{{ $field[1] }}</label><input class="form-control" id="{{ $fieldId }}" name="{{ $field[0] }}" type="{{ $field[2] }}" maxlength="{{ $field[3] }}" @if($field[0] === 'id_negara') value="ID" @endif></div>
+                                            <div class="col-6 col-md-3"><label class="form-label" for="{{ $fieldId }}">{{ $field[1] }}</label><input class="form-control" id="{{ $fieldId }}" name="{{ $field[0] }}" type="{{ $field[2] }}" maxlength="{{ $field[3] }}" @if(in_array($field[0], ['rt', 'rw'], true)) inputmode="numeric" @endif></div>
                                         @endforeach
                                     </div></div>
                                 </details>
@@ -83,9 +84,9 @@
                             </div>
 
                             @php($marketingFamilyFields = [
-                                ['nik_ayah','NIK ayah','text',20], ['nama_ayah','Nama ayah','text',255], ['tanggal_lahir_ayah','Tanggal lahir ayah','date'], ['id_pendidikan_ayah','Kode pendidikan ayah','text',5], ['nama_pendidikan_ayah','Pendidikan ayah','text',255], ['id_pekerjaan_ayah','Kode pekerjaan ayah','text',5], ['nama_pekerjaan_ayah','Pekerjaan ayah','text',255], ['id_penghasilan_ayah','Kode penghasilan ayah','text',5], ['nama_penghasilan_ayah','Penghasilan ayah','text',255],
-                                ['nik_ibu','NIK ibu','text',20], ['tanggal_lahir_ibu','Tanggal lahir ibu','date'], ['id_pendidikan_ibu','Kode pendidikan ibu','text',5], ['nama_pendidikan_ibu','Pendidikan ibu','text',255], ['id_pekerjaan_ibu','Kode pekerjaan ibu','text',5], ['nama_pekerjaan_ibu','Pekerjaan ibu','text',255], ['id_penghasilan_ibu','Kode penghasilan ibu','text',5], ['nama_penghasilan_ibu','Penghasilan ibu','text',255],
-                                ['nama_wali','Nama wali','text',255], ['tanggal_lahir_wali','Tanggal lahir wali','date'], ['id_pendidikan_wali','Kode pendidikan wali','text',5], ['nama_pendidikan_wali','Pendidikan wali','text',255], ['id_pekerjaan_wali','Kode pekerjaan wali','text',5], ['nama_pekerjaan_wali','Pekerjaan wali','text',255], ['id_penghasilan_wali','Kode penghasilan wali','text',5], ['nama_penghasilan_wali','Penghasilan wali','text',255],
+                                ['nik_ayah','NIK ayah','text',16], ['nama_ayah','Nama ayah','text',255], ['tanggal_lahir_ayah','Tanggal lahir ayah','date'], ['id_pendidikan_ayah','Pendidikan ayah','text',10], ['nama_pendidikan_ayah','Pendidikan ayah','text',255], ['id_pekerjaan_ayah','Pekerjaan ayah','text',15], ['nama_pekerjaan_ayah','Pekerjaan ayah','text',255], ['id_penghasilan_ayah','Kode penghasilan ayah','text',5], ['nama_penghasilan_ayah','Penghasilan ayah','text',255],
+                                ['nik_ibu','NIK ibu','text',16], ['tanggal_lahir_ibu','Tanggal lahir ibu','date'], ['id_pendidikan_ibu','Pendidikan ibu','text',10], ['nama_pendidikan_ibu','Pendidikan ibu','text',255], ['id_pekerjaan_ibu','Pekerjaan ibu','text',15], ['nama_pekerjaan_ibu','Pekerjaan ibu','text',255], ['id_penghasilan_ibu','Kode penghasilan ibu','text',5], ['nama_penghasilan_ibu','Penghasilan ibu','text',255],
+                                ['nama_wali','Nama wali','text',255], ['tanggal_lahir_wali','Tanggal lahir wali','date'], ['id_pendidikan_wali','Pendidikan wali','text',10], ['nama_pendidikan_wali','Pendidikan wali','text',255], ['id_pekerjaan_wali','Pekerjaan wali','text',15], ['nama_pekerjaan_wali','Pekerjaan wali','text',255], ['id_penghasilan_wali','Kode penghasilan wali','text',5], ['nama_penghasilan_wali','Penghasilan wali','text',255],
                             ])
                             <div class="col-12">
                                 <details class="marketing-optional-section">
@@ -93,12 +94,20 @@
                                     <div class="marketing-optional-body"><div class="row g-2">
                                         @foreach($marketingFamilyFields as $field)
                                             @php($fieldId = 'marketing-'.str_replace('_', '-', $field[0]))
-                                            @if(str_starts_with($field[0], 'id_penghasilan_'))
+                                            @if(str_starts_with($field[0], 'id_pendidikan_'))
+                                                @php($eduNameField = str_replace('id_', 'nama_', $field[0]))
+                                                <div class="col-6 col-md-4"><label class="form-label" for="{{ $fieldId }}">{{ $field[1] }}</label><select class="form-select" id="{{ $fieldId }}" name="{{ $field[0] }}" data-pendidikan-select="{{ $field[0] }}"><option value="">Pilih pendidikan</option>@foreach($educationOptions as $edu)<option value="{{ $edu->id_jenjang_didik }}" data-name="{{ $edu->nama_jenjang_didik }}">{{ $edu->nama_jenjang_didik }}</option>@endforeach</select><input type="hidden" name="{{ $eduNameField }}" data-pendidikan-name="{{ $field[0] }}"></div>
+                                            @elseif(str_starts_with($field[0], 'nama_pendidikan_'))
+                                            @elseif(str_starts_with($field[0], 'id_pekerjaan_'))
+                                                @php($jobNameField = str_replace('id_', 'nama_', $field[0]))
+                                                <div class="col-6 col-md-4"><label class="form-label" for="{{ $fieldId }}">{{ $field[1] }}</label><select class="form-select" id="{{ $fieldId }}" name="{{ $field[0] }}" data-pekerjaan-select="{{ $field[0] }}"><option value="">Pilih pekerjaan</option>@foreach($jobOptions as $job)<option value="{{ $job->id_pekerjaan }}" data-name="{{ $job->nama_pekerjaan }}">{{ $job->nama_pekerjaan }}</option>@endforeach</select><input type="hidden" name="{{ $jobNameField }}" data-pekerjaan-name="{{ $field[0] }}"></div>
+                                            @elseif(str_starts_with($field[0], 'nama_pekerjaan_'))
+                                            @elseif(str_starts_with($field[0], 'id_penghasilan_'))
                                                 @php($incomeNameField = str_replace('id_', 'nama_', $field[0]))
                                                 <div class="col-6 col-md-4"><label class="form-label" for="{{ $fieldId }}">{{ str_replace('Kode penghasilan', 'Penghasilan', $field[1]) }}</label><select class="form-select" id="{{ $fieldId }}" name="{{ $field[0] }}" data-income-select="{{ $field[0] }}"><option value="">Pilih penghasilan</option>@foreach($incomeOptions as $income)<option value="{{ $income->id_penghasilan }}" data-name="{{ $income->nama_penghasilan }}">{{ $income->nama_penghasilan }}</option>@endforeach</select><input type="hidden" name="{{ $incomeNameField }}" data-income-name="{{ $field[0] }}"></div>
                                             @elseif(str_starts_with($field[0], 'nama_penghasilan_'))
                                             @else
-                                            <div class="col-6 col-md-4"><label class="form-label" for="{{ $fieldId }}">{{ $field[1] }}</label><input class="form-control" id="{{ $fieldId }}" name="{{ $field[0] }}" type="{{ $field[2] }}" @if(isset($field[3])) maxlength="{{ $field[3] }}" @endif @if($field[2] === 'date') max="{{ today()->subDay()->toDateString() }}" @endif></div>
+                                            <div class="col-6 col-md-4"><label class="form-label" for="{{ $fieldId }}">{{ $field[1] }}</label><input class="form-control" id="{{ $fieldId }}" name="{{ $field[0] }}" type="{{ $field[2] }}" @if(isset($field[3])) maxlength="{{ $field[3] }}" @endif @if(in_array($field[0], ['nik_ayah', 'nik_ibu'], true)) inputmode="numeric" @endif @if($field[2] === 'date') max="{{ today()->subDay()->toDateString() }}" @endif></div>
                                             @endif
                                         @endforeach
                                     </div></div>

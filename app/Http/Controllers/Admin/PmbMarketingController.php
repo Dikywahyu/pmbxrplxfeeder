@@ -191,41 +191,41 @@ class PmbMarketingController extends Controller
             'telepon' => ['nullable', 'string', 'max:20'],
             'jalan' => ['required', 'string', 'max:255'],
             'dusun' => ['nullable', 'string', 'max:255'],
-            'rt' => ['nullable', 'string', 'max:5'],
-            'rw' => ['nullable', 'string', 'max:5'],
+            'rt' => ['nullable', 'digits:2'],
+            'rw' => ['nullable', 'digits:2'],
             'kelurahan' => ['required', 'string', 'max:255'],
             'kode_pos' => ['nullable', 'string', 'max:10'],
             'id_wilayah' => ['nullable', Rule::exists('wilayahs', 'id_wilayah')->where('id_negara', 'ID')->where('id_level_wilayah', '3')],
-            'id_negara' => ['nullable', 'string', 'max:5'],
+            'id_negara' => ['nullable', Rule::exists('negaras', 'id_negara')],
             'nomor_daftar_kip' => ['nullable', 'string', 'max:90'],
             'nomor_kip' => ['nullable', 'string', 'max:50'],
             'nomor_kks' => ['nullable', 'string', 'max:50'],
             'nomor_kps' => ['nullable', 'string', 'max:50'],
             'penerima_kps' => ['nullable', 'boolean'],
             'terdaftar_dtks' => ['nullable', 'boolean'],
-            'nik_ayah' => ['nullable', 'string', 'max:20'],
+            'nik_ayah' => ['nullable', 'required_with:nama_ayah', 'digits:16'],
             'nama_ayah' => ['nullable', 'string', 'max:255'],
-            'tanggal_lahir_ayah' => ['nullable', 'date', 'before:today'],
-            'id_pendidikan_ayah' => ['nullable', 'string', 'max:5'],
+            'tanggal_lahir_ayah' => ['nullable', 'required_with:nama_ayah', 'date', 'before:today'],
+            'id_pendidikan_ayah' => ['nullable', 'required_with:nama_ayah', Rule::exists('jenjang_pendidikans', 'id_jenjang_didik')],
             'nama_pendidikan_ayah' => ['nullable', 'string', 'max:255'],
-            'id_pekerjaan_ayah' => ['nullable', 'string', 'max:5'],
+            'id_pekerjaan_ayah' => ['nullable', 'required_with:nama_ayah', Rule::exists('pekerjaans', 'id_pekerjaan')],
             'nama_pekerjaan_ayah' => ['nullable', 'string', 'max:255'],
-            'id_penghasilan_ayah' => ['nullable', Rule::exists('penghasilans', 'id_penghasilan')],
+            'id_penghasilan_ayah' => ['nullable', 'required_with:nama_ayah', Rule::exists('penghasilans', 'id_penghasilan')],
             'nama_penghasilan_ayah' => ['nullable', 'string', 'max:255'],
             'nama_ibu_kandung' => ['required', 'string', 'max:255'],
-            'nik_ibu' => ['nullable', 'string', 'max:20'],
+            'nik_ibu' => ['nullable', 'digits:16'],
             'tanggal_lahir_ibu' => ['nullable', 'date', 'before:today'],
-            'id_pendidikan_ibu' => ['nullable', 'string', 'max:5'],
+            'id_pendidikan_ibu' => ['nullable', Rule::exists('jenjang_pendidikans', 'id_jenjang_didik')],
             'nama_pendidikan_ibu' => ['nullable', 'string', 'max:255'],
-            'id_pekerjaan_ibu' => ['nullable', 'string', 'max:5'],
+            'id_pekerjaan_ibu' => ['nullable', Rule::exists('pekerjaans', 'id_pekerjaan')],
             'nama_pekerjaan_ibu' => ['nullable', 'string', 'max:255'],
             'id_penghasilan_ibu' => ['nullable', Rule::exists('penghasilans', 'id_penghasilan')],
             'nama_penghasilan_ibu' => ['nullable', 'string', 'max:255'],
             'nama_wali' => ['nullable', 'string', 'max:255'],
             'tanggal_lahir_wali' => ['nullable', 'date', 'before:today'],
-            'id_pendidikan_wali' => ['nullable', 'string', 'max:5'],
+            'id_pendidikan_wali' => ['nullable', Rule::exists('jenjang_pendidikans', 'id_jenjang_didik')],
             'nama_pendidikan_wali' => ['nullable', 'string', 'max:255'],
-            'id_pekerjaan_wali' => ['nullable', 'string', 'max:5'],
+            'id_pekerjaan_wali' => ['nullable', Rule::exists('pekerjaans', 'id_pekerjaan')],
             'nama_pekerjaan_wali' => ['nullable', 'string', 'max:255'],
             'id_penghasilan_wali' => ['nullable', Rule::exists('penghasilans', 'id_penghasilan')],
             'nama_penghasilan_wali' => ['nullable', 'string', 'max:255'],
@@ -235,6 +235,10 @@ class PmbMarketingController extends Controller
             'catatan_transfer_awal' => ['nullable', 'string', 'max:255'],
         ], [
             'nik.digits' => 'NIK harus terdiri dari 16 angka.',
+            'rt.digits' => 'RT harus terdiri dari tepat 2 angka (contoh: 01).',
+            'rw.digits' => 'RW harus terdiri dari tepat 2 angka (contoh: 02).',
+            'nik_ayah.digits' => 'NIK ayah harus terdiri dari 16 angka.',
+            'nik_ibu.digits' => 'NIK ibu harus terdiri dari 16 angka.',
             'nama_ibu_kandung.required' => 'Nama ibu kandung wajib diisi.',
             'bukti_transfer_awal.max' => 'Ukuran bukti transfer awal maksimal 5 MB.',
             'bukti_transfer_awal.mimes' => 'Bukti transfer awal harus berupa PDF, JPG, JPEG, atau PNG.',
@@ -242,6 +246,16 @@ class PmbMarketingController extends Controller
         $data['email'] = filled($data['email'] ?? null) ? mb_strtolower(trim($data['email'])) : null;
         $data['id_negara'] = filled($data['id_negara'] ?? null) ? $data['id_negara'] : 'ID';
         foreach (['ayah', 'ibu', 'wali'] as $parent) {
+            $eduId = $data['id_pendidikan_'.$parent] ?? null;
+            $data['nama_pendidikan_'.$parent] = $eduId
+                ? DB::table('jenjang_pendidikans')->where('id_jenjang_didik', $eduId)->value('nama_jenjang_didik')
+                : null;
+
+            $jobId = $data['id_pekerjaan_'.$parent] ?? null;
+            $data['nama_pekerjaan_'.$parent] = $jobId
+                ? DB::table('pekerjaans')->where('id_pekerjaan', $jobId)->value('nama_pekerjaan')
+                : null;
+
             $incomeId = $data['id_penghasilan_'.$parent] ?? null;
             $data['nama_penghasilan_'.$parent] = $incomeId
                 ? DB::table('penghasilans')->where('id_penghasilan', $incomeId)->value('nama_penghasilan')

@@ -77,14 +77,136 @@
             });
         }
 
-        document.querySelectorAll('[data-income-select]').forEach((select) => {
-            const syncIncomeName = () => {
-                const nameInput = document.querySelector(`[data-income-name="${select.dataset.incomeSelect}"]`);
-                if (nameInput) nameInput.value = select.selectedOptions[0]?.dataset.name || '';
+        const $negara = jQuery('[data-negara-select]');
+        if ($negara.length) {
+            $negara.select2({
+                width: '100%',
+                placeholder: 'Pilih negara...',
+            });
+        }
+
+        const syncSelectLabel = (attrSelect, attrName) => {
+            document.querySelectorAll(`[${attrSelect}]`).forEach((select) => {
+                const sync = () => {
+                    const key = select.getAttribute(attrSelect);
+                    const nameInput = document.querySelector(`[${attrName}="${key}"]`);
+                    if (nameInput) nameInput.value = select.selectedOptions[0]?.dataset.name || '';
+                };
+                select.addEventListener('change', sync);
+                sync();
+            });
+        };
+        syncSelectLabel('data-income-select', 'data-income-name');
+        syncSelectLabel('data-pendidikan-select', 'data-pendidikan-name');
+        syncSelectLabel('data-pekerjaan-select', 'data-pekerjaan-name');
+
+        ['ayah', 'ibu'].forEach((group) => {
+            const trigger = document.querySelector(`[data-parent-trigger="${group}"]`);
+            const fields = document.querySelectorAll(`[data-parent-field="${group}"]`);
+            const marks = document.querySelectorAll(`[data-parent-required-mark="${group}"]`);
+            if (!trigger) return;
+            const syncRequired = () => {
+                const isRequired = trigger.value.trim().length > 0;
+                fields.forEach((field) => {
+                    field.required = isRequired;
+                });
+                marks.forEach((mark) => {
+                    mark.classList.toggle('d-none', !isRequired);
+                });
             };
-            select.addEventListener('change', syncIncomeName);
-            syncIncomeName();
+            trigger.addEventListener('input', syncRequired);
+            trigger.addEventListener('change', syncRequired);
+            syncRequired();
         });
+
+        const profileForm = document.querySelector('[data-profile-form]');
+        if (profileForm) {
+            const validateUrl = profileForm.dataset.validateUrl;
+            const csrfToken = profileForm.querySelector('input[name="_token"]')?.value || '';
+            const ajaxTimers = new Map();
+
+            const setFieldState = (input, isValid, message, isEmpty = false) => {
+                const feedbackWrap = input.parentElement;
+                const invalidEl = feedbackWrap?.querySelector('.invalid-feedback');
+                const validEl = feedbackWrap?.querySelector('.valid-feedback');
+                input.classList.remove('is-invalid', 'is-valid');
+                if (isEmpty) {
+                    if (invalidEl) invalidEl.textContent = '';
+                    if (validEl) validEl.textContent = '';
+                    return;
+                }
+                if (isValid) {
+                    input.classList.add('is-valid');
+                    if (validEl) validEl.textContent = message || '';
+                    if (invalidEl) invalidEl.textContent = '';
+                } else {
+                    input.classList.add('is-invalid');
+                    if (invalidEl) invalidEl.textContent = message || 'Nilai tidak valid.';
+                    if (validEl) validEl.textContent = '';
+                }
+            };
+
+            const validateFieldViaAjax = async (input) => {
+                const field = input.dataset.ajaxValidate;
+                const value = input.value.trim();
+                if (!field || !validateUrl) return true;
+
+                try {
+                    const response = await fetch(validateUrl, {
+                        method: 'POST',
+                        headers: {
+                            'Content-Type': 'application/json',
+                            'X-CSRF-TOKEN': csrfToken,
+                            'Accept': 'application/json',
+                        },
+                        body: JSON.stringify({ field, value }),
+                    });
+                    if (!response.ok) return true;
+                    const data = await response.json();
+                    setFieldState(input, Boolean(data.valid), data.message || '', Boolean(data.empty));
+                    return Boolean(data.valid);
+                } catch (_) {
+                    return true;
+                }
+            };
+
+            profileForm.querySelectorAll('[data-ajax-validate]').forEach((input) => {
+                input.addEventListener('input', () => {
+                    const field = input.dataset.ajaxValidate;
+                    const maxLen = field === 'rt' || field === 'rw' ? 2 : 16;
+                    const digits = input.value.replace(/\D+/g, '').slice(0, maxLen);
+                    if (input.value !== digits) input.value = digits;
+
+                    clearTimeout(ajaxTimers.get(input));
+                    ajaxTimers.set(input, setTimeout(() => validateFieldViaAjax(input), 260));
+                });
+
+                input.addEventListener('blur', () => {
+                    clearTimeout(ajaxTimers.get(input));
+                    validateFieldViaAjax(input);
+                });
+            });
+
+            profileForm.addEventListener('submit', async (event) => {
+                const ajaxInputs = [...profileForm.querySelectorAll('[data-ajax-validate]')];
+                let firstInvalid = null;
+
+                for (const input of ajaxInputs) {
+                    const value = input.value.trim();
+                    if (value !== '') {
+                        const ok = await validateFieldViaAjax(input);
+                        if (!ok && !firstInvalid) firstInvalid = input;
+                    } else {
+                        setFieldState(input, true, '', true);
+                    }
+                }
+
+                if (firstInvalid) {
+                    event.preventDefault();
+                    firstInvalid.focus();
+                }
+            });
+        }
     });
 </script>
 @endpush
@@ -248,14 +370,14 @@
             <h5 class="card-title mb-0">1. Data diri calon mahasiswa</h5><small class="text-muted">Data akan tersimpan dan dapat dilengkapi kembali.</small>
         </div>
         <div class="card-body">
-            <form method="POST" action="{{ route('pmb.profile.update') }}">
+            <form method="POST" action="{{ route('pmb.profile.update') }}" data-profile-form data-validate-url="{{ route('pmb.profile.validate-field') }}">
                 @csrf @method('PUT')
                 <div class="row g-3">
                     <div class="col-12">
                         <h6 class="text-primary mb-0">Identitas dan kelahiran</h6>
                     </div>
                     <div class="col-md-4"><label class="form-label">Nama lengkap sesuai identitas</label><input class="form-control" name="nama_mahasiswa" value="{{ old('nama_mahasiswa', $candidate->nama_mahasiswa ?? (($isActingAsCandidate ?? false) ? $actingTargetName : auth()->user()->name)) }}" required maxlength="255"></div>
-                    <div class="col-md-4"><label class="form-label">NIK</label><input class="form-control" name="nik" value="{{ old('nik', $candidate->nik ?? '') }}" inputmode="numeric" maxlength="16" placeholder="16 angka"></div>
+                    <div class="col-md-4"><label class="form-label">NIK</label><input class="form-control" name="nik" value="{{ old('nik', $candidate->nik ?? '') }}" inputmode="numeric" maxlength="16" placeholder="16 angka" data-ajax-validate="nik"><div class="invalid-feedback"></div><div class="valid-feedback"></div></div>
                     <div class="col-md-4"><label class="form-label">NISN</label><input class="form-control" name="nisn" value="{{ old('nisn', $candidate->nisn ?? '') }}"></div>
                     <div class="col-md-3"><label class="form-label">NPWP</label><input class="form-control" name="npwp" value="{{ old('npwp', $candidate->npwp ?? '') }}"></div>
                     <div class="col-md-3"><label class="form-label">Jenis kelamin</label><select class="form-select" name="jenis_kelamin">
@@ -271,14 +393,14 @@
                     <div class="col-12 mt-4">
                         <h6 class="text-primary mb-0">Alamat dan kontak</h6>
                     </div>
-                    <div class="col-md-6"><label class="form-label">Jalan</label><input class="form-control" name="jalan" value="{{ old('jalan', $candidate->jalan ?? '') }}"></div>
-                    <div class="col-md-3"><label class="form-label">Dusun</label><input class="form-control" name="dusun" value="{{ old('dusun', $candidate->dusun ?? '') }}"></div>
-                    <div class="col-md-1"><label class="form-label">RT</label><input class="form-control" name="rt" value="{{ old('rt', $candidate->rt ?? '') }}"></div>
-                    <div class="col-md-1"><label class="form-label">RW</label><input class="form-control" name="rw" value="{{ old('rw', $candidate->rw ?? '') }}"></div>
-                    <div class="col-md-1"><label class="form-label">Kode pos</label><input class="form-control" name="kode_pos" value="{{ old('kode_pos', $candidate->kode_pos ?? '') }}"></div>
+                    <div class="col-md-4"><label class="form-label">Jalan</label><input class="form-control" name="jalan" value="{{ old('jalan', $candidate->jalan ?? '') }}"></div>
+                    <div class="col-md-2"><label class="form-label">Dusun</label><input class="form-control" name="dusun" value="{{ old('dusun', $candidate->dusun ?? '') }}"></div>
+                    <div class="col-6 col-md-2"><label class="form-label">RT</label><input class="form-control" name="rt" value="{{ old('rt', $candidate->rt ?? '') }}" inputmode="numeric" maxlength="2" placeholder="01" data-ajax-validate="rt"><div class="invalid-feedback"></div><div class="valid-feedback"></div></div>
+                    <div class="col-6 col-md-2"><label class="form-label">RW</label><input class="form-control" name="rw" value="{{ old('rw', $candidate->rw ?? '') }}" inputmode="numeric" maxlength="2" placeholder="02" data-ajax-validate="rw"><div class="invalid-feedback"></div><div class="valid-feedback"></div></div>
+                    <div class="col-md-2"><label class="form-label">Kode pos</label><input class="form-control" name="kode_pos" value="{{ old('kode_pos', $candidate->kode_pos ?? '') }}"></div>
                     <div class="col-md-4"><label class="form-label">Kelurahan / desa</label><input class="form-control" name="kelurahan" value="{{ old('kelurahan', $candidate->kelurahan ?? '') }}"></div>
                     <div class="col-md-4 pmb-select2-wrap"><label class="form-label">Kecamatan</label><select class="form-select" name="id_wilayah" data-wilayah-select data-ajax-url="{{ route('pmb.reference.wilayahs') }}"><option value="">Cari nama kecamatan...</option>@if($candidateRegion)<option value="{{ $candidateRegion->id_wilayah }}" selected>{{ $candidateRegion->nama_wilayah }}</option>@endif</select><small class="text-muted">Ketik minimal 2 karakter untuk mencari wilayah.</small></div>
-                    <div class="col-md-4"><label class="form-label">Kode negara</label><input class="form-control" name="id_negara" value="{{ old('id_negara', $candidate->id_negara ?? 'ID') }}" maxlength="5"></div>
+                    <div class="col-md-4 pmb-select2-wrap"><label class="form-label">Negara</label><select class="form-select" name="id_negara" data-negara-select>@foreach($countryOptions as $country)<option value="{{ $country->id_negara }}" @selected(old('id_negara', $candidate->id_negara ?? 'ID') == $country->id_negara)>{{ $country->nama_negara }} ({{ $country->id_negara }})</option>@endforeach</select></div>
                     <div class="col-md-4"><label class="form-label">Nomor HP</label><input class="form-control" name="handphone" value="{{ old('handphone', $candidate->handphone ?? '') }}"></div>
                     <div class="col-md-4"><label class="form-label">Telepon</label><input class="form-control" name="telepon" value="{{ old('telepon', $candidate->telepon ?? '') }}"></div>
                     <div class="col-md-4"><label class="form-label">Email</label><input class="form-control" value="{{ $actingTargetEmail ?? auth()->user()->email }}" readonly><small class="text-muted">Mengikuti email akun.</small></div>
@@ -300,24 +422,39 @@
                         </select></div>
 
                     @foreach([
-                    'ayah' => ['title' => 'Data ayah', 'fields' => [['nik_ayah','NIK'],['nama_ayah','Nama'],['tanggal_lahir_ayah','Tanggal lahir','date'],['id_pendidikan_ayah','Kode pendidikan'],['nama_pendidikan_ayah','Pendidikan'],['id_pekerjaan_ayah','Kode pekerjaan'],['nama_pekerjaan_ayah','Pekerjaan'],['id_penghasilan_ayah','Kode penghasilan'],['nama_penghasilan_ayah','Penghasilan']]],
-                    'ibu' => ['title' => 'Data ibu kandung', 'fields' => [['nik_ibu','NIK'],['nama_ibu_kandung','Nama'],['tanggal_lahir_ibu','Tanggal lahir','date'],['id_pendidikan_ibu','Kode pendidikan'],['nama_pendidikan_ibu','Pendidikan'],['id_pekerjaan_ibu','Kode pekerjaan'],['nama_pekerjaan_ibu','Pekerjaan'],['id_penghasilan_ibu','Kode penghasilan'],['nama_penghasilan_ibu','Penghasilan']]],
-                    'wali' => ['title' => 'Data wali (jika ada)', 'fields' => [['nama_wali','Nama'],['tanggal_lahir_wali','Tanggal lahir','date'],['id_pendidikan_wali','Kode pendidikan'],['nama_pendidikan_wali','Pendidikan'],['id_pekerjaan_wali','Kode pekerjaan'],['nama_pekerjaan_wali','Pekerjaan'],['id_penghasilan_wali','Kode penghasilan'],['nama_penghasilan_wali','Penghasilan']]],
+                    'ayah' => ['title' => 'Data ayah', 'key' => 'ayah', 'fields' => [['nik_ayah','NIK'],['nama_ayah','Nama'],['tanggal_lahir_ayah','Tanggal lahir','date'],['id_pendidikan_ayah','Pendidikan'],['nama_pendidikan_ayah','Pendidikan'],['id_pekerjaan_ayah','Pekerjaan'],['nama_pekerjaan_ayah','Pekerjaan'],['id_penghasilan_ayah','Kode penghasilan'],['nama_penghasilan_ayah','Penghasilan']]],
+                    'ibu' => ['title' => 'Data ibu kandung', 'key' => 'ibu', 'fields' => [['nik_ibu','NIK'],['nama_ibu_kandung','Nama'],['tanggal_lahir_ibu','Tanggal lahir','date'],['id_pendidikan_ibu','Pendidikan'],['nama_pendidikan_ibu','Pendidikan'],['id_pekerjaan_ibu','Pekerjaan'],['nama_pekerjaan_ibu','Pekerjaan'],['id_penghasilan_ibu','Kode penghasilan'],['nama_penghasilan_ibu','Penghasilan']]],
+                    'wali' => ['title' => 'Data wali (jika ada)', 'key' => 'wali', 'fields' => [['nama_wali','Nama'],['tanggal_lahir_wali','Tanggal lahir','date'],['id_pendidikan_wali','Pendidikan'],['nama_pendidikan_wali','Pendidikan'],['id_pekerjaan_wali','Pekerjaan'],['nama_pekerjaan_wali','Pekerjaan'],['id_penghasilan_wali','Kode penghasilan'],['nama_penghasilan_wali','Penghasilan']]],
                     ] as $group)
+                    @php($parentGroup = $group['key'])
+                    @php($isRequiredParentGroup = in_array($parentGroup, ['ayah', 'ibu'], true))
                     <div class="col-12 mt-4">
                         <h6 class="text-primary mb-0">{{ $group['title'] }}</h6>
                     </div>
                     @foreach($group['fields'] as $field)
-                    @if(str_starts_with($field[0], 'id_penghasilan_'))
+                    @if(str_starts_with($field[0], 'id_pendidikan_'))
+                    @php($eduNameField = str_replace('id_', 'nama_', $field[0]))
+                    <div class="col-md-3"><label class="form-label">Pendidikan {{ $parentGroup }} @if($isRequiredParentGroup)<span class="text-danger d-none" data-parent-required-mark="{{ $parentGroup }}">*</span>@endif</label><select class="form-select" name="{{ $field[0] }}" data-pendidikan-select="{{ $field[0] }}" @if($isRequiredParentGroup) data-parent-field="{{ $parentGroup }}" @endif><option value="">Pilih pendidikan</option>@foreach($educationOptions as $edu)<option value="{{ $edu->id_jenjang_didik }}" data-name="{{ $edu->nama_jenjang_didik }}" @selected(old($field[0], $candidate->{$field[0]} ?? '') == $edu->id_jenjang_didik)>{{ $edu->nama_jenjang_didik }}</option>@endforeach</select><input type="hidden" name="{{ $eduNameField }}" value="{{ old($eduNameField, $candidate->{$eduNameField} ?? '') }}" data-pendidikan-name="{{ $field[0] }}"></div>
+                    @elseif(str_starts_with($field[0], 'nama_pendidikan_'))
+                    @elseif(str_starts_with($field[0], 'id_pekerjaan_'))
+                    @php($jobNameField = str_replace('id_', 'nama_', $field[0]))
+                    <div class="col-md-3"><label class="form-label">Pekerjaan {{ $parentGroup }} @if($isRequiredParentGroup)<span class="text-danger d-none" data-parent-required-mark="{{ $parentGroup }}">*</span>@endif</label><select class="form-select" name="{{ $field[0] }}" data-pekerjaan-select="{{ $field[0] }}" @if($isRequiredParentGroup) data-parent-field="{{ $parentGroup }}" @endif><option value="">Pilih pekerjaan</option>@foreach($jobOptions as $job)<option value="{{ $job->id_pekerjaan }}" data-name="{{ $job->nama_pekerjaan }}" @selected(old($field[0], $candidate->{$field[0]} ?? '') == $job->id_pekerjaan)>{{ $job->nama_pekerjaan }}</option>@endforeach</select><input type="hidden" name="{{ $jobNameField }}" value="{{ old($jobNameField, $candidate->{$jobNameField} ?? '') }}" data-pekerjaan-name="{{ $field[0] }}"></div>
+                    @elseif(str_starts_with($field[0], 'nama_pekerjaan_'))
+                    @elseif(str_starts_with($field[0], 'id_penghasilan_'))
                     @php($incomeNameField = str_replace('id_', 'nama_', $field[0]))
-                    <div class="col-md-3"><label class="form-label">Penghasilan {{ strtolower($group['title'] === 'Data ayah' ? 'ayah' : ($group['title'] === 'Data ibu kandung' ? 'ibu' : 'wali')) }}</label><select class="form-select" name="{{ $field[0] }}" data-income-select="{{ $field[0] }}"><option value="">Pilih penghasilan</option>@foreach($incomeOptions as $income)<option value="{{ $income->id_penghasilan }}" data-name="{{ $income->nama_penghasilan }}" @selected(old($field[0], $candidate->{$field[0]} ?? '') == $income->id_penghasilan)>{{ $income->nama_penghasilan }}</option>@endforeach</select><input type="hidden" name="{{ $incomeNameField }}" value="{{ old($incomeNameField, $candidate->{$incomeNameField} ?? '') }}" data-income-name="{{ $field[0] }}"></div>
+                    <div class="col-md-3"><label class="form-label">Penghasilan {{ $parentGroup }} @if($isRequiredParentGroup)<span class="text-danger d-none" data-parent-required-mark="{{ $parentGroup }}">*</span>@endif</label><select class="form-select" name="{{ $field[0] }}" data-income-select="{{ $field[0] }}" @if($isRequiredParentGroup) data-parent-field="{{ $parentGroup }}" @endif><option value="">Pilih penghasilan</option>@foreach($incomeOptions as $income)<option value="{{ $income->id_penghasilan }}" data-name="{{ $income->nama_penghasilan }}" @selected(old($field[0], $candidate->{$field[0]} ?? '') == $income->id_penghasilan)>{{ $income->nama_penghasilan }}</option>@endforeach</select><input type="hidden" name="{{ $incomeNameField }}" value="{{ old($incomeNameField, $candidate->{$incomeNameField} ?? '') }}" data-income-name="{{ $field[0] }}"></div>
                     @elseif(str_starts_with($field[0], 'nama_penghasilan_'))
+                    @elseif(in_array($field[0], ['nama_ayah', 'nama_ibu_kandung'], true))
+                    <div class="col-md-3"><label class="form-label">{{ $field[1] }}</label><input class="form-control" name="{{ $field[0] }}" type="text" value="{{ old($field[0], $candidate->{$field[0]} ?? '') }}" data-parent-trigger="{{ $parentGroup }}"></div>
+                    @elseif(in_array($field[0], ['nik_ayah', 'nik_ibu'], true))
+                    <div class="col-md-3"><label class="form-label">{{ $field[1] }} <span class="text-danger d-none" data-parent-required-mark="{{ $parentGroup }}">*</span></label><input class="form-control" name="{{ $field[0] }}" type="text" inputmode="numeric" maxlength="16" placeholder="16 angka" value="{{ old($field[0], $candidate->{$field[0]} ?? '') }}" data-parent-field="{{ $parentGroup }}" data-ajax-validate="{{ $field[0] }}"><div class="invalid-feedback"></div><div class="valid-feedback"></div></div>
                     @else
-                    <div class="col-md-3"><label class="form-label">{{ $field[1] }}</label><input class="form-control" name="{{ $field[0] }}" type="{{ $field[2] ?? 'text' }}" value="{{ old($field[0], $candidate->{$field[0]} ?? '') }}"></div>
+                    <div class="col-md-3"><label class="form-label">{{ $field[1] }} @if($isRequiredParentGroup)<span class="text-danger d-none" data-parent-required-mark="{{ $parentGroup }}">*</span>@endif</label><input class="form-control" name="{{ $field[0] }}" type="{{ $field[2] ?? 'text' }}" value="{{ old($field[0], $candidate->{$field[0]} ?? '') }}" @if(($field[2] ?? '') === 'date') max="{{ today()->subDay()->toDateString() }}" @endif @if($isRequiredParentGroup) data-parent-field="{{ $parentGroup }}" @endif></div>
                     @endif
                     @endforeach
                     @endforeach
 
+                    @if(($isActingAsCandidate ?? false) || ($canActAsAnyCandidate ?? false) || ($canActAsReferralCandidate ?? false))
                     <div class="col-12 mt-4">
                         <h6 class="text-primary mb-0">Data akademik dan verifikasi</h6>
                     </div>
@@ -330,6 +467,7 @@
                     <div class="col-12">
                         <div class="alert alert-light border mb-0 small">Data akademik, berkas KTP, dan status sinkronisasi dikelola sistem/admin agar tidak berubah tanpa proses verifikasi.</div>
                     </div>
+                    @endif
                 </div>
                 <div class="d-flex flex-wrap align-items-center gap-3 mt-3"><button class="btn btn-primary" type="submit"><i class="ti ti-device-floppy me-1"></i>Simpan data diri</button><span class="small text-muted">Email akun: {{ $actingTargetEmail ?? auth()->user()->email }}</span></div>
             </form>
