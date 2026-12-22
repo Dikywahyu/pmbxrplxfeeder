@@ -37,11 +37,13 @@ $pmbStructuredData = [
 @push('styles')
 <style>
     :root {
-        --cwcu-red: #d71920;
-        --cwcu-deep: #8d1118;
-        --cwcu-ink: #0f172a;
-        --cwcu-muted: #334155;
-        --cwcu-soft: #fff7f6;
+        --cwcu-red: #C8102E;
+        --cwcu-deep: #7F1D1D;
+        --cwcu-ink: #111827;
+        --cwcu-body: #374151;
+        --cwcu-muted: #4B5563;
+        --cwcu-meta: #6B7280;
+        --cwcu-soft: #FFF7F7;
     }
 
     body {
@@ -49,6 +51,11 @@ $pmbStructuredData = [
         background: #fff;
         font-size: 1rem;
     }
+
+    .pmb-text-heading { color: #111827 !important; }
+    .pmb-text-body { color: #374151 !important; }
+    .pmb-text-secondary { color: #4B5563 !important; }
+    .pmb-text-meta { color: #6B7280 !important; }
 
     .pmb-utility {
         min-height: 34px;
@@ -351,7 +358,7 @@ $pmbStructuredData = [
     }
 
     .pmb-welcome-copy p {
-        color: var(--cwcu-muted);
+        color: var(--cwcu-body);
         font-size: 1.06rem;
         line-height: 1.82;
     }
@@ -382,7 +389,7 @@ $pmbStructuredData = [
     }
 
     .pmb-section-heading p {
-        color: var(--cwcu-muted);
+        color: var(--cwcu-body);
         font-size: 1.05rem;
         line-height: 1.75;
     }
@@ -749,7 +756,7 @@ $pmbStructuredData = [
         padding: 1.15rem 1.35rem 1.3rem;
         font-size: 1.02rem;
         line-height: 1.8;
-        color: #1e293b;
+        color: #374151;
         background: #fff;
     }
 
@@ -797,8 +804,8 @@ $pmbStructuredData = [
 
     .pmb-public-footer {
         padding: 3.5rem 0 1.75rem;
-        background: #0F172A;
-        color: #CBD5E1;
+        background: #111827;
+        color: #E5E7EB;
         font-size: .94rem;
     }
 
@@ -830,7 +837,7 @@ $pmbStructuredData = [
     }
 
     .pmb-footer-links a {
-        color: #CBD5E1;
+        color: #D1D5DB;
         text-decoration: none;
         transition: color .18s ease, padding-left .18s ease;
     }
@@ -843,9 +850,9 @@ $pmbStructuredData = [
     .pmb-footer-bottom {
         margin-top: 2.5rem;
         padding-top: 1.25rem;
-        border-top: 1px solid rgba(148, 163, 184, .2);
+        border-top: 1px solid rgba(209, 213, 219, .18);
         font-size: .85rem;
-        color: #94A3B8;
+        color: #9CA3AF;
     }
 
     .pmb-bg-white { background: #FFFFFF; }
@@ -890,7 +897,7 @@ $pmbStructuredData = [
     }
 
     .pmb-help-card.is-gold { border-top-color: #F59E0B; }
-    .pmb-help-card.is-slate { border-top-color: #1E293B; }
+    .pmb-help-card.is-slate { border-top-color: #111827; }
 
     .pmb-guide-showcase {
         max-width: 920px;
@@ -1093,7 +1100,7 @@ $pmbStructuredData = [
     @else
         <section class="pmb-hero">
             <div class="container pmb-hero-content">
-                <span class="pmb-hero-kicker"><i class="ti ti-sparkles"></i> Penerimaan Mahasiswa Baru</span>
+                <span class="pmb-hero-kicker"><i class="ti ti-award"></i> Penerimaan Mahasiswa Baru</span>
                 <h1>Siapkan masa depan,<br>mulai dari sini.</h1>
                 <p>Jelajahi pilihan program studi Universitas (UK) Cipta Wacana dan ikuti proses pendaftaran mahasiswa baru secara online.</p>
                 <div class="pmb-hero-actions d-flex flex-wrap align-items-center gap-2 mt-4">
@@ -1110,10 +1117,10 @@ $pmbStructuredData = [
             <div class="row g-3">
                 <div class="col-12 col-sm-6 col-xl-3" data-reveal>
                     <div class="pmb-trust-item">
-                        <span class="pmb-trust-icon"><i class="ti ti-device-desktop-check"></i></span>
+                        <span class="pmb-trust-icon"><i class="ti ti-device-desktop"></i></span>
                         <div>
-                            <div class="fw-bold text-dark">Daftar 100% Online</div>
-                            <div class="small text-secondary">Praktis dari rumah tanpa antre</div>
+                            <div class="fw-bold pmb-text-heading">Daftar 100% Online</div>
+                            <div class="small pmb-text-secondary">Praktis dari rumah tanpa antre</div>
                         </div>
                     </div>
                 </div>
@@ -1121,8 +1128,8 @@ $pmbStructuredData = [
                     <div class="pmb-trust-item">
                         <span class="pmb-trust-icon"><i class="ti ti-percentage"></i></span>
                         <div>
-                            <div class="fw-bold text-dark">Bisa Diangsur</div>
-                            <div class="small text-secondary">Awal 50%, lunas saat diterima</div>
+                            <div class="fw-bold pmb-text-heading">Bisa Diangsur</div>
+                            <div class="small pmb-text-secondary">Awal 50%, lunas saat diterima</div>
                         </div>
                     </div>
                 </div>
@@ -1130,8 +1137,8 @@ $pmbStructuredData = [
                     <div class="pmb-trust-item">
                         <span class="pmb-trust-icon"><i class="ti ti-receipt"></i></span>
                         <div>
-                            <div class="fw-bold text-dark">Kwitansi Otomatis</div>
-                            <div class="small text-secondary">Bukti pembayaran tercatat rapi</div>
+                            <div class="fw-bold pmb-text-heading">Kwitansi Otomatis</div>
+                            <div class="small pmb-text-secondary">Bukti pembayaran tercatat rapi</div>
                         </div>
                     </div>
                 </div>
@@ -1139,8 +1146,8 @@ $pmbStructuredData = [
                     <div class="pmb-trust-item">
                         <span class="pmb-trust-icon"><i class="ti ti-brand-whatsapp"></i></span>
                         <div>
-                            <div class="fw-bold text-dark">Didampingi Admin</div>
-                            <div class="small text-secondary">Konsultasi cepat via WhatsApp</div>
+                            <div class="fw-bold pmb-text-heading">Didampingi Admin</div>
+                            <div class="small pmb-text-secondary">Konsultasi cepat via WhatsApp</div>
                         </div>
                     </div>
                 </div>
@@ -1157,7 +1164,7 @@ $pmbStructuredData = [
                     <div class="pmb-welcome-art p-4">
                         <img src="https://cwcu.ac.id/theme/assets/img/logo2.png" alt="Lambang Universitas (UK) Cipta Wacana">
                         <div class="d-flex flex-wrap justify-content-center gap-2 mt-3 position-relative" style="z-index: 2;">
-                            <span class="pmb-floating-pill"><i class="ti ti-clock-24"></i>Daftar Online 24/7</span>
+                            <span class="pmb-floating-pill"><i class="ti ti-clock"></i>Daftar Online 24/7</span>
                             <span class="pmb-floating-pill"><i class="ti ti-git-merge"></i>Alur Terintegrasi</span>
                             <span class="pmb-floating-pill"><i class="ti ti-headset"></i>Pendampingan PMB</span>
                         </div>
@@ -1167,10 +1174,10 @@ $pmbStructuredData = [
                     <span class="pmb-section-heading eyebrow text-start d-inline-block mb-2">SELAMAT DATANG</span>
                     <h2>Mulai perjalanan akademik Anda bersama Universitas (UK) Cipta Wacana</h2>
                     <p>Portal PMB membantu calon mahasiswa dan orang tua memantau setiap tahap dalam satu tempat: melengkapi biodata, memilih periode dan jalur yang tersedia, mengirim dokumen, hingga memantau hasil seleksi.</p>
-                    <ul class="list-unstyled d-grid gap-2 my-3 text-dark fw-semibold">
-                        <li><i class="ti ti-circle-check-filled text-danger me-2"></i>Proses pendaftaran transparan dan mudah dipantau orang tua</li>
-                        <li><i class="ti ti-circle-check-filled text-danger me-2"></i>Fleksibilitas pembayaran angsuran (awal 50%, lunas saat diterima)</li>
-                        <li><i class="ti ti-circle-check-filled text-danger me-2"></i>Kwitansi resmi diterbitkan otomatis untuk setiap transaksi</li>
+                    <ul class="list-unstyled d-grid gap-2 my-3 pmb-text-heading fw-semibold">
+                        <li><i class="ti ti-circle-check text-danger me-2"></i>Proses pendaftaran transparan dan mudah dipantau orang tua</li>
+                        <li><i class="ti ti-circle-check text-danger me-2"></i>Fleksibilitas pembayaran angsuran (awal 50%, lunas saat diterima)</li>
+                        <li><i class="ti ti-circle-check text-danger me-2"></i>Kwitansi resmi diterbitkan otomatis untuk setiap transaksi</li>
                     </ul>
                     <a class="btn btn-cwcu btn-lg rounded-pill px-4 mt-1" href="{{ $startUrl }}">Jelajahi pendaftaran <i class="ti ti-arrow-up-right ms-1"></i></a>
                 </div>
@@ -1228,9 +1235,9 @@ $pmbStructuredData = [
                                     <span class="pmb-prodi-icon"><i class="ti ti-school"></i></span>
                                     <span class="badge rounded-pill bg-danger-subtle text-danger fw-semibold px-3 py-2">{{ $program->jenjang }}</span>
                                 </div>
-                                <h3 class="h5 fw-bold mb-1 text-dark">{{ $program->nama_prodi }}</h3>
-                                <div class="small text-secondary mb-2">Kode Prodi: <code>{{ $program->kode_prodi }}</code></div>
-                                <p class="text-secondary mb-3" style="font-size: .95rem; line-height: 1.6;">Program studi jenjang {{ $program->jenjang }} dengan kurikulum terstruktur dan pendampingan akademik.</p>
+                                <h3 class="h5 fw-bold mb-1 pmb-text-heading">{{ $program->nama_prodi }}</h3>
+                                <div class="small pmb-text-meta mb-2">Kode Prodi: <code style="color:#B91C1C;">{{ $program->kode_prodi }}</code></div>
+                                <p class="pmb-text-secondary mb-3" style="font-size: .95rem; line-height: 1.6;">Program studi jenjang {{ $program->jenjang }} dengan kurikulum terstruktur dan pendampingan akademik.</p>
                                 <a class="btn btn-sm btn-outline-danger rounded-pill mt-auto align-self-start px-3 fw-semibold" href="{{ $startUrl }}">
                                     Daftar Prodi <i class="ti ti-arrow-right ms-1"></i>
                                 </a>
@@ -1254,7 +1261,7 @@ $pmbStructuredData = [
                     @endif
                 </div>
             @else
-                <div class="alert alert-light border text-center text-secondary mb-0">Daftar program studi sedang disiapkan oleh Admin PMB.</div>
+                <div class="alert alert-light border text-center pmb-text-secondary mb-0">Daftar program studi sedang disiapkan oleh Admin PMB.</div>
             @endif
         </div>
     </section>
@@ -1291,8 +1298,8 @@ $pmbStructuredData = [
                 <div class="col-12 col-md-4">
                     <article class="pmb-help-card is-slate d-flex flex-column">
                         <div class="d-flex justify-content-between align-items-center">
-                            <span class="pmb-prodi-icon" style="background:#e2e8f0;color:#0f172a;"><i class="ti ti-bell-ringing"></i></span>
-                            <span class="badge bg-secondary-subtle text-dark fw-bold">03</span>
+                            <span class="pmb-prodi-icon" style="background:#F3F4F6;color:#111827;"><i class="ti ti-bell-ringing"></i></span>
+                            <span class="badge fw-bold" style="background:#F3F4F6;color:#111827;">03</span>
                         </div>
                         <h3>Jadwal &amp; Status Seleksi</h3>
                         <p>Pantau jadwal jalur yang dibuka, jadwal ujian CBT, dan pengumuman hasil kelulusan.</p>
@@ -1321,8 +1328,8 @@ $pmbStructuredData = [
                             </div>
                         </div>
                         <div class="col-12 col-md-7 p-4 p-lg-5 d-flex flex-column justify-content-center">
-                            <h4 class="h5 fw-bold text-dark mb-3">Apa saja yang dibahas dalam panduan?</h4>
-                            <ul class="list-unstyled d-grid gap-2 mb-4 text-secondary" style="font-size: .98rem;">
+                            <h4 class="h5 fw-bold pmb-text-heading mb-3">Apa saja yang dibahas dalam panduan?</h4>
+                            <ul class="list-unstyled d-grid gap-2 mb-4 pmb-text-body" style="font-size: .98rem;">
                                 <li><i class="ti ti-check text-danger me-2 fw-bold"></i>Cara membuat akun &amp; melengkapi biodata pendaftar</li>
                                 <li><i class="ti ti-check text-danger me-2 fw-bold"></i>Cara memilih periode, jalur seleksi, &amp; program studi</li>
                                 <li><i class="ti ti-check text-danger me-2 fw-bold"></i>Ketentuan unggah berkas, cicilan 50%, &amp; cetak kwitansi</li>
@@ -1513,14 +1520,14 @@ $pmbStructuredData = [
             <div class="row g-4 g-lg-5 align-items-start">
                 <div class="col-12 col-lg-5">
                     <span class="pmb-section-heading eyebrow text-start d-inline-block mb-2">TANYA JAWAB</span>
-                    <h2 class="fw-bold mb-3" style="font-size: clamp(1.75rem, 3vw, 2.3rem); color: var(--cwcu-ink);">Pertanyaan yang Sering Diajukan</h2>
-                    <p class="text-secondary mb-4" style="font-size: 1.02rem; line-height: 1.75;">Jawaban cepat seputar pendaftaran online, pembayaran angsuran 50%, berkas, dan seleksi.</p>
+                    <h2 class="fw-bold mb-3" style="font-size: clamp(1.75rem, 3vw, 2.3rem); color: #111827;">Pertanyaan yang Sering Diajukan</h2>
+                    <p class="pmb-text-body mb-4" style="font-size: 1.02rem; line-height: 1.75;">Jawaban cepat seputar pendaftaran online, pembayaran angsuran 50%, berkas, dan seleksi.</p>
                     <div class="card border-0 shadow-sm rounded-4 p-4 bg-white">
                         <div class="d-flex align-items-center gap-3 mb-3">
-                            <span class="pmb-trust-icon"><i class="ti ti-help-circle"></i></span>
+                            <span class="pmb-trust-icon"><i class="ti ti-help"></i></span>
                             <div>
-                                <h3 class="h6 fw-bold mb-0 text-dark">Masih punya pertanyaan?</h3>
-                                <small class="text-secondary">Tim Admin PMB siap membantu Anda</small>
+                                <h3 class="h6 fw-bold mb-0 pmb-text-heading">Masih punya pertanyaan?</h3>
+                                <small class="pmb-text-secondary">Tim Admin PMB siap membantu Anda</small>
                             </div>
                         </div>
                         <a class="btn btn-success rounded-pill fw-semibold w-100" href="https://wa.me/6285947634535?text={{ urlencode('Halo Admin PMB Universitas (UK) Cipta Wacana, saya ingin bertanya mengenai pendaftaran.') }}" target="_blank" rel="noopener">

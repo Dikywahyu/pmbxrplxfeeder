@@ -3,9 +3,9 @@
 <style>
     .pmb-utility {
         min-height: 34px;
-        background: #f7f7f7;
-        color: #58666b;
-        font-size: .72rem;
+        background: #F9FAFB;
+        color: #4B5563;
+        font-size: .78rem;
     }
 
     .pmb-utility a {
@@ -42,7 +42,7 @@
     }
 
     .pmb-public-brand {
-        color: #263d43;
+        color: #111827;
         font-size: .98rem;
         font-weight: 800;
         line-height: 1.15;
@@ -51,7 +51,7 @@
     .pmb-public-brand small {
         display: block;
         margin-top: .2rem;
-        color: #77858a;
+        color: #6B7280;
         font-size: .64rem;
         font-weight: 600;
         letter-spacing: .08em;
@@ -69,8 +69,8 @@
 
     .pmb-nav-links .nav-link:hover,
     .pmb-nav-links .nav-link.active {
-        color: #C8102E;
-        background: rgba(200, 16, 46, .06);
+        color: #B91C1C;
+        background: rgba(185, 28, 28, .06);
     }
 
     .btn-cwcu {
@@ -160,7 +160,7 @@
             <div class="d-flex align-items-center gap-2 ms-auto d-lg-none">
                 <a class="btn btn-sm btn-cwcu rounded-pill px-3" href="{{ $startUrl }}">{{ auth()->check() ? 'Lanjutkan' : 'Daftar' }}</a>
                 <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#pmbPublicNavbar" aria-controls="pmbPublicNavbar" aria-expanded="false" aria-label="Buka menu navigasi">
-                    <i class="ti ti-menu-2 fs-5 text-dark"></i>
+                    <i class="ti ti-menu-2 fs-5" style="color: #111827;"></i>
                 </button>
             </div>
 
