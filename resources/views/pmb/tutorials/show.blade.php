@@ -1,8 +1,11 @@
 @extends('layouts.pmb-public')
 
-@section('title', 'Panduan ' . $tutorial['role'] . ' | PMB Universitas Cipta Wacana')
-@section('meta_description', $tutorial['subtitle'] . ' — Panduan langkah demi langkah sistem PMB XRPL Feeder.')
+@section('title', 'Panduan ' . $tutorial['role'] . ' | PMB Universitas (UK) Cipta Wacana')
+@section('meta_description', $tutorial['subtitle'] . ' — Panduan resmi pendaftaran mahasiswa baru Universitas (UK) Cipta Wacana Malang.')
 @section('canonical_url', route('tutorial.show', ['role' => $currentRole]))
+@if($currentRole !== 'calon-mahasiswa')
+    @section('meta_robots', 'noindex, nofollow')
+@endif
 
 @push('styles')
 <style>

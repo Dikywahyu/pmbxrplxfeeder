@@ -4,22 +4,22 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="theme-color" content="#d71920">
-    <title>@yield('title', 'Penerimaan Mahasiswa Baru | Universitas Cipta Wacana')</title>
-    <meta name="description" content="@yield('meta_description', 'Informasi Penerimaan Mahasiswa Baru Universitas Cipta Wacana. Lihat jalur dan jadwal pendaftaran, persyaratan, serta daftar secara online.')">
-    <meta name="robots" content="index, follow, max-image-preview:large">
+    <title>@yield('title', 'PMB Universitas (UK) Cipta Wacana Malang | Pendaftaran Mahasiswa Baru')</title>
+    <meta name="description" content="@yield('meta_description', 'Pendaftaran mahasiswa baru online Universitas (UK) Cipta Wacana Malang. Cek pilihan program studi, jalur seleksi, jadwal PMB, dan sistem pembayaran angsuran.')">
+    <meta name="robots" content="@yield('meta_robots', 'index, follow, max-image-preview:large')">
     <link rel="canonical" href="@yield('canonical_url', route('home'))">
     <link rel="shortcut icon" type="image/png" href="{{ asset('logo.png') }}">
     <meta property="og:locale" content="id_ID">
     <meta property="og:type" content="website">
-    <meta property="og:site_name" content="Universitas Cipta Wacana - PMB">
-    <meta property="og:title" content="@yield('title', 'Penerimaan Mahasiswa Baru | Universitas Cipta Wacana')">
-    <meta property="og:description" content="@yield('meta_description', 'Informasi Penerimaan Mahasiswa Baru Universitas Cipta Wacana. Lihat jalur dan jadwal pendaftaran, persyaratan, serta daftar secara online.')">
+    <meta property="og:site_name" content="Universitas (UK) Cipta Wacana - PMB">
+    <meta property="og:title" content="@yield('title', 'PMB Universitas (UK) Cipta Wacana Malang | Pendaftaran Mahasiswa Baru')">
+    <meta property="og:description" content="@yield('meta_description', 'Pendaftaran mahasiswa baru online Universitas (UK) Cipta Wacana Malang. Cek pilihan program studi, jalur seleksi, jadwal PMB, dan sistem pembayaran angsuran.')">
     <meta property="og:url" content="@yield('canonical_url', route('home'))">
-    <meta property="og:image" content="{{ asset('logo.png') }}">
-    <meta name="twitter:card" content="summary">
-    <meta name="twitter:title" content="@yield('title', 'Penerimaan Mahasiswa Baru | Universitas Cipta Wacana')">
-    <meta name="twitter:description" content="@yield('meta_description', 'Informasi Penerimaan Mahasiswa Baru Universitas Cipta Wacana. Lihat jalur dan jadwal pendaftaran, persyaratan, serta daftar secara online.')">
-    <meta name="twitter:image" content="{{ asset('logo.png') }}">
+    <meta property="og:image" content="@yield('og_image', asset('logo.png'))">
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="@yield('title', 'PMB Universitas (UK) Cipta Wacana Malang | Pendaftaran Mahasiswa Baru')">
+    <meta name="twitter:description" content="@yield('meta_description', 'Pendaftaran mahasiswa baru online Universitas (UK) Cipta Wacana Malang. Cek pilihan program studi, jalur seleksi, jadwal PMB, dan sistem pembayaran angsuran.')">
+    <meta name="twitter:image" content="@yield('og_image', asset('logo.png'))">
     @stack('meta')
     <link rel="stylesheet" href="{{ asset('dist/assets/css/styles.css') }}">
     <style>

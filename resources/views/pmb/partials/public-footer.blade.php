@@ -66,7 +66,7 @@
         <div class="row g-4">
             <div class="col-12 col-lg-5">
                 <div class="d-flex align-items-center gap-3 mb-3">
-                    <img class="pmb-footer-logo" src="{{ asset('logo.png') }}" alt="Logo Universitas (UK) Cipta Wacana">
+                    <img class="pmb-footer-logo" src="{{ asset('logo.png') }}" alt="Logo Universitas (UK) Cipta Wacana" width="52" height="52" loading="lazy">
                     <div>
                         <div class="fw-bold text-white fs-6">Universitas (UK) Cipta Wacana</div>
                         <div class="small text-warning fw-semibold">Penerimaan Mahasiswa Baru</div>

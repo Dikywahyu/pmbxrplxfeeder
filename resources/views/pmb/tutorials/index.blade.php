@@ -1,7 +1,7 @@
 @extends('layouts.pmb-public')
 
-@section('title', 'Pusat Panduan & Tutorial PMB | Universitas Cipta Wacana')
-@section('meta_description', 'Panduan langkah demi langkah penggunaan sistem PMB XRPL Feeder untuk seluruh peran pengguna, mulai dari calon mahasiswa hingga pimpinan.')
+@section('title', 'Panduan Pendaftaran PMB | Universitas (UK) Cipta Wacana')
+@section('meta_description', 'Panduan langkah demi langkah pendaftaran mahasiswa baru online di Universitas (UK) Cipta Wacana Malang untuk calon mahasiswa.')
 @section('canonical_url', route('tutorial.index'))
 
 @push('styles')

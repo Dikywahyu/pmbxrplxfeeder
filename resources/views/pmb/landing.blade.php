@@ -1,36 +1,112 @@
 ﻿@extends('layouts.pmb-public')
 
-@section('title', 'PMB Universitas (Uk) Cipta Wacana | Pendaftaran Mahasiswa Baru')
-@section('meta_description', 'Daftar kuliah di Universitas (UK) Cipta Wacana. Temukan informasi jalur dan jadwal PMB, persyaratan, program studi, serta alur pendaftaran mahasiswa baru online.')
+@section('title', 'PMB Universitas (UK) Cipta Wacana Malang | Pendaftaran Mahasiswa Baru')
+@section('meta_description', 'Pendaftaran mahasiswa baru online Universitas (UK) Cipta Wacana Malang. Cek pilihan program studi, jalur seleksi, jadwal PMB, dan sistem pembayaran angsuran.')
 @section('canonical_url', route('home'))
+
+@php
+    $faqItems = [
+        [
+            'q' => 'Bagaimana cara mendaftar mahasiswa baru secara online?',
+            'a' => 'Klik tombol Daftar / Masuk di halaman utama, lengkapi biodata diri dan keluarga, pilih periode, jalur pendaftaran, serta program studi yang diinginkan, lalu unggah berkas persyaratan dan bukti pembayaran.',
+        ],
+        [
+            'q' => 'Apakah biaya pendaftaran PMB dapat dicicil (diangsur)?',
+            'a' => 'Ya, pembayaran dapat diangsur. Pembayaran awal minimal sebesar 50% dari total biaya pendaftaran PMB, sisanya dapat dicicil bertahap selama proses seleksi berlangsung, dan pelunasan 100% wajib diselesaikan saat dinyatakan diterima.',
+        ],
+        [
+            'q' => 'Bagaimana jika saya sudah didaftarkan oleh tim Marketing?',
+            'a' => 'Minta link klaim pribadi dari petugas Marketing Anda, buka tautan tersebut, masukkan NIK Anda untuk verifikasi, lalu tautkan ke akun Anda agar seluruh data pendaftaran otomatis muncul.',
+        ],
+        [
+            'q' => 'Format file apa saja yang didukung untuk unggah berkas dan bukti transfer?',
+            'a' => 'Unggahan dokumen persyaratan mendukung format PDF, JPG, JPEG, PNG, atau WEBP (maksimal 10 MB sesuai aturan jalur). Untuk bukti transfer mendukung PDF, JPG, JPEG, atau PNG (maksimal 5 MB).',
+        ],
+        [
+            'q' => 'Apakah semua jalur wajib mengikuti ujian CBT?',
+            'a' => 'Tidak semua jalur mewajibkan CBT. Ujian CBT hanya muncul dan wajib diikuti apabila jalur pendaftaran yang Anda pilih memiliki jadwal ujian CBT aktif.',
+        ],
+        [
+            'q' => 'Bagaimana jika saya sudah transfer cicilan atau pelunasan, bagaimana proses verifikasinya?',
+            'a' => 'Pembayaran akan diverifikasi oleh petugas keuangan/BAUK. Setelah disetujui, status tagihan otomatis diperbarui dan kwitansi resmi (KW-PMB) dapat langsung diunduh atau dicetak dari akun pendaftaran.',
+        ],
+        [
+            'q' => 'Apakah orang tua dapat memantau status pembayaran dan berkas anaknya?',
+            'a' => 'Bisa. Melalui akun pendaftaran yang sama (atau dengan pendampingan petugas/marketing), seluruh riwayat cicilan, sisa tagihan, kwitansi, dan status kelengkapan berkas dapat dipantau secara langsung.',
+        ],
+        [
+            'q' => 'Bagaimana jika bukti transfer ditolak atau salah unggah?',
+            'a' => 'Pendaftar dapat langsung mengunggah ulang bukti transfer yang benar melalui portal pembayaran selama tagihan belum berstatus lunas.',
+        ],
+        [
+            'q' => 'Apakah saya bisa mengubah pilihan jalur atau program studi setelah mendaftar?',
+            'a' => 'Pilihan jalur atau program studi masih dapat diubah selama status pendaftaran masih Draft dan belum ada proses pembayaran yang diverifikasi.',
+        ],
+        [
+            'q' => 'Bagaimana cara mengetahui jalur pendaftaran mana saja yang sedang dibuka saat ini?',
+            'a' => 'Silakan buka halaman Jalur PMB di menu atas untuk melihat seluruh jalur yang sedang dibuka maupun jadwal gelombang yang akan datang beserta tanggal tutupnya.',
+        ],
+        [
+            'q' => 'Apakah wajib menggunakan akun Google saat mendaftar atau bisa memakai email biasa?',
+            'a' => 'Pendaftaran dapat menggunakan akun Google maupun email aktif yang didaftarkan melalui portal atau tautan klaim marketing.',
+        ],
+        [
+            'q' => 'Bagaimana jika saya lupa kata sandi atau kesulitan login?',
+            'a' => 'Gunakan fitur reset kata sandi pada halaman masuk, atau hubungi Admin PMB melalui WhatsApp (0889-0193-4037 / 0851-6911-0532) untuk dibantu pengecekan akun.',
+        ],
+        [
+            'q' => 'Apa langkah selanjutnya setelah dinyatakan Lulus / Diterima?',
+            'a' => 'Pastikan seluruh tagihan biaya pendaftaran sudah lunas 100% agar status dapat ditetapkan sebagai Diterima, lalu ikuti arahan daftar ulang dan pembayaran SPP semester sesuai informasi dari panitia PMB.',
+        ],
+    ];
+@endphp
 
 @push('meta')
 @php
 $pmbStructuredData = [
-'@context' => 'https://schema.org',
-'@graph' => [
-[
-'@type' => 'CollegeOrUniversity',
-'@id' => route('home').'#university',
-'name' => 'Universitas (UK) Cipta Wacana',
-'url' => route('home'),
-'logo' => asset('logo.png'),
-'description' => 'Informasi Penerimaan Mahasiswa Baru Universitas (UK) Cipta Wacana, termasuk jadwal, jalur pendaftaran, persyaratan, dan proses seleksi.',
-'sameAs' => ['https://cwcu.ac.id/'],
-],
-[
-'@type' => 'WebSite',
-'@id' => route('home').'#website',
-'url' => route('home'),
-'name' => 'PMB Universitas (UK) Cipta Wacana',
-'inLanguage' => 'id-ID',
-'publisher' => ['@id' => route('home').'#university'],
-],
-],
+    '@context' => 'https://schema.org',
+    '@graph' => [
+        [
+            '@type' => 'CollegeOrUniversity',
+            '@id' => 'https://spmb.cwcu.ac.id/#university',
+            'name' => 'Universitas (UK) Cipta Wacana',
+            'url' => 'https://spmb.cwcu.ac.id/',
+            'logo' => asset('logo.png'),
+            'description' => 'Portal Penerimaan Mahasiswa Baru (PMB) Universitas (UK) Cipta Wacana Malang untuk pendaftaran online, informasi program studi, jalur seleksi, dan pembayaran.',
+            'address' => [
+                '@type' => 'PostalAddress',
+                'streetAddress' => 'Jl. Karel Satsuit Tubun No. 28A',
+                'addressLocality' => 'Malang',
+                'addressRegion' => 'Jawa Timur',
+                'addressCountry' => 'ID',
+            ],
+            'sameAs' => ['https://cwcu.ac.id/'],
+        ],
+        [
+            '@type' => 'WebSite',
+            '@id' => 'https://spmb.cwcu.ac.id/#website',
+            'url' => 'https://spmb.cwcu.ac.id/',
+            'name' => 'PMB Universitas (UK) Cipta Wacana Malang',
+            'inLanguage' => 'id-ID',
+            'publisher' => ['@id' => 'https://spmb.cwcu.ac.id/#university'],
+        ],
+        [
+            '@type' => 'FAQPage',
+            '@id' => 'https://spmb.cwcu.ac.id/#faq',
+            'mainEntity' => collect($faqItems)->map(fn ($faq) => [
+                '@type' => 'Question',
+                'name' => $faq['q'],
+                'acceptedAnswer' => [
+                    '@type' => 'Answer',
+                    'text' => $faq['a'],
+                ],
+            ])->values()->all(),
+        ],
+    ],
 ];
 @endphp
 <script type="application/ld+json">
-{{ json_encode($pmbStructuredData, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE) }}
+{!! json_encode($pmbStructuredData, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE) !!}
 </script>
 @endpush
 
@@ -1055,6 +1131,7 @@ $pmbStructuredData = [
 <main>
     @if(($sliders ?? collect())->isNotEmpty())
         <section class="pmb-landing-carousel" aria-label="Slider Informasi PMB">
+            <h1 class="visually-hidden">Penerimaan Mahasiswa Baru Universitas (UK) Cipta Wacana Malang</h1>
             <div id="pmbLandingCarousel" class="carousel slide" data-bs-ride="carousel" data-bs-interval="5000" data-bs-wrap="true" data-bs-pause="false">
                 @if($sliders->count() > 1)
                     <div class="carousel-indicators">
@@ -1068,7 +1145,7 @@ $pmbStructuredData = [
                     @foreach($sliders as $index => $slider)
                         <div @class(['carousel-item', 'active' => $index === 0])>
                             @if($slider->link_url)<a href="{{ $slider->link_url }}" class="d-block">@endif
-                                <img src="{{ $slider->imageUrl() }}" class="pmb-slider-img" alt="{{ $slider->title ?: 'Banner PMB Universitas (UK) Cipta Wacana' }}">
+                                <img src="{{ $slider->imageUrl() }}" class="pmb-slider-img" alt="{{ $slider->title ?: 'Banner Penerimaan Mahasiswa Baru Universitas (UK) Cipta Wacana Malang' }}" @if($index === 0) fetchpriority="high" @else loading="lazy" @endif>
                             @if($slider->link_url)</a>@endif
                             @if($slider->title || $slider->subtitle)
                                 <div class="pmb-slider-caption">
@@ -1162,7 +1239,7 @@ $pmbStructuredData = [
             <div class="row align-items-center g-4 g-lg-5" data-reveal>
                 <div class="col-12 col-lg-5">
                     <div class="pmb-welcome-art p-4">
-                        <img src="https://cwcu.ac.id/theme/assets/img/logo2.png" alt="Lambang Universitas (UK) Cipta Wacana">
+                        <img src="https://cwcu.ac.id/theme/assets/img/logo2.png" alt="Lambang Universitas (UK) Cipta Wacana Malang" width="158" height="158" loading="lazy">
                         <div class="d-flex flex-wrap justify-content-center gap-2 mt-3 position-relative" style="z-index: 2;">
                             <span class="pmb-floating-pill"><i class="ti ti-clock"></i>Daftar Online 24/7</span>
                             <span class="pmb-floating-pill"><i class="ti ti-git-merge"></i>Alur Terintegrasi</span>
@@ -1498,62 +1575,6 @@ $pmbStructuredData = [
     <section class="pmb-section pmb-bg-slate pmb-section-ornament pmb-ornament-dots" id="faq">
         <span class="pmb-ornament-orb pmb-ornament-orb-2" aria-hidden="true"></span>
         <div class="container position-relative" style="z-index: 1;" data-reveal>
-            <?php
-                $faqItems = [
-                    [
-                        'q' => 'Bagaimana cara mendaftar mahasiswa baru secara online?',
-                        'a' => 'Klik tombol Daftar / Masuk di halaman utama, lengkapi biodata diri dan keluarga, pilih periode, jalur pendaftaran, serta program studi yang diinginkan, lalu unggah berkas persyaratan dan bukti pembayaran.',
-                    ],
-                    [
-                        'q' => 'Apakah biaya pendaftaran PMB dapat dicicil (diangsur)?',
-                        'a' => 'Ya, pembayaran dapat diangsur. Pembayaran awal minimal sebesar 50% dari total biaya pendaftaran PMB, sisanya dapat dicicil bertahap selama proses seleksi berlangsung, dan pelunasan 100% wajib diselesaikan saat dinyatakan diterima.',
-                    ],
-                    [
-                        'q' => 'Bagaimana jika saya sudah didaftarkan oleh tim Marketing?',
-                        'a' => 'Minta link klaim pribadi dari petugas Marketing Anda, buka tautan tersebut, masukkan NIK Anda untuk verifikasi, lalu tautkan ke akun Anda agar seluruh data pendaftaran otomatis muncul.',
-                    ],
-                    [
-                        'q' => 'Format file apa saja yang didukung untuk unggah berkas dan bukti transfer?',
-                        'a' => 'Unggahan dokumen persyaratan mendukung format PDF, JPG, JPEG, PNG, atau WEBP (maksimal 10 MB sesuai aturan jalur). Untuk bukti transfer mendukung PDF, JPG, JPEG, atau PNG (maksimal 5 MB).',
-                    ],
-                    [
-                        'q' => 'Apakah semua jalur wajib mengikuti ujian CBT?',
-                        'a' => 'Tidak semua jalur mewajibkan CBT. Ujian CBT hanya muncul dan wajib diikuti apabila jalur pendaftaran yang Anda pilih memiliki jadwal ujian CBT aktif.',
-                    ],
-                    [
-                        'q' => 'Bagaimana jika saya sudah transfer cicilan atau pelunasan, bagaimana proses verifikasinya?',
-                        'a' => 'Pembayaran akan diverifikasi oleh petugas keuangan/BAUK. Setelah disetujui, status tagihan otomatis diperbarui dan kwitansi resmi (KW-PMB) dapat langsung diunduh atau dicetak dari akun pendaftaran.',
-                    ],
-                    [
-                        'q' => 'Apakah orang tua dapat memantau status pembayaran dan berkas anaknya?',
-                        'a' => 'Bisa. Melalui akun pendaftaran yang sama (atau dengan pendampingan petugas/marketing), seluruh riwayat cicilan, sisa tagihan, kwitansi, dan status kelengkapan berkas dapat dipantau secara langsung.',
-                    ],
-                    [
-                        'q' => 'Bagaimana jika bukti transfer ditolak atau salah unggah?',
-                        'a' => 'Pendaftar dapat langsung mengunggah ulang bukti transfer yang benar melalui portal pembayaran selama tagihan belum berstatus lunas.',
-                    ],
-                    [
-                        'q' => 'Apakah saya bisa mengubah pilihan jalur atau program studi setelah mendaftar?',
-                        'a' => 'Pilihan jalur atau program studi masih dapat diubah selama status pendaftaran masih Draft dan belum ada proses pembayaran yang diverifikasi.',
-                    ],
-                    [
-                        'q' => 'Bagaimana cara mengetahui jalur pendaftaran mana saja yang sedang dibuka saat ini?',
-                        'a' => 'Silakan buka halaman Jalur PMB di menu atas untuk melihat seluruh jalur yang sedang dibuka maupun jadwal gelombang yang akan datang beserta tanggal tutupnya.',
-                    ],
-                    [
-                        'q' => 'Apakah wajib menggunakan akun Google saat mendaftar atau bisa memakai email biasa?',
-                        'a' => 'Pendaftaran dapat menggunakan akun Google maupun email aktif yang didaftarkan melalui portal atau tautan klaim marketing.',
-                    ],
-                    [
-                        'q' => 'Bagaimana jika saya lupa kata sandi atau kesulitan login?',
-                        'a' => 'Gunakan fitur reset kata sandi pada halaman masuk, atau hubungi Admin PMB melalui WhatsApp (0889-0193-4037 / 0851-6911-0532) untuk dibantu pengecekan akun.',
-                    ],
-                    [
-                        'q' => 'Apa langkah selanjutnya setelah dinyatakan Lulus / Diterima?',
-                        'a' => 'Pastikan seluruh tagihan biaya pendaftaran sudah lunas 100% agar status dapat ditetapkan sebagai Diterima, lalu ikuti arahan daftar ulang dan pembayaran SPP semester sesuai informasi dari panitia PMB.',
-                    ],
-                ];
-            ?>
             <div class="row g-4 g-lg-5 align-items-start">
                 <div class="col-12 col-lg-5">
                     <span class="pmb-section-heading eyebrow text-start d-inline-block mb-2">TANYA JAWAB</span>

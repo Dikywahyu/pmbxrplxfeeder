@@ -1,2 +1,23 @@
 User-agent: *
-Disallow:
+Allow: /
+Allow: /informasi-jalur-pmb
+Allow: /tutorial/calon-mahasiswa
+
+Disallow: /admin/
+Disallow: /pmb/
+Disallow: /apps/
+Disallow: /auth/
+Disallow: /login
+Disallow: /register
+Disallow: /password/
+Disallow: /api/
+Disallow: /tutorial/admin-pmb
+Disallow: /tutorial/super-admin
+Disallow: /tutorial/marketing-pmb
+Disallow: /tutorial/petugas-pendaftaran
+Disallow: /tutorial/verifikator-berkas
+Disallow: /tutorial/petugas-keuangan
+Disallow: /tutorial/pengelola-cbt
+Disallow: /tutorial/pimpinan-pmb
+
+Sitemap: https://spmb.cwcu.ac.id/sitemap.xml
