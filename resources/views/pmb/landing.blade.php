@@ -1237,7 +1237,7 @@ $pmbStructuredData = [
                                 </div>
                                 <h3 class="h5 fw-bold mb-1 pmb-text-heading">{{ $program->nama_prodi }}</h3>
                                 <div class="small pmb-text-meta mb-2">Kode Prodi: <code style="color:#B91C1C;">{{ $program->kode_prodi }}</code></div>
-                                <p class="pmb-text-secondary mb-3" style="font-size: .95rem; line-height: 1.6;">Program studi jenjang {{ $program->jenjang }} dengan kurikulum terstruktur dan pendampingan akademik.</p>
+                                <p class="pmb-text-secondary mb-3" style="font-size: .95rem; line-height: 1.6;">Program studi jenjang {{ $program->jenjang }} {{ $program->nama_prodi }}</p>
                                 <a class="btn btn-sm btn-outline-danger rounded-pill mt-auto align-self-start px-3 fw-semibold" href="{{ $startUrl }}">
                                     Daftar Prodi <i class="ti ti-arrow-right ms-1"></i>
                                 </a>
