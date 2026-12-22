@@ -44,18 +44,7 @@
 
 @section('content')
 @php($startUrl = auth()->check() ? route('pmb.index') : route('login'))
-<header class="admissions-nav">
-    <div class="container d-flex align-items-center justify-content-between gap-3">
-        <a class="d-flex align-items-center gap-2 text-decoration-none" href="{{ route('home') }}">
-            <img class="admissions-logo" src="{{ asset('logo.png') }}" alt="Logo Universitas Cipta Wacana">
-            <span class="admissions-title">Universitas Cipta Wacana<small>INFORMASI PENERIMAAN MAHASISWA BARU</small></span>
-        </a>
-        <div class="d-flex align-items-center gap-2">
-            <a class="btn btn-outline-secondary rounded-pill px-3" href="{{ route('tutorial.index') }}"><i class="ti ti-book me-1"></i>Tutorial</a>
-            <a class="btn btn-danger rounded-pill px-3" href="{{ $startUrl }}">{{ auth()->check() ? 'Pendaftaran saya' : 'Masuk / Daftar' }}</a>
-        </div>
-    </div>
-</header>
+@include('pmb.partials.public-header')
 <section class="admissions-hero">
     <div class="container">
         <a href="{{ route('home') }}" class="small text-white text-decoration-none"><i class="ti ti-arrow-left me-1"></i>Beranda</a>

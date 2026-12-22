@@ -218,10 +218,36 @@ $pmbStructuredData = [
 
     .pmb-landing-carousel .pmb-slider-img {
         width: 100%;
-        height: clamp(220px, 38vw, 520px);
+        height: auto;
+        max-height: 540px;
         object-fit: cover;
         object-position: center;
         display: block;
+    }
+
+    @media (max-width: 991.98px) {
+        .pmb-landing-carousel .pmb-slider-img {
+            height: auto;
+            max-height: none;
+            object-fit: contain;
+        }
+
+        .pmb-landing-carousel .carousel-control-prev,
+        .pmb-landing-carousel .carousel-control-next {
+            width: 32px;
+            height: 32px;
+            margin: 0 .4rem;
+        }
+
+        .pmb-landing-carousel .carousel-control-prev-icon,
+        .pmb-landing-carousel .carousel-control-next-icon {
+            width: 1rem;
+            height: 1rem;
+        }
+
+        .pmb-landing-carousel .carousel-indicators {
+            margin-bottom: .35rem;
+        }
     }
 
     .pmb-landing-carousel .pmb-slider-caption {
