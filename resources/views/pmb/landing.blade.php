@@ -1129,7 +1129,7 @@ $pmbStructuredData = [
                         <span class="pmb-trust-icon"><i class="ti ti-percentage"></i></span>
                         <div>
                             <div class="fw-bold pmb-text-heading">Bisa Diangsur</div>
-                            <div class="small pmb-text-secondary">Awal 50%, lunas saat diterima</div>
+                            <div class="small pmb-text-secondary">Lunas saat diterima</div>
                         </div>
                     </div>
                 </div>
@@ -1176,7 +1176,7 @@ $pmbStructuredData = [
                     <p>Portal PMB membantu calon mahasiswa dan orang tua memantau setiap tahap dalam satu tempat: melengkapi biodata, memilih periode dan jalur yang tersedia, mengirim dokumen, hingga memantau hasil seleksi.</p>
                     <ul class="list-unstyled d-grid gap-2 my-3 pmb-text-heading fw-semibold">
                         <li><i class="ti ti-circle-check text-danger me-2"></i>Proses pendaftaran transparan dan mudah dipantau orang tua</li>
-                        <li><i class="ti ti-circle-check text-danger me-2"></i>Fleksibilitas pembayaran angsuran (awal 50%, lunas saat diterima)</li>
+                        <li><i class="ti ti-circle-check text-danger me-2"></i>Fleksibilitas pembayaran angsuran</li>
                         <li><i class="ti ti-circle-check text-danger me-2"></i>Kwitansi resmi diterbitkan otomatis untuk setiap transaksi</li>
                     </ul>
                     <a class="btn btn-cwcu btn-lg rounded-pill px-4 mt-1" href="{{ $startUrl }}">Jelajahi pendaftaran <i class="ti ti-arrow-up-right ms-1"></i></a>
@@ -1521,7 +1521,7 @@ $pmbStructuredData = [
                 <div class="col-12 col-lg-5">
                     <span class="pmb-section-heading eyebrow text-start d-inline-block mb-2">TANYA JAWAB</span>
                     <h2 class="fw-bold mb-3" style="font-size: clamp(1.75rem, 3vw, 2.3rem); color: #111827;">Pertanyaan yang Sering Diajukan</h2>
-                    <p class="pmb-text-body mb-4" style="font-size: 1.02rem; line-height: 1.75;">Jawaban cepat seputar pendaftaran online, pembayaran angsuran 50%, berkas, dan seleksi.</p>
+                    <p class="pmb-text-body mb-4" style="font-size: 1.02rem; line-height: 1.75;">Jawaban cepat seputar pendaftaran online, pembayaran angsuran, berkas, dan seleksi.</p>
                     <div class="card border-0 shadow-sm rounded-4 p-4 bg-white">
                         <div class="d-flex align-items-center gap-3 mb-3">
                             <span class="pmb-trust-icon"><i class="ti ti-help"></i></span>
