@@ -252,10 +252,12 @@ $colorMap = [
     <div class="container">
         <div class="d-flex flex-wrap align-items-center justify-content-between gap-3 mb-4">
             <div>
-                <h2 class="h4 fw-bold mb-1">Pilih Peran Pengguna</h2>
+                <h2 class="h4 fw-bold mb-1">{{ auth()->check() ? 'Pilih Peran Pengguna' : 'Panduan Calon Mahasiswa' }}</h2>
                 <p class="text-muted small mb-0">Klik kartu di bawah untuk membaca panduan detail langkah demi langkah.</p>
             </div>
-            <input type="text" id="roleSearch" class="role-search" placeholder="Cari nama role atau topik...">
+            @auth
+                <input type="text" id="roleSearch" class="role-search" placeholder="Cari nama role atau topik...">
+            @endauth
         </div>
 
         <div class="row g-4" id="roleGrid">
@@ -277,6 +279,7 @@ $colorMap = [
             @endforeach
         </div>
 
+        @auth
         <div class="mt-5">
             <h3 class="h5 fw-bold mb-3"><i class="ti ti-table me-2 text-danger"></i>Matriks Akses Cepat per Role</h3>
             <div class="table-responsive quick-table shadow-sm">
@@ -316,6 +319,7 @@ $colorMap = [
                 </table>
             </div>
         </div>
+        @endauth
     </div>
 </main>
 
@@ -328,7 +332,7 @@ $colorMap = [
 
 @push('scripts')
 <script>
-    document.getElementById('roleSearch').addEventListener('input', function(e) {
+    document.getElementById('roleSearch')?.addEventListener('input', function(e) {
         const query = e.target.value.toLowerCase().trim();
         const items = document.querySelectorAll('.role-item');
         items.forEach(item => {

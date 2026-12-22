@@ -39,14 +39,15 @@ $pmbStructuredData = [
     :root {
         --cwcu-red: #d71920;
         --cwcu-deep: #8d1118;
-        --cwcu-ink: #203d48;
-        --cwcu-muted: #6d7b80;
+        --cwcu-ink: #0f172a;
+        --cwcu-muted: #334155;
         --cwcu-soft: #fff7f6;
     }
 
     body {
         color: var(--cwcu-ink);
         background: #fff;
+        font-size: 1rem;
     }
 
     .pmb-utility {
@@ -339,43 +340,151 @@ $pmbStructuredData = [
         height: 158px;
         object-fit: contain;
         filter: drop-shadow(0 14px 18px rgba(99, 21, 23, .12));
+        animation: pmbFloat 6s ease-in-out infinite;
     }
 
     .pmb-welcome-copy h2 {
         color: var(--cwcu-ink);
-        font-size: clamp(1.8rem, 3vw, 2.6rem);
+        font-size: clamp(1.85rem, 3vw, 2.6rem);
         font-weight: 820;
         letter-spacing: -.035em;
     }
 
     .pmb-welcome-copy p {
         color: var(--cwcu-muted);
-        line-height: 1.8;
+        font-size: 1.06rem;
+        line-height: 1.82;
     }
 
     .pmb-section-heading {
-        max-width: 720px;
-        margin: 0 auto 2rem;
+        max-width: 740px;
+        margin: 0 auto 2.2rem;
         text-align: center;
     }
 
     .pmb-section-heading .eyebrow {
+        display: inline-block;
+        padding: .3rem .85rem;
+        border-radius: 999px;
+        background: #fff0ee;
         color: var(--cwcu-red);
-        font-size: .72rem;
+        font-size: .78rem;
         font-weight: 800;
-        letter-spacing: .16em;
+        letter-spacing: .12em;
     }
 
     .pmb-section-heading h2 {
-        margin: .45rem 0 .6rem;
+        margin: .6rem 0 .65rem;
         color: var(--cwcu-ink);
-        font-size: clamp(1.75rem, 3vw, 2.4rem);
+        font-size: clamp(1.8rem, 3vw, 2.45rem);
         font-weight: 820;
         letter-spacing: -.03em;
     }
 
     .pmb-section-heading p {
         color: var(--cwcu-muted);
+        font-size: 1.05rem;
+        line-height: 1.75;
+    }
+
+    .pmb-section-ornament {
+        position: relative;
+        overflow: hidden;
+    }
+
+    .pmb-ornament-orb {
+        position: absolute;
+        border-radius: 50%;
+        pointer-events: none;
+        z-index: 0;
+        animation: pmbFloat 8s ease-in-out infinite;
+    }
+
+    .pmb-ornament-orb-1 {
+        width: 320px;
+        height: 320px;
+        top: -90px;
+        right: -110px;
+        background: radial-gradient(circle, rgba(215, 25, 32, .08), transparent 70%);
+    }
+
+    .pmb-ornament-orb-2 {
+        width: 260px;
+        height: 260px;
+        bottom: -80px;
+        left: -90px;
+        background: radial-gradient(circle, rgba(245, 158, 11, .1), transparent 70%);
+        animation-delay: -3s;
+    }
+
+    .pmb-ornament-dots {
+        background-color: #fffbfa;
+        background-image: radial-gradient(rgba(215, 25, 32, .09) 1.25px, transparent 1.25px);
+        background-size: 24px 24px;
+    }
+
+    .pmb-trust-strip {
+        margin-top: 1.5rem;
+        position: relative;
+        z-index: 2;
+    }
+
+    .pmb-trust-item {
+        display: flex;
+        align-items: center;
+        gap: .9rem;
+        height: 100%;
+        padding: 1.05rem 1.15rem;
+        border: 1px solid #f1e3e1;
+        border-radius: 1rem;
+        background: #fff;
+        box-shadow: 0 10px 26px rgba(15, 23, 42, .05);
+        transition: transform .2s ease, box-shadow .2s ease;
+    }
+
+    .pmb-trust-item:hover {
+        transform: translateY(-3px);
+        box-shadow: 0 14px 30px rgba(215, 25, 32, .1);
+    }
+
+    .pmb-trust-icon {
+        display: grid;
+        width: 46px;
+        height: 46px;
+        flex: 0 0 46px;
+        place-items: center;
+        border-radius: .85rem;
+        background: linear-gradient(135deg, #fff0ee, #ffe0dc);
+        color: var(--cwcu-red);
+        font-size: 1.35rem;
+    }
+
+    @keyframes pmbFloat {
+        0%, 100% { transform: translateY(0); }
+        50% { transform: translateY(-8px); }
+    }
+
+    .pmb-reveal {
+        opacity: 0;
+        transform: translateY(18px);
+        transition: opacity .55s ease, transform .55s ease;
+    }
+
+    .pmb-reveal.is-visible {
+        opacity: 1;
+        transform: translateY(0);
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+        .pmb-welcome-art img,
+        .pmb-ornament-orb {
+            animation: none;
+        }
+        .pmb-reveal {
+            opacity: 1;
+            transform: none;
+            transition: none;
+        }
     }
 
     .pmb-program-section {
@@ -533,15 +642,16 @@ $pmbStructuredData = [
     }
 
     .pmb-flow-step h3 {
-        font-size: .94rem;
+        font-size: 1.04rem;
         font-weight: 750;
+        color: var(--cwcu-ink);
     }
 
     .pmb-flow-step p {
         margin: 0;
         color: var(--cwcu-muted);
-        font-size: .8rem;
-        line-height: 1.65;
+        font-size: .95rem;
+        line-height: 1.7;
     }
 
     .pmb-flow-caption {
@@ -554,30 +664,38 @@ $pmbStructuredData = [
     }
 
     .pmb-help-card {
-        padding: 1.35rem;
+        padding: 1.5rem;
+        transition: transform .2s ease, box-shadow .2s ease;
+    }
+
+    .pmb-help-card:hover {
+        transform: translateY(-3px);
+        box-shadow: 0 14px 30px rgba(15, 23, 42, .08);
     }
 
     .pmb-help-card .icon {
         color: var(--cwcu-red);
-        font-size: 1.5rem;
+        font-size: 1.65rem;
     }
 
     .pmb-help-card h3 {
-        margin-top: .7rem;
-        font-size: 1rem;
+        margin-top: .75rem;
+        font-size: 1.12rem;
         font-weight: 750;
+        color: var(--cwcu-ink);
     }
 
     .pmb-help-card p {
         color: var(--cwcu-muted);
-        font-size: .87rem;
+        font-size: .97rem;
+        line-height: 1.7;
     }
 
     .pmb-prodi-card {
         display: flex;
         flex-direction: column;
         height: 100%;
-        padding: 1.25rem;
+        padding: 1.4rem;
         border: 1px solid #f0e4e2;
         border-radius: 1rem;
         background: #fff;
@@ -586,32 +704,36 @@ $pmbStructuredData = [
     }
 
     .pmb-prodi-card:hover {
-        transform: translateY(-3px);
+        transform: translateY(-4px);
         border-color: #e4b4b0;
         box-shadow: 0 14px 28px rgba(115, 33, 31, .11);
     }
 
     .pmb-prodi-icon {
         display: grid;
-        width: 44px;
-        height: 44px;
+        width: 46px;
+        height: 46px;
         place-items: center;
         border-radius: .85rem;
         background: #fff0ee;
         color: var(--cwcu-red);
-        font-size: 1.3rem;
+        font-size: 1.35rem;
     }
 
     .pmb-faq-accordion .accordion-item {
-        border: 1px solid #eee4e2;
-        border-radius: .9rem !important;
+        border: 1px solid #e6d8d6;
+        border-radius: 1rem !important;
         overflow: hidden;
-        margin-bottom: .75rem;
+        margin-bottom: .9rem;
         background: #fff;
+        box-shadow: 0 6px 18px rgba(15, 23, 42, .04);
     }
 
     .pmb-faq-accordion .accordion-button {
+        font-size: 1.06rem;
         font-weight: 700;
+        line-height: 1.5;
+        padding: 1.15rem 1.35rem;
         color: var(--cwcu-ink);
         background: #fff;
         box-shadow: none;
@@ -619,7 +741,15 @@ $pmbStructuredData = [
 
     .pmb-faq-accordion .accordion-button:not(.collapsed) {
         color: var(--cwcu-red);
-        background: #fff7f6;
+        background: #fff5f4;
+    }
+
+    .pmb-faq-accordion .accordion-body {
+        padding: 1.15rem 1.35rem 1.3rem;
+        font-size: 1.02rem;
+        line-height: 1.8;
+        color: #1e293b;
+        background: #fff;
     }
 
     .pmb-cta {
@@ -816,9 +946,54 @@ $pmbStructuredData = [
         </section>
     @endif
 
-    <section class="pmb-section pmb-welcome" id="tentang">
+    <section class="pmb-trust-strip pb-2">
         <div class="container">
-            <div class="row align-items-center g-4 g-lg-5">
+            <div class="row g-3">
+                <div class="col-12 col-sm-6 col-xl-3" data-reveal>
+                    <div class="pmb-trust-item">
+                        <span class="pmb-trust-icon"><i class="ti ti-device-desktop-check"></i></span>
+                        <div>
+                            <div class="fw-bold text-dark">Daftar 100% Online</div>
+                            <div class="small text-secondary">Praktis dari rumah tanpa antre</div>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-12 col-sm-6 col-xl-3" data-reveal>
+                    <div class="pmb-trust-item">
+                        <span class="pmb-trust-icon"><i class="ti ti-percentage"></i></span>
+                        <div>
+                            <div class="fw-bold text-dark">Bisa Diangsur</div>
+                            <div class="small text-secondary">Awal 50%, lunas saat diterima</div>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-12 col-sm-6 col-xl-3" data-reveal>
+                    <div class="pmb-trust-item">
+                        <span class="pmb-trust-icon"><i class="ti ti-receipt"></i></span>
+                        <div>
+                            <div class="fw-bold text-dark">Kwitansi Otomatis</div>
+                            <div class="small text-secondary">Bukti pembayaran tercatat rapi</div>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-12 col-sm-6 col-xl-3" data-reveal>
+                    <div class="pmb-trust-item">
+                        <span class="pmb-trust-icon"><i class="ti ti-brand-whatsapp"></i></span>
+                        <div>
+                            <div class="fw-bold text-dark">Didampingi Admin</div>
+                            <div class="small text-secondary">Konsultasi cepat via WhatsApp</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section class="pmb-section pmb-welcome pmb-section-ornament" id="tentang">
+        <span class="pmb-ornament-orb pmb-ornament-orb-1" aria-hidden="true"></span>
+        <span class="pmb-ornament-orb pmb-ornament-orb-2" aria-hidden="true"></span>
+        <div class="container position-relative" style="z-index: 1;">
+            <div class="row align-items-center g-4 g-lg-5" data-reveal>
                 <div class="col-12 col-lg-5">
                     <div class="pmb-welcome-art"><img src="https://cwcu.ac.id/theme/assets/img/logo2.png" alt="Lambang Universitas (UK) Cipta Wacana"></div>
                 </div>
@@ -865,8 +1040,9 @@ $pmbStructuredData = [
         </div>
     </section>
 
-    <section class="pmb-section pt-2" id="prodi">
-        <div class="container">
+    <section class="pmb-section pmb-section-ornament pmb-ornament-dots" id="prodi">
+        <span class="pmb-ornament-orb pmb-ornament-orb-1" aria-hidden="true"></span>
+        <div class="container position-relative" style="z-index: 1;" data-reveal>
             <div class="pmb-section-heading">
                 <span class="eyebrow">PROGRAM STUDI</span>
                 <h2>Katalog Program Studi</h2>
@@ -929,10 +1105,10 @@ $pmbStructuredData = [
         <div class="container">
             <div class="pmb-section-heading">
                 <span class="eyebrow">PANDUAN &amp; TUTORIAL</span>
-                <h2>Petunjuk Penggunaan Berdasarkan Peran</h2>
-                <p>Panduan langkah demi langkah menjalankan sistem PMB untuk masing-masing peran pengguna.</p>
+                <h2>{{ auth()->check() ? 'Petunjuk Penggunaan Berdasarkan Peran' : 'Panduan Pendaftaran Calon Mahasiswa' }}</h2>
+                <p>{{ auth()->check() ? 'Panduan langkah demi langkah menjalankan sistem PMB untuk masing-masing peran pengguna.' : 'Panduan lengkap langkah demi langkah pendaftaran online untuk calon mahasiswa baru.' }}</p>
             </div>
-            <div class="row g-3">
+            <div class="row g-3 @guest justify-content-center @endguest">
                 <div class="col-12 col-md-6 col-lg-4">
                     <a href="{{ route('tutorial.show', ['role' => 'calon-mahasiswa']) }}" class="text-decoration-none text-dark">
                         <div class="card h-100 border shadow-sm rounded-3 p-3">
@@ -948,6 +1124,7 @@ $pmbStructuredData = [
                         </div>
                     </a>
                 </div>
+                @auth
                 <div class="col-12 col-md-6 col-lg-4">
                     <a href="{{ route('tutorial.show', ['role' => 'marketing-pmb']) }}" class="text-decoration-none text-dark">
                         <div class="card h-100 border shadow-sm rounded-3 p-3">
@@ -1068,17 +1245,19 @@ $pmbStructuredData = [
                         </div>
                     </a>
                 </div>
+                @endauth
             </div>
             <div class="text-center mt-4">
-                <a href="{{ route('tutorial.index') }}" class="btn btn-outline-danger rounded-pill px-4 py-2 fw-semibold">
-                    <i class="ti ti-layout-grid me-1"></i> Buka Halaman Pusat Panduan Lengkap
+                <a href="{{ auth()->check() ? route('tutorial.index') : route('tutorial.show', ['role' => 'calon-mahasiswa']) }}" class="btn btn-outline-danger rounded-pill px-4 py-2 fw-semibold">
+                    <i class="ti ti-layout-grid me-1"></i> {{ auth()->check() ? 'Buka Halaman Pusat Panduan Lengkap' : 'Buka Panduan Calon Mahasiswa' }}
                 </a>
             </div>
         </div>
     </section>
 
-    <section class="pb-5" id="faq">
-        <div class="container">
+    <section class="pmb-section pmb-section-ornament pmb-ornament-dots" id="faq">
+        <span class="pmb-ornament-orb pmb-ornament-orb-2" aria-hidden="true"></span>
+        <div class="container position-relative" style="z-index: 1;" data-reveal>
             <div class="pmb-section-heading">
                 <span class="eyebrow">TANYA JAWAB</span>
                 <h2>Pertanyaan yang Sering Diajukan (FAQ)</h2>
@@ -1117,7 +1296,7 @@ $pmbStructuredData = [
                             </button>
                         </h3>
                         <div id="pmbFaqCollapse{{ $idx }}" class="accordion-collapse collapse {{ $idx === 0 ? 'show' : '' }}" aria-labelledby="pmbFaqHeading{{ $idx }}" data-bs-parent="#pmbFaqAccordion">
-                            <div class="accordion-body text-muted small lh-lg">
+                            <div class="accordion-body">
                                 {{ $faq['a'] }}
                             </div>
                         </div>
@@ -1149,6 +1328,24 @@ $pmbStructuredData = [
 @push('scripts')
 <script>
     document.addEventListener('DOMContentLoaded', () => {
+        const revealItems = document.querySelectorAll('[data-reveal]');
+        if (revealItems.length) {
+            revealItems.forEach((el) => el.classList.add('pmb-reveal'));
+            if ('IntersectionObserver' in window) {
+                const observer = new IntersectionObserver((entries) => {
+                    entries.forEach((entry) => {
+                        if (entry.isIntersecting) {
+                            entry.target.classList.add('is-visible');
+                            observer.unobserve(entry.target);
+                        }
+                    });
+                }, { threshold: 0.12 });
+                revealItems.forEach((el) => observer.observe(el));
+            } else {
+                revealItems.forEach((el) => el.classList.add('is-visible'));
+            }
+        }
+
         const carouselEl = document.getElementById('pmbLandingCarousel');
         const progressBar = document.getElementById('pmbSliderProgressBar');
         if (!carouselEl || !progressBar || !window.bootstrap?.Carousel) return;

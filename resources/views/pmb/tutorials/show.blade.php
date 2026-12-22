@@ -311,6 +311,7 @@
                 <button class="btn btn-outline-light rounded-pill px-3 btn-print" onclick="window.print()">
                     <i class="ti ti-printer me-1"></i>Cetak / PDF
                 </button>
+                @auth
                 <div class="dropdown">
                     <button class="btn btn-light dropdown-toggle rounded-pill fw-semibold px-4 py-2" type="button" id="roleSwitchBtn" data-bs-toggle="dropdown" aria-expanded="false">
                         <i class="ti ti-switch-horizontal me-1"></i> Ganti Role
@@ -329,6 +330,7 @@
                         @endforeach
                     </ul>
                 </div>
+                @endauth
             </div>
         </div>
     </div>

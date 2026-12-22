@@ -11,7 +11,7 @@ class PmbTutorialController extends Controller
      */
     public function index()
     {
-        $tutorials = config('tutorials', []);
+        $tutorials = $this->availableTutorials();
 
         return view('pmb.tutorials.index', compact('tutorials'));
     }
@@ -21,7 +21,7 @@ class PmbTutorialController extends Controller
      */
     public function show(string $role)
     {
-        $tutorials = config('tutorials', []);
+        $tutorials = $this->availableTutorials();
         $cleanRole = str_replace(['manual-', '.html'], '', $role);
 
         if (!isset($tutorials[$cleanRole])) {
@@ -36,6 +36,8 @@ class PmbTutorialController extends Controller
 
             if ($matchedKey) {
                 $cleanRole = $matchedKey;
+            } elseif (! auth()->check() && isset($tutorials['calon-mahasiswa'])) {
+                return redirect()->route('tutorial.show', ['role' => 'calon-mahasiswa']);
             } else {
                 return redirect()->route('tutorial.index')
                     ->with('warning', 'Panduan untuk peran tersebut tidak ditemukan.');
@@ -49,5 +51,18 @@ class PmbTutorialController extends Controller
             'tutorials' => $tutorials,
             'currentRole' => $cleanRole,
         ]);
+    }
+
+    private function availableTutorials(): array
+    {
+        $all = config('tutorials', []);
+
+        if (auth()->check()) {
+            return $all;
+        }
+
+        return isset($all['calon-mahasiswa'])
+            ? ['calon-mahasiswa' => $all['calon-mahasiswa']]
+            : [];
     }
 }
