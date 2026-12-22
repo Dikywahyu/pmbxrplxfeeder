@@ -698,20 +698,20 @@ $pmbStructuredData = [
                 @endif
             </div>
         </section>
-    @endif
-
-    <section class="pmb-hero">
-        <div class="container pmb-hero-content">
-            <span class="pmb-hero-kicker"><i class="ti ti-sparkles"></i> Penerimaan Mahasiswa Baru</span>
-            <h1>Siapkan masa depan,<br>mulai dari sini.</h1>
-            <p>Jelajahi pilihan program studi Universitas (UK) Cipta Wacana dan ikuti proses pendaftaran mahasiswa baru secara online.</p>
-            <div class="pmb-hero-actions d-flex flex-wrap align-items-center gap-2 mt-4">
-                <a class="btn btn-light btn-lg fw-semibold rounded-pill px-4" href="{{ $startUrl }}"><i class="ti ti-arrow-right me-1"></i>{{ auth()->check() ? 'Buka pendaftaran' : 'Daftar sekarang' }}</a>
-                <a class="btn btn-outline-light btn-lg rounded-pill px-4" href="#alur">Lihat alur PMB</a>
+    @else
+        <section class="pmb-hero">
+            <div class="container pmb-hero-content">
+                <span class="pmb-hero-kicker"><i class="ti ti-sparkles"></i> Penerimaan Mahasiswa Baru</span>
+                <h1>Siapkan masa depan,<br>mulai dari sini.</h1>
+                <p>Jelajahi pilihan program studi Universitas (UK) Cipta Wacana dan ikuti proses pendaftaran mahasiswa baru secara online.</p>
+                <div class="pmb-hero-actions d-flex flex-wrap align-items-center gap-2 mt-4">
+                    <a class="btn btn-light btn-lg fw-semibold rounded-pill px-4" href="{{ $startUrl }}"><i class="ti ti-arrow-right me-1"></i>{{ auth()->check() ? 'Buka pendaftaran' : 'Daftar sekarang' }}</a>
+                    <a class="btn btn-outline-light btn-lg rounded-pill px-4" href="#alur">Lihat alur PMB</a>
+                </div>
             </div>
-        </div>
-        <div class="pmb-hero-mark" aria-hidden="true"><img src="{{ asset('logo.png') }}" alt=""></div>
-    </section>
+            <div class="pmb-hero-mark" aria-hidden="true"><img src="{{ asset('logo.png') }}" alt=""></div>
+        </section>
+    @endif
 
     <section class="pmb-section pmb-welcome" id="tentang">
         <div class="container">

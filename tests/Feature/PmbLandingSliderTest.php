@@ -43,14 +43,20 @@ class PmbLandingSliderTest extends TestCase
         $this->get(route('home'))
             ->assertOk()
             ->assertSee('Banner PMB 2026')
-            ->assertSee($slider->imageUrl());
+            ->assertSee($slider->imageUrl())
+            ->assertDontSee('Siapkan masa depan');
+
+        $this->get($slider->imageUrl())->assertOk();
 
         $this->actingAs($admin)
             ->patchJson(route('admin.pmb.sliders.status', $slider->id), ['is_active' => false])
             ->assertOk();
 
         $this->assertFalse($slider->fresh()->is_active);
-        $this->get(route('home'))->assertOk()->assertDontSee('Banner PMB 2026');
+        $this->get(route('home'))
+            ->assertOk()
+            ->assertDontSee('Banner PMB 2026')
+            ->assertSee('Siapkan masa depan');
 
         $oldPath = $slider->image_path;
         $this->actingAs($admin)->putJson(route('admin.pmb.sliders.update', $slider->id), [

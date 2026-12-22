@@ -20,6 +20,6 @@ class LandingSlider extends Model
 
     public function imageUrl(): string
     {
-        return asset('storage/'.$this->image_path);
+        return route('pmb.sliders.image', $this->id);
     }
 }

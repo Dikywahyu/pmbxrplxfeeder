@@ -253,6 +253,16 @@ Route::get('/informasi-jalur-pmb', function () {
     return view('pmb.admissions', compact('openAdmissionSchedules', 'upcomingAdmissionSchedules'));
 })->name('pmb.admissions');
 
+Route::get('/pmb/sliders/{sliderId}/image', function (int $sliderId) {
+    $slider = \App\Models\Pmb\LandingSlider::findOrFail($sliderId);
+    abort_unless(
+        $slider->image_path && \Illuminate\Support\Facades\Storage::disk('public')->exists($slider->image_path),
+        404
+    );
+
+    return \Illuminate\Support\Facades\Storage::disk('public')->response($slider->image_path);
+})->name('pmb.sliders.image');
+
 Route::get('/', function () {
     $sliders = \Illuminate\Support\Facades\Schema::hasTable('pmb_landing_sliders')
         ? \App\Models\Pmb\LandingSlider::where('is_active', true)
