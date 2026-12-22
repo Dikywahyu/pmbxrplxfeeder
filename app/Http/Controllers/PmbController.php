@@ -884,8 +884,8 @@ class PmbController extends Controller
 
             $filteredRegistrations = (clone $filteredRegistrationsQuery)
                 ->with(['payments.installments'])
-                ->get(['id', 'prodi_1_id', 'status']);
-            $registrationsByProdi = $filteredRegistrations->groupBy('prodi_1_id');
+                ->get(['id', 'prodi_id_1', 'status']);
+            $registrationsByProdi = $filteredRegistrations->groupBy('prodi_id_1');
 
             $programStats = StudyProgram::orderBy('nama_prodi')->get()->map(function (StudyProgram $program) use ($registrationsByProdi) {
                 $items = $registrationsByProdi->get($program->id, collect());
