@@ -834,7 +834,7 @@ $pmbStructuredData = [
     }
 
     .cwcu-book-float-tag.is-bottom {
-        bottom: 10px;
+        bottom: -15px;
         left: -14px;
         animation-delay: -3s;
     }
