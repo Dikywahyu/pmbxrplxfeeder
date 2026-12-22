@@ -1459,10 +1459,7 @@ $pmbStructuredData = [
                                             <div class="small text-uppercase fw-bold mb-1" style="color: #B91C1C; letter-spacing: .08em; font-size: .68rem;">User Manual Resmi</div>
                                             <div class="h5 fw-bold mb-1" style="color: var(--cwcu-ink); line-height: 1.2;">Buku Panduan PMB</div>
                                             <div class="small mb-3" style="color: var(--cwcu-secondary); font-size: .8rem;">Universitas (UK) Cipta Wacana</div>
-                                            <div class="mt-auto pt-2 border-top d-flex align-items-center gap-1" style="border-color: #E5E7EB !important; font-size: .7rem; color: var(--cwcu-meta); font-weight: 600;">
-                                                <i class="ti ti-file-text text-danger"></i>
-                                                <span>Edisi Resmi • Program Sarjana (S1)</span>
-                                            </div>
+                                            
                                         </div>
                                     </div>
                                     <div class="cwcu-book-tags">
