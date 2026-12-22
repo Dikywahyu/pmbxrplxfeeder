@@ -883,14 +883,23 @@ class PmbController extends Controller
                 ->pluck('total', 'status');
 
             $filteredRegistrations = (clone $filteredRegistrationsQuery)
-                ->with(['payments.installments'])
-                ->get(['id', 'prodi_id_1', 'status']);
+                ->with(['path:id,nama_jalur', 'payments.installments'])
+                ->get(['id', 'path_id', 'prodi_id_1', 'status']);
             $registrationsByProdi = $filteredRegistrations->groupBy('prodi_id_1');
 
             $programStats = StudyProgram::orderBy('nama_prodi')->get()->map(function (StudyProgram $program) use ($registrationsByProdi) {
                 $items = $registrationsByProdi->get($program->id, collect());
                 $verifiedRevenue = (float) $items->sum(fn ($reg) => $reg->payments->sum(fn ($payment) => $payment->paidAmount()));
                 $totalBilled = (float) $items->sum(fn ($reg) => $reg->payments->sum('nominal_tagihan'));
+                $pathBreakdown = $items->groupBy(fn ($reg) => $reg->path?->nama_jalur ?: 'Tanpa Jalur')
+                    ->map(fn ($pathItems, $pathName) => [
+                        'nama_jalur' => $pathName,
+                        'total' => $pathItems->count(),
+                        'lulus_diterima' => $pathItems->whereIn('status', ['lulus', 'diterima'])->count(),
+                    ])
+                    ->sortByDesc('total')
+                    ->values()
+                    ->all();
 
                 return [
                     'id' => $program->id,
@@ -903,6 +912,7 @@ class PmbController extends Controller
                     'diterima' => $items->where('status', 'diterima')->count(),
                     'total_terverifikasi' => $verifiedRevenue,
                     'total_tagihan' => $totalBilled,
+                    'path_breakdown' => $pathBreakdown,
                 ];
             })->sortByDesc('total_pendaftar')->values();
 
@@ -917,6 +927,17 @@ class PmbController extends Controller
             $pathsCount = PmbPath::count();
             $candidateProfilesCount = Candidate::count();
             $candidateProfilesWithoutRegistrationCount = Candidate::whereDoesntHave('registrations')->count();
+
+            $chartLabels = $programStats->map(fn ($item) => $item['nama_prodi'].' ('.$item['jenjang'].')')->values()->all();
+            $chartRegistrations = $programStats->pluck('total_pendaftar')->values()->all();
+            $chartAccepted = $programStats->pluck('lulus_diterima')->values()->all();
+            $chartRevenue = $programStats->pluck('total_terverifikasi')->values()->all();
+            if (! $periodId && ! $pathId) {
+                $chartLabels[] = 'Baru Isi Data Diri (Belum Pilih Prodi & Jalur)';
+                $chartRegistrations[] = $candidateProfilesWithoutRegistrationCount;
+                $chartAccepted[] = 0;
+                $chartRevenue[] = 0;
+            }
 
             return response()->json([
                 'html' => view('admin.pmb.sections.overview', compact(
@@ -939,10 +960,10 @@ class PmbController extends Controller
                     ],
                 ],
                 'programChart' => [
-                    'labels' => $programStats->map(fn ($item) => $item['nama_prodi'].' ('.$item['jenjang'].')')->values()->all(),
-                    'registrations' => $programStats->pluck('total_pendaftar')->values()->all(),
-                    'accepted' => $programStats->pluck('lulus_diterima')->values()->all(),
-                    'revenue' => $programStats->pluck('total_terverifikasi')->values()->all(),
+                    'labels' => $chartLabels,
+                    'registrations' => $chartRegistrations,
+                    'accepted' => $chartAccepted,
+                    'revenue' => $chartRevenue,
                 ],
             ]);
         }

@@ -140,6 +140,8 @@
 @php($totalProdiRegistrations = collect($programStats ?? [])->sum('total_pendaftar'))
 @php($totalProdiAccepted = collect($programStats ?? [])->sum('lulus_diterima'))
 @php($totalProdiRevenue = collect($programStats ?? [])->sum('total_terverifikasi'))
+@php($unregisteredCount = (int) ($candidateProfilesWithoutRegistrationCount ?? 0))
+@php($grandTotalWithUnregistered = $totalProdiRegistrations + ((!empty($periodId) || !empty($pathId)) ? 0 : $unregisteredCount))
 
 <div class="row g-4 mb-4">
     <div class="col-12 col-xl-5">
@@ -196,6 +198,7 @@
                     <tr>
                         <th class="ps-4">Program Studi</th>
                         <th class="text-center">Jenjang</th>
+                        <th>Detail Per Jalur</th>
                         <th class="text-end">Total Pendaftar</th>
                         <th class="text-end">Lulus / Diterima</th>
                         <th style="min-width: 170px;">Porsi Perolehan</th>
@@ -204,13 +207,29 @@
                 </thead>
                 <tbody>
                     @forelse($programStats ?? [] as $prodi)
-                        @php($sharePct = $totalProdiRegistrations > 0 ? round(($prodi['total_pendaftar'] / $totalProdiRegistrations) * 100, 1) : 0)
+                        @php($sharePct = $grandTotalWithUnregistered > 0 ? round(($prodi['total_pendaftar'] / $grandTotalWithUnregistered) * 100, 1) : 0)
                         <tr>
                             <td class="ps-4">
                                 <div class="fw-semibold text-dark">{{ $prodi['nama_prodi'] }}</div>
                                 <small class="text-muted">Kode: {{ $prodi['kode_prodi'] }} @if(!$prodi['is_active']) <span class="badge bg-secondary-subtle text-secondary ms-1">Nonaktif</span> @endif</small>
                             </td>
                             <td class="text-center"><span class="badge bg-primary-subtle text-primary">{{ $prodi['jenjang'] }}</span></td>
+                            <td>
+                                @if(!empty($prodi['path_breakdown']))
+                                    <div class="d-flex flex-wrap gap-1">
+                                        @foreach($prodi['path_breakdown'] as $pathStat)
+                                            <span class="badge bg-light text-dark border fw-normal">
+                                                <strong>{{ $pathStat['nama_jalur'] }}:</strong> {{ $pathStat['total'] }}
+                                                @if($pathStat['lulus_diterima'] > 0)
+                                                    <span class="text-success fw-semibold">(Lulus: {{ $pathStat['lulus_diterima'] }})</span>
+                                                @endif
+                                            </span>
+                                        @endforeach
+                                    </div>
+                                @else
+                                    <span class="small text-muted">Belum ada pendaftar</span>
+                                @endif
+                            </td>
                             <td class="text-end fw-bold">{{ number_format($prodi['total_pendaftar'], 0, ',', '.') }}</td>
                             <td class="text-end">
                                 <span class="badge bg-success-subtle text-success fw-semibold">{{ number_format($prodi['lulus_diterima'], 0, ',', '.') }}</span>
@@ -227,15 +246,42 @@
                         </tr>
                     @empty
                         <tr>
-                            <td colspan="6" class="text-center text-muted py-4">Belum ada data program studi.</td>
+                            <td colspan="7" class="text-center text-muted py-4">Belum ada data program studi.</td>
                         </tr>
                     @endforelse
+                    @php($unregSharePct = (!empty($periodId) || !empty($pathId) || $grandTotalWithUnregistered === 0) ? 0 : round(($unregisteredCount / $grandTotalWithUnregistered) * 100, 1))
+                    <tr class="table-warning">
+                        <td class="ps-4">
+                            <div class="fw-semibold text-dark">Baru Isi Data Diri (Belum Pilih Prodi &amp; Jalur)</div>
+                            <small class="text-muted">
+                                Calon mahasiswa sudah mengisi biodata, belum memilih periode/jalur/prodi.
+                                <a href="{{ route('admin.pmb.section', ['section' => 'registrations']) }}" class="text-decoration-underline ms-1">Lihat daftar</a>
+                            </small>
+                        </td>
+                        <td class="text-center"><span class="badge bg-warning-subtle text-warning-emphasis">-</span></td>
+                        <td><span class="small text-muted">Belum memilih jalur</span></td>
+                        <td class="text-end fw-bold">{{ number_format($unregisteredCount, 0, ',', '.') }}</td>
+                        <td class="text-end"><span class="badge bg-secondary-subtle text-secondary">0</span></td>
+                        <td>
+                            @if(!empty($periodId) || !empty($pathId))
+                                <span class="small text-muted">Global (non-filter)</span>
+                            @else
+                                <div class="d-flex align-items-center gap-2">
+                                    <div class="progress flex-grow-1" style="height: 8px;">
+                                        <div class="progress-bar bg-warning" role="progressbar" style="width: {{ $unregSharePct }}%;" aria-valuenow="{{ $unregSharePct }}" aria-valuemin="0" aria-valuemax="100"></div>
+                                    </div>
+                                    <span class="small text-muted fw-semibold" style="min-width: 42px;">{{ $unregSharePct }}%</span>
+                                </div>
+                            @endif
+                        </td>
+                        <td class="text-end pe-4 text-muted">Rp 0</td>
+                    </tr>
                 </tbody>
                 @if(collect($programStats ?? [])->isNotEmpty())
                 <tfoot class="table-light fw-bold">
                     <tr>
-                        <td class="ps-4" colspan="2">Total Keseluruhan</td>
-                        <td class="text-end">{{ number_format($totalProdiRegistrations, 0, ',', '.') }}</td>
+                        <td class="ps-4" colspan="3">Total Keseluruhan @if(empty($periodId) && empty($pathId)) (Termasuk Belum Pilih Prodi) @endif</td>
+                        <td class="text-end">{{ number_format($grandTotalWithUnregistered, 0, ',', '.') }}</td>
                         <td class="text-end text-success">{{ number_format($totalProdiAccepted, 0, ',', '.') }}</td>
                         <td>100%</td>
                         <td class="text-end pe-4 text-success">Rp {{ number_format($totalProdiRevenue, 0, ',', '.') }}</td>
