@@ -469,38 +469,135 @@ $pmbStructuredData = [
         50% { transform: translateY(-6px); }
     }
 
-    /* Deep Crimson/Maroon Section: Alur Penerimaan (5 Full-Width Step Cards) */
+    /* Deep Crimson/Maroon Section: Alur Penerimaan (Stepper Track + 5 Cards) */
+    .cwcu-alur-spotlight {
+        position: absolute;
+        left: 50%;
+        top: 52%;
+        transform: translate(-50%, -50%);
+        width: 780px;
+        height: 420px;
+        background: radial-gradient(ellipse, rgba(220, 38, 38, .28), transparent 70%);
+        pointer-events: none;
+        z-index: 0;
+    }
+
+    .cwcu-alur-cta {
+        display: inline-flex;
+        align-items: center;
+        gap: .45rem;
+        padding: .65rem 1.25rem;
+        border-radius: .75rem;
+        background: rgba(255, 255, 255, .1);
+        border: 1px solid rgba(255, 255, 255, .25);
+        color: #FFFFFF;
+        font-weight: 600;
+        text-decoration: none;
+        backdrop-filter: blur(6px);
+        transition: background .2s ease, color .2s ease, border-color .2s ease;
+    }
+
+    .cwcu-alur-cta:hover {
+        background: #FFFFFF;
+        color: #7F1D1D;
+        border-color: #FFFFFF;
+    }
+
+    .cwcu-alur-cta i {
+        transition: transform .18s ease;
+    }
+
+    .cwcu-alur-cta:hover i {
+        transform: translateX(4px);
+    }
+
+    .cwcu-alur-wrap {
+        position: relative;
+        margin-top: 2.5rem;
+    }
+
+    .cwcu-alur-track {
+        display: none;
+    }
+
+    @media (min-width: 992px) {
+        .cwcu-alur-track {
+            display: block;
+            position: relative;
+            height: 3px;
+            margin: 0 9% 1.65rem;
+            background: rgba(255, 255, 255, .18);
+            border-radius: 999px;
+            overflow: hidden;
+        }
+
+        .cwcu-alur-track-fill {
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, #FBBF24 0%, #FDE68A 65%, rgba(253, 230, 138, .35) 100%);
+            transform: scaleX(0);
+            transform-origin: left center;
+            transition: transform 1s cubic-bezier(0.23, 1, 0.32, 1);
+        }
+
+        .cwcu-alur-wrap.is-visible .cwcu-alur-track-fill {
+            transform: scaleX(1);
+        }
+    }
+
     .cwcu-alur-grid {
         position: relative;
         display: grid;
         grid-template-columns: repeat(5, minmax(0, 1fr));
-        gap: 1.25rem;
-        margin-top: 2.25rem;
+        gap: 1.15rem;
+    }
+
+    .cwcu-alur-node {
+        display: none;
+    }
+
+    @media (min-width: 992px) {
+        .cwcu-alur-node {
+            position: absolute;
+            top: -35px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 14px;
+            height: 14px;
+            border-radius: 50%;
+            background: #FBBF24;
+            border: 3px solid #6B1115;
+            box-shadow: 0 0 0 3px rgba(251, 191, 36, .35);
+            display: block;
+        }
     }
 
     .cwcu-alur-card {
         position: relative;
+        display: flex;
+        flex-direction: column;
+        height: 100%;
         border-radius: 1rem;
-        padding: 1.5rem 1.25rem;
-        background: rgba(255, 255, 255, .1);
-        border: 1px solid rgba(255, 255, 255, .16);
+        padding: 1.35rem;
+        background: rgba(255, 255, 255, .08);
+        border: 1px solid rgba(255, 255, 255, .15);
         backdrop-filter: blur(6px);
         transition: transform .2s ease-out, border-color .2s ease-out, background .2s ease-out;
     }
 
     .cwcu-alur-card:hover {
         transform: translateY(-4px);
-        background: rgba(255, 255, 255, .15);
-        border-color: rgba(253, 224, 71, .65);
+        background: rgba(255, 255, 255, .13);
+        border-color: rgba(252, 211, 77, .45);
     }
 
     .cwcu-alur-num {
         font-family: 'Outfit', sans-serif;
-        font-size: 2rem;
+        font-size: 1.85rem;
         font-weight: 800;
         line-height: 1;
-        color: #FDE68A;
-        margin-bottom: .9rem;
+        color: #FCD34D;
+        margin-bottom: 1rem;
         display: flex;
         align-items: center;
         justify-content: space-between;
@@ -512,37 +609,37 @@ $pmbStructuredData = [
         border-radius: .65rem;
         display: grid;
         place-items: center;
-        background: rgba(255, 255, 255, .14);
-        color: #FFFFFF;
+        background: rgba(251, 191, 36, .15);
+        border: 1px solid rgba(252, 211, 77, .24);
+        color: #FDE68A;
         font-size: 1.15rem;
     }
 
-    .cwcu-alur-arrow {
-        display: none;
-    }
-
-    @media (min-width: 992px) {
-        .cwcu-alur-arrow {
-            position: absolute;
-            top: 50%;
-            right: -16px;
-            transform: translateY(-50%);
-            display: grid;
-            place-items: center;
-            width: 24px;
-            height: 24px;
-            border-radius: 50%;
-            background: rgba(255, 255, 255, .18);
-            color: #FDE68A;
-            font-size: .85rem;
-            z-index: 2;
+    @media (min-width: 576px) and (max-width: 991.98px) {
+        .cwcu-alur-grid {
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 1rem;
         }
     }
 
-    @media (max-width: 991.98px) {
+    @media (max-width: 575.98px) {
         .cwcu-alur-grid {
             grid-template-columns: 1fr;
-            gap: .9rem;
+            gap: .95rem;
+            padding-left: 1.35rem;
+            border-left: 2px solid rgba(251, 191, 36, .45);
+        }
+
+        .cwcu-alur-node {
+            display: block;
+            position: absolute;
+            left: calc(-1.35rem - 7px);
+            top: 1.35rem;
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+            background: #FBBF24;
+            border: 2px solid #6B1115;
         }
     }
 
@@ -659,37 +756,105 @@ $pmbStructuredData = [
     .cwcu-guide-left {
         position: relative;
         overflow: hidden;
-        background: linear-gradient(135deg, #7F1D1D 0%, #9E1B1F 55%, #C81E25 100%);
+        background: linear-gradient(135deg, #7F1D1D 0%, #9E1B1F 55%, #B91C1C 100%);
         color: #FFFFFF;
-        padding: 2.75rem 2.25rem;
+        padding: 3rem 2rem;
         height: 100%;
         display: flex;
         align-items: center;
         justify-content: center;
     }
 
-    .cwcu-book-mockup {
+    .cwcu-book-stage {
         position: relative;
-        z-index: 2;
-        width: 100%;
-        max-width: 260px;
-        border-radius: .9rem;
-        padding: 1.75rem 1.5rem;
-        background: #FFFFFF;
-        color: var(--cwcu-ink);
-        border: 1px solid rgba(255, 255, 255, .9);
-        border-left: 8px solid #7F1D1D;
-        box-shadow: 14px 18px 34px rgba(27, 11, 13, .32);
-        animation: cwcuFloat 7s ease-in-out infinite;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: 1rem;
     }
 
-    .cwcu-book-mockup::before {
+    .cwcu-book-3d {
+        position: relative;
+        z-index: 2;
+        width: 220px;
+        aspect-ratio: 3 / 4;
+        display: flex;
+        flex-direction: column;
+        border-radius: 4px 16px 16px 4px;
+        overflow: hidden;
+        background: #FFFFFF;
+        color: var(--cwcu-ink);
+        box-shadow: 6px 6px 0 rgba(255, 255, 255, .24), 14px 18px 34px rgba(27, 11, 13, .35);
+        transform: rotate(-2deg);
+        transition: transform .3s ease;
+    }
+
+    .cwcu-book-3d:hover {
+        transform: rotate(0deg) translateY(-4px);
+    }
+
+    .cwcu-book-spine {
         position: absolute;
-        inset: 10px -10px -10px 10px;
-        border-radius: .9rem;
-        background: rgba(255, 255, 255, .18);
-        z-index: -1;
-        content: '';
+        left: 0;
+        top: 0;
+        bottom: 0;
+        width: 14px;
+        background: linear-gradient(90deg, #5C0F13, #7F1D1D 70%, #4C0B10);
+        box-shadow: inset -2px 0 4px rgba(0, 0, 0, .25);
+        z-index: 2;
+    }
+
+    .cwcu-book-cover {
+        position: relative;
+        display: flex;
+        flex-direction: column;
+        height: 100%;
+        padding: 1.35rem 1.25rem 1.15rem 1.85rem;
+    }
+
+    .cwcu-book-float-tag {
+        position: absolute;
+        z-index: 3;
+        display: inline-flex;
+        align-items: center;
+        gap: .35rem;
+        padding: .35rem .75rem;
+        border-radius: 999px;
+        background: #FFFFFF;
+        color: var(--cwcu-ink);
+        font-size: .74rem;
+        font-weight: 700;
+        box-shadow: 0 8px 18px rgba(27, 11, 13, .22);
+        animation: cwcuFloat 6s ease-in-out infinite;
+    }
+
+    .cwcu-book-float-tag.is-top {
+        top: 8px;
+        right: -14px;
+    }
+
+    .cwcu-book-float-tag.is-bottom {
+        bottom: 10px;
+        left: -14px;
+        animation-delay: -3s;
+    }
+
+    .cwcu-svg-ornament {
+        position: absolute;
+        pointer-events: none;
+        z-index: 0;
+    }
+
+    .cwcu-shape-float {
+        animation: cwcuFloat 7.5s ease-in-out infinite;
+    }
+
+    .cwcu-diag-drift {
+        position: absolute;
+        inset: 0;
+        background: repeating-linear-gradient(135deg, transparent 0 44px, rgba(255, 255, 255, .05) 45px 46px);
+        pointer-events: none;
+        z-index: 0;
     }
 
     /* FAQ Section */
@@ -790,10 +955,12 @@ $pmbStructuredData = [
 
     @media (prefers-reduced-motion: reduce) {
         .cwcu-bento-badge,
-        .cwcu-book-mockup {
+        .cwcu-book-float-tag,
+        .cwcu-shape-float {
             animation: none !important;
         }
-        .cwcu-reveal {
+        .cwcu-reveal,
+        .cwcu-alur-track-fill {
             transition: none !important;
             opacity: 1 !important;
             transform: none !important;
@@ -925,9 +1092,20 @@ $pmbStructuredData = [
         </div>
     </section>
 
-    <!-- Tentang Kami: Bento Layered Composition -->
+    <!-- Tentang Kami: Bento Layered Composition + Geometric Ornaments -->
     <section class="cwcu-sec cwcu-sec-white" id="tentang">
-        <div class="cwcu-ornament-dots" style="bottom: 20px; left: 20px;" aria-hidden="true"></div>
+        <div class="cwcu-ornament-dots" style="bottom: 24px; left: 24px;" aria-hidden="true"></div>
+        <svg class="cwcu-svg-ornament" width="420" height="420" viewBox="0 0 420 420" fill="none" style="top: -80px; right: -80px;" aria-hidden="true">
+            <circle cx="210" cy="210" r="190" stroke="#FEE2E2" stroke-width="2"/>
+            <circle cx="210" cy="210" r="145" stroke="#FCA5A5" stroke-width="1.5" stroke-dasharray="8 8"/>
+            <circle cx="210" cy="210" r="100" stroke="#FDE68A" stroke-width="1.5"/>
+        </svg>
+        <svg class="cwcu-svg-ornament cwcu-shape-float" width="24" height="24" viewBox="0 0 24 24" fill="none" style="top: 48px; left: 8%;" aria-hidden="true">
+            <rect x="12" y="2" width="14" height="14" rx="2" transform="rotate(45 12 2)" stroke="#B91C1C" stroke-opacity=".35" stroke-width="2"/>
+        </svg>
+        <svg class="cwcu-svg-ornament cwcu-shape-float" width="20" height="20" viewBox="0 0 20 20" fill="none" style="bottom: 56px; right: 44%; animation-delay: -3s;" aria-hidden="true">
+            <path d="M10 2V18M2 10H18" stroke="#F59E0B" stroke-opacity=".55" stroke-width="2.5" stroke-linecap="round"/>
+        </svg>
         <div class="container position-relative" style="z-index: 1;">
             <div class="row align-items-center g-4 g-lg-5" data-reveal>
                 <div class="col-12 col-lg-6">
@@ -943,6 +1121,7 @@ $pmbStructuredData = [
                 </div>
                 <div class="col-12 col-lg-6">
                     <div class="cwcu-bento-frame">
+                        <div class="cwcu-diag-drift" aria-hidden="true"></div>
                         <div class="cwcu-ornament-dots cwcu-ornament-dots-amber" style="width:140px;height:140px;top:-20px;right:-20px;" aria-hidden="true"></div>
                         <div class="cwcu-logo-circle mb-3 position-relative">
                             <img src="https://cwcu.ac.id/theme/assets/img/logo2.png" alt="Lambang Universitas (UK) Cipta Wacana Malang" width="136" height="136" loading="lazy">
@@ -951,7 +1130,7 @@ $pmbStructuredData = [
                         <div class="small mb-4 position-relative" style="color: rgba(255, 255, 255, .85);">Kampus Inovatif &amp; Terakreditasi di Kota Malang</div>
                         <div class="d-flex flex-wrap justify-content-center gap-2 position-relative">
                             <span class="cwcu-bento-badge"><i class="ti ti-map-pin text-danger"></i>Lokasi Malang</span>
-                            <span class="cwcu-bento-badge delay-1"><i class="ti ti-school text-danger"></i>Program Sarjana &amp; Vokasi</span>
+                            <span class="cwcu-bento-badge delay-1"><i class="ti ti-school text-danger"></i>Program Sarjana (S1)</span>
                             <span class="cwcu-bento-badge delay-2"><i class="ti ti-clock text-danger"></i>Pendaftaran 100% Online</span>
                         </div>
                     </div>
@@ -960,41 +1139,48 @@ $pmbStructuredData = [
         </div>
     </section>
 
-    <!-- Alur Penerimaan Mahasiswa Baru: Deep Crimson/Maroon Section -->
+    <!-- Alur Penerimaan Mahasiswa Baru: Deep Crimson/Maroon Section + Progress Track -->
     <section class="cwcu-sec cwcu-sec-maroon" id="alur">
+        <div class="cwcu-alur-spotlight" aria-hidden="true"></div>
+        <div class="cwcu-diag-drift" aria-hidden="true"></div>
         <div class="cwcu-ornament-dots cwcu-ornament-dots-amber" style="top: 24px; right: 24px;" aria-hidden="true"></div>
+        <svg class="cwcu-svg-ornament" width="280" height="280" viewBox="0 0 280 280" fill="none" style="bottom: -90px; left: -90px;" aria-hidden="true">
+            <circle cx="140" cy="140" r="125" stroke="rgba(255,255,255,.12)" stroke-width="2"/>
+            <circle cx="140" cy="140" r="85" stroke="rgba(253,230,138,.18)" stroke-width="1.5" stroke-dasharray="6 6"/>
+        </svg>
         <div class="container position-relative" style="z-index: 1;">
-            <div class="row align-items-end mb-4" data-reveal>
-                <div class="col-12 col-lg-8">
+            <div class="d-flex flex-column flex-md-row align-items-md-end justify-content-between gap-4 mb-5" data-reveal>
+                <div style="max-width: 680px;">
                     <span class="cwcu-eyebrow cwcu-eyebrow-dark">Langkah Pendaftaran</span>
                     <h2 class="cwcu-h2 text-white mb-2">Alur penerimaan mahasiswa baru</h2>
-                    <p class="mb-0" style="color: rgba(255, 255, 255, .9); font-size: 1.04rem; line-height: 1.7;">Ikuti lima tahapan terstruktur dari awal hingga hasil seleksi. Ujian CBT hanya berlaku untuk jalur yang mewajibkannya.</p>
+                    <p class="mb-0" style="color: rgba(255, 255, 255, .85); font-size: 1.04rem; line-height: 1.7;">Ikuti lima tahapan terstruktur dari awal hingga hasil seleksi. Ujian CBT hanya berlaku untuk jalur yang mewajibkannya.</p>
                 </div>
-                <div class="col-12 col-lg-4 text-lg-end mt-3 mt-lg-0">
-                    <a href="{{ route('pmb.admissions') }}" class="btn btn-outline-light rounded-3 px-4 fw-semibold">Cek jalur dibuka <i class="ti ti-arrow-right ms-1"></i></a>
+                <div class="flex-shrink-0">
+                    <a href="{{ route('pmb.admissions') }}" class="cwcu-alur-cta">Cek jalur dibuka <i class="ti ti-arrow-right"></i></a>
                 </div>
             </div>
 
-            <div class="cwcu-alur-grid">
-                @foreach([
-                    ['01', 'Masuk atau klaim akun', 'Masuk ke portal. Jika didaftarkan marketing, klaim pendaftaran dengan NIK dan tautan yang dibagikan.', 'ti-user'],
-                    ['02', 'Lengkapi biodata', 'Isi data diri, alamat domisili, dan informasi keluarga atau wali dengan benar.', 'ti-file-description'],
-                    ['03', 'Pilih jalur & prodi', 'Pilih periode aktif, jalur pendaftaran yang dibuka, dan program studi pilihan Anda.', 'ti-school'],
-                    ['04', 'Berkas & pembayaran', 'Unggah dokumen persyaratan dan bukti transfer (awal min. 50%) untuk diverifikasi.', 'ti-credit-card'],
-                    ['05', 'Ikuti proses seleksi', 'Pantau status verifikasi, ikuti ujian CBT bila diwajibkan, dan lihat hasil seleksi.', 'ti-award'],
-                ] as $stepIdx => [$num, $title, $desc, $icon])
-                    <div class="cwcu-alur-card" data-reveal data-stagger="{{ $stepIdx * 70 }}">
-                        @if($stepIdx < 4)
-                            <span class="cwcu-alur-arrow" aria-hidden="true"><i class="ti ti-chevron-right"></i></span>
-                        @endif
-                        <div class="cwcu-alur-num tabular-nums">
-                            <span>{{ $num }}</span>
-                            <span class="cwcu-alur-icon"><i class="ti {{ $icon }}" aria-hidden="true"></i></span>
+            <div class="cwcu-alur-wrap" data-stepper>
+                <div class="cwcu-alur-track" aria-hidden="true"><div class="cwcu-alur-track-fill"></div></div>
+                <div class="cwcu-alur-grid">
+                    @foreach([
+                        ['01', 'Masuk atau klaim akun', 'Masuk ke portal. Jika didaftarkan marketing, klaim pendaftaran dengan NIK dan tautan yang dibagikan.', 'ti-user'],
+                        ['02', 'Lengkapi biodata', 'Isi data diri, alamat domisili, dan informasi keluarga atau wali dengan benar.', 'ti-file-description'],
+                        ['03', 'Pilih jalur & prodi', 'Pilih periode aktif, jalur pendaftaran yang dibuka, dan program studi pilihan Anda.', 'ti-school'],
+                        ['04', 'Berkas & pembayaran', 'Unggah dokumen persyaratan dan bukti transfer (awal min. 50%) untuk diverifikasi.', 'ti-credit-card'],
+                        ['05', 'Ikuti proses seleksi', 'Pantau status verifikasi, ikuti ujian CBT bila diwajibkan, dan lihat hasil seleksi.', 'ti-award'],
+                    ] as $stepIdx => [$num, $title, $desc, $icon])
+                        <div class="cwcu-alur-card" data-reveal data-stagger="{{ $stepIdx * 70 }}">
+                            <span class="cwcu-alur-node" aria-hidden="true"></span>
+                            <div class="cwcu-alur-num tabular-nums">
+                                <span>{{ $num }}</span>
+                                <span class="cwcu-alur-icon"><i class="ti {{ $icon }}" aria-hidden="true"></i></span>
+                            </div>
+                            <h3 class="h6 fw-bold text-white mb-2">{{ $title }}</h3>
+                            <p class="mb-0 small" style="color: rgba(255, 255, 255, .78); line-height: 1.65;">{{ $desc }}</p>
                         </div>
-                        <h3 class="h6 fw-bold text-white mb-2">{{ $title }}</h3>
-                        <p class="mb-0 small" style="color: rgba(255, 255, 255, .86); line-height: 1.65;">{{ $desc }}</p>
-                    </div>
-                @endforeach
+                    @endforeach
+                </div>
             </div>
         </div>
     </section>
@@ -1002,6 +1188,13 @@ $pmbStructuredData = [
     <!-- Katalog Program Studi -->
     <section class="cwcu-sec cwcu-sec-warm" id="prodi">
         <div class="cwcu-ornament-dots" style="top: 30px; right: 30px;" aria-hidden="true"></div>
+        <svg class="cwcu-svg-ornament" width="320" height="320" viewBox="0 0 320 320" fill="none" style="bottom: -110px; left: -110px;" aria-hidden="true">
+            <circle cx="160" cy="160" r="145" stroke="#FCA5A5" stroke-opacity=".45" stroke-width="2" stroke-dasharray="10 8"/>
+            <circle cx="160" cy="160" r="105" stroke="#FDE68A" stroke-opacity=".7" stroke-width="2"/>
+        </svg>
+        <svg class="cwcu-svg-ornament cwcu-shape-float" width="22" height="22" viewBox="0 0 22 22" fill="none" style="top: 72px; left: 4%; animation-delay: -2s;" aria-hidden="true">
+            <path d="M11 2V20M2 11H20" stroke="#B91C1C" stroke-opacity=".32" stroke-width="2.5" stroke-linecap="round"/>
+        </svg>
         <div class="container position-relative" style="z-index: 1;">
             <div class="mb-4" data-reveal>
                 <span class="cwcu-eyebrow">Program Studi</span>
@@ -1053,7 +1246,11 @@ $pmbStructuredData = [
 
     <!-- Informasi Penting dalam 1 Portal: 3 Interactive Feature Cards -->
     <section class="cwcu-sec cwcu-sec-white">
-        <div class="container">
+        <svg class="cwcu-svg-ornament" width="280" height="280" viewBox="0 0 280 280" fill="none" style="top: -90px; right: -90px;" aria-hidden="true">
+            <circle cx="140" cy="140" r="120" stroke="#FEE2E2" stroke-width="2"/>
+            <circle cx="140" cy="140" r="80" stroke="#FCA5A5" stroke-opacity=".55" stroke-width="1.5" stroke-dasharray="6 6"/>
+        </svg>
+        <div class="container position-relative" style="z-index: 1;">
             <div class="mb-4" data-reveal>
                 <span class="cwcu-eyebrow">Layanan PMB</span>
                 <h2 class="cwcu-h2 mb-2" style="color: var(--cwcu-ink);">Informasi penting dalam satu portal</h2>
@@ -1096,15 +1293,31 @@ $pmbStructuredData = [
                     <div class="row g-0 align-items-stretch">
                         <div class="col-12 col-lg-5">
                             <div class="cwcu-guide-left">
+                                <div class="cwcu-diag-drift" aria-hidden="true"></div>
                                 <div class="cwcu-ornament-dots cwcu-ornament-dots-amber" style="width:140px;height:140px;top:-20px;left:-20px;" aria-hidden="true"></div>
-                                <div class="cwcu-book-mockup">
-                                    <div class="d-flex align-items-center justify-content-between mb-3 pb-2" style="border-bottom: 2px solid var(--cwcu-amber);">
-                                        <img src="{{ asset('logo.png') }}" alt="Logo Universitas (UK) Cipta Wacana" width="42" height="42" loading="lazy" class="rounded-circle bg-white p-1 border">
-                                        <span class="badge rounded-pill px-2 py-1 fw-bold tabular-nums" style="background: #FEF2F2; color: var(--cwcu-red-dark);">{{ date('Y') }}</span>
+                                <svg class="cwcu-svg-ornament" width="320" height="320" viewBox="0 0 320 320" fill="none" style="top: 50%; left: 50%; transform: translate(-50%, -50%);" aria-hidden="true">
+                                    <circle cx="160" cy="160" r="145" stroke="rgba(255,255,255,.14)" stroke-width="1.5"/>
+                                    <circle cx="160" cy="160" r="110" stroke="rgba(253,230,138,.22)" stroke-width="1.5" stroke-dasharray="6 6"/>
+                                </svg>
+                                <div class="cwcu-book-stage">
+                                    <span class="cwcu-book-float-tag is-top"><i class="ti ti-file-text text-danger"></i>Format PDF</span>
+                                    <span class="cwcu-book-float-tag is-bottom"><i class="ti ti-download text-danger"></i>Gratis Unduh</span>
+                                    <div class="cwcu-book-3d">
+                                        <div class="cwcu-book-spine" aria-hidden="true"></div>
+                                        <div class="cwcu-book-cover">
+                                            <div class="d-flex align-items-center justify-content-between pb-2 mb-3" style="border-bottom: 2px solid #EAB308;">
+                                                <img src="{{ asset('logo.png') }}" alt="Logo Universitas (UK) Cipta Wacana" width="40" height="40" loading="lazy" class="rounded-circle bg-white p-1 border">
+                                                <span class="badge rounded-pill px-2 py-1 fw-bold tabular-nums" style="background: #FEF2F2; color: #9E1B1F;">{{ date('Y') }}</span>
+                                            </div>
+                                            <div class="small text-uppercase fw-bold mb-1" style="color: #B91C1C; letter-spacing: .08em; font-size: .68rem;">User Manual Resmi</div>
+                                            <div class="h5 fw-bold mb-1" style="color: var(--cwcu-ink); line-height: 1.2;">Buku Panduan PMB</div>
+                                            <div class="small mb-3" style="color: var(--cwcu-secondary); font-size: .8rem;">Universitas (UK) Cipta Wacana</div>
+                                            <div class="mt-auto pt-2 border-top d-flex align-items-center gap-1" style="border-color: #E5E7EB !important; font-size: .7rem; color: var(--cwcu-meta); font-weight: 600;">
+                                                <i class="ti ti-file-text text-danger"></i>
+                                                <span>Edisi Resmi • Program Sarjana (S1)</span>
+                                            </div>
+                                        </div>
                                     </div>
-                                    <div class="small text-uppercase fw-bold mb-1" style="color: var(--cwcu-red-dark); letter-spacing: .08em; font-size: .72rem;">User Manual Resmi</div>
-                                    <div class="h5 fw-bold mb-2" style="color: var(--cwcu-ink);">Buku Panduan PMB</div>
-                                    <div class="small" style="color: var(--cwcu-secondary);">Universitas (UK) Cipta Wacana</div>
                                 </div>
                             </div>
                         </div>
@@ -1169,7 +1382,12 @@ $pmbStructuredData = [
 
     <!-- FAQ: 2-Column Sticky Intro + Top 6 Divide-Y Accordion -->
     <section class="cwcu-sec cwcu-sec-white" id="faq">
-        <div class="container" data-reveal>
+        <div class="cwcu-ornament-dots" style="top: 24px; right: 24px;" aria-hidden="true"></div>
+        <svg class="cwcu-svg-ornament" width="320" height="320" viewBox="0 0 320 320" fill="none" style="bottom: -110px; left: -110px;" aria-hidden="true">
+            <circle cx="160" cy="160" r="145" stroke="#FEE2E2" stroke-width="2"/>
+            <circle cx="160" cy="160" r="105" stroke="#FCA5A5" stroke-opacity=".5" stroke-width="1.5" stroke-dasharray="6 6"/>
+        </svg>
+        <div class="container position-relative" style="z-index: 1;" data-reveal>
             <div class="row g-4 g-lg-5 align-items-start">
                 <div class="col-12 col-lg-5 cwcu-faq-sticky">
                     <span class="cwcu-eyebrow">Tanya Jawab</span>
@@ -1220,7 +1438,15 @@ $pmbStructuredData = [
 
     <!-- Full-Width Final CTA -->
     <section class="cwcu-final-cta">
-        <div class="cwcu-hero-shape-1" style="opacity:.65;" aria-hidden="true"></div>
+        <div class="cwcu-diag-drift" aria-hidden="true"></div>
+        <svg class="cwcu-svg-ornament" width="340" height="340" viewBox="0 0 340 340" fill="none" style="top: -120px; right: -80px;" aria-hidden="true">
+            <circle cx="170" cy="170" r="155" stroke="rgba(255,255,255,.15)" stroke-width="2"/>
+            <circle cx="170" cy="170" r="115" stroke="rgba(253,230,138,.25)" stroke-width="1.5" stroke-dasharray="8 8"/>
+        </svg>
+        <svg class="cwcu-svg-ornament" width="260" height="260" viewBox="0 0 260 260" fill="none" style="bottom: -100px; left: -70px;" aria-hidden="true">
+            <circle cx="130" cy="130" r="115" stroke="rgba(255,255,255,.12)" stroke-width="2"/>
+            <circle cx="130" cy="130" r="80" stroke="rgba(253,230,138,.18)" stroke-width="1.5"/>
+        </svg>
         <div class="container position-relative" style="z-index: 1;" data-reveal>
             <div class="d-flex flex-column flex-md-row align-items-md-center justify-content-between gap-4">
                 <div>
@@ -1239,10 +1465,10 @@ $pmbStructuredData = [
 @push('scripts')
 <script>
     document.addEventListener('DOMContentLoaded', () => {
-        const revealItems = document.querySelectorAll('[data-reveal]');
+        const revealItems = document.querySelectorAll('[data-reveal], [data-stepper]');
         if (revealItems.length) {
             revealItems.forEach((el) => {
-                el.classList.add('cwcu-reveal');
+                if (el.hasAttribute('data-reveal')) el.classList.add('cwcu-reveal');
                 const delay = Number(el.dataset.stagger || 0);
                 if (delay > 0) el.style.transitionDelay = `${delay}ms`;
             });
