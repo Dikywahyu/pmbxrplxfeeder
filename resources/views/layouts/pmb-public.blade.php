@@ -23,15 +23,18 @@
     @stack('meta')
     <link rel="stylesheet" href="{{ asset('dist/assets/css/styles.css') }}">
     <style>
-        .pmb-wa-float {
+        .pmb-wa-float-wrap {
             position: fixed;
             right: 20px;
             bottom: 20px;
             z-index: 1040;
+        }
+        .pmb-wa-float {
             display: inline-flex;
             align-items: center;
             gap: .55rem;
             padding: .75rem 1.15rem;
+            border: 0;
             border-radius: 999px;
             background: #16a34a;
             color: #fff !important;
@@ -51,15 +54,17 @@
             line-height: 1;
         }
         @media (max-width: 575.98px) {
-            .pmb-wa-float {
+            .pmb-wa-float-wrap {
                 right: 14px;
                 bottom: 14px;
+            }
+            .pmb-wa-float {
                 padding: .7rem 1rem;
                 font-size: .82rem;
             }
         }
         @media print {
-            .pmb-wa-float {
+            .pmb-wa-float-wrap {
                 display: none !important;
             }
         }
@@ -68,10 +73,27 @@
 </head>
 <body>
     @yield('content')
-    <a class="pmb-wa-float" href="https://wa.me/6285947634535?text={{ urlencode('Halo Admin PMB Universitas (UK) Cipta Wacana, saya ingin bertanya mengenai pendaftaran mahasiswa baru.') }}" target="_blank" rel="noopener" aria-label="Hubungi Admin PMB via WhatsApp">
-        <i class="ti ti-brand-whatsapp" aria-hidden="true"></i>
-        <span>Tanya Admin PMB</span>
-    </a>
+    <div class="pmb-wa-float-wrap dropup">
+        <button class="pmb-wa-float dropdown-toggle" type="button" data-bs-toggle="dropdown" aria-expanded="false" aria-label="Hubungi Admin PMB via WhatsApp">
+            <i class="ti ti-brand-whatsapp" aria-hidden="true"></i>
+            <span>Tanya Admin PMB</span>
+        </button>
+        <ul class="dropdown-menu dropdown-menu-end shadow border-0 rounded-3 p-2 mb-2" style="min-width: 230px;">
+            <li><h6 class="dropdown-header small fw-bold text-uppercase" style="color:#6B7280;">Pilih Admin PMB</h6></li>
+            <li>
+                <a class="dropdown-item rounded-2 py-2 d-flex align-items-center gap-2" href="https://wa.me/6288901934037?text={{ urlencode('Halo Admin PMB 1 Universitas (UK) Cipta Wacana, saya ingin bertanya mengenai pendaftaran mahasiswa baru.') }}" target="_blank" rel="noopener">
+                    <i class="ti ti-brand-whatsapp text-success fs-5"></i>
+                    <div><div class="fw-bold small" style="color:#111827;">Admin PMB 1</div><div class="small" style="color:#4B5563;">0889-0193-4037</div></div>
+                </a>
+            </li>
+            <li>
+                <a class="dropdown-item rounded-2 py-2 d-flex align-items-center gap-2" href="https://wa.me/6285169110532?text={{ urlencode('Halo Admin PMB 2 Universitas (UK) Cipta Wacana, saya ingin bertanya mengenai pendaftaran mahasiswa baru.') }}" target="_blank" rel="noopener">
+                    <i class="ti ti-brand-whatsapp text-success fs-5"></i>
+                    <div><div class="fw-bold small" style="color:#111827;">Admin PMB 2</div><div class="small" style="color:#4B5563;">0851-6911-0532</div></div>
+                </a>
+            </li>
+        </ul>
+    </div>
     <script src="{{ asset('dist/assets/libs/bootstrap/dist/js/bootstrap.bundle.min.js') }}"></script>
     @stack('scripts')
 </body>

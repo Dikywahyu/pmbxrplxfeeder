@@ -1253,9 +1253,14 @@ $pmbStructuredData = [
                                 </div>
                                 <h3 class="h5 fw-bold mb-2 text-white">Bingung Memilih Prodi?</h3>
                                 <p class="text-white text-opacity-90 mb-3" style="font-size: .96rem; line-height: 1.65;">Diskusikan minat, prospek karier, dan rincian biaya bersama tim Admin PMB kami lewat WhatsApp.</p>
-                                <a class="btn btn-light rounded-pill mt-auto align-self-start px-4 fw-bold text-danger" href="https://wa.me/6285947634535?text={{ urlencode('Halo Admin PMB, saya ingin konsultasi mengenai pilihan Program Studi.') }}" target="_blank" rel="noopener">
-                                    <i class="ti ti-brand-whatsapp me-1"></i>Tanya Admin PMB
-                                </a>
+                                <div class="d-flex flex-wrap gap-2 mt-auto">
+                                    <a class="btn btn-light btn-sm rounded-pill px-3 fw-bold text-danger" href="https://wa.me/6288901934037?text={{ urlencode('Halo Admin PMB 1, saya ingin konsultasi mengenai pilihan Program Studi.') }}" target="_blank" rel="noopener">
+                                        <i class="ti ti-brand-whatsapp me-1"></i>Admin 1
+                                    </a>
+                                    <a class="btn btn-outline-light btn-sm rounded-pill px-3 fw-bold" href="https://wa.me/6285169110532?text={{ urlencode('Halo Admin PMB 2, saya ingin konsultasi mengenai pilihan Program Studi.') }}" target="_blank" rel="noopener">
+                                        <i class="ti ti-brand-whatsapp me-1"></i>Admin 2
+                                    </a>
+                                </div>
                             </article>
                         </div>
                     @endif
@@ -1530,9 +1535,14 @@ $pmbStructuredData = [
                                 <small class="pmb-text-secondary">Tim Admin PMB siap membantu Anda</small>
                             </div>
                         </div>
-                        <a class="btn btn-success rounded-pill fw-semibold w-100" href="https://wa.me/6285947634535?text={{ urlencode('Halo Admin PMB Universitas (UK) Cipta Wacana, saya ingin bertanya mengenai pendaftaran.') }}" target="_blank" rel="noopener">
-                            <i class="ti ti-brand-whatsapp me-1"></i> Chat WhatsApp Admin (0859-4763-4535)
-                        </a>
+                        <div class="d-grid gap-2">
+                            <a class="btn btn-success rounded-pill fw-semibold w-100" href="https://wa.me/6288901934037?text={{ urlencode('Halo Admin PMB 1 Universitas (UK) Cipta Wacana, saya ingin bertanya mengenai pendaftaran.') }}" target="_blank" rel="noopener">
+                                <i class="ti ti-brand-whatsapp me-1"></i> Chat Admin 1 (0889-0193-4037)
+                            </a>
+                            <a class="btn btn-outline-success rounded-pill fw-semibold w-100" href="https://wa.me/6285169110532?text={{ urlencode('Halo Admin PMB 2 Universitas (UK) Cipta Wacana, saya ingin bertanya mengenai pendaftaran.') }}" target="_blank" rel="noopener">
+                                <i class="ti ti-brand-whatsapp me-1"></i> Chat Admin 2 (0851-6911-0532)
+                            </a>
+                        </div>
                     </div>
                 </div>
                 <div class="col-12 col-lg-7">
@@ -1599,7 +1609,8 @@ $pmbStructuredData = [
                 <ul class="pmb-footer-links">
                     <li><a href="{{ $startUrl }}"><i class="ti ti-login me-1"></i>Portal Pendaftaran Mahasiswa</a></li>
                     <li><a href="{{ auth()->check() ? route('tutorial.index') : route('tutorial.show', ['role' => 'calon-mahasiswa']) }}"><i class="ti ti-book me-1"></i>Panduan Calon Mahasiswa</a></li>
-                    <li><a href="https://wa.me/6285947634535" target="_blank" rel="noopener"><i class="ti ti-brand-whatsapp me-1 text-success"></i>WhatsApp Admin: 0859-4763-4535</a></li>
+                    <li><a href="https://wa.me/6288901934037" target="_blank" rel="noopener"><i class="ti ti-brand-whatsapp me-1 text-success"></i>WhatsApp Admin 1: 0889-0193-4037</a></li>
+                    <li><a href="https://wa.me/6285169110532" target="_blank" rel="noopener"><i class="ti ti-brand-whatsapp me-1 text-success"></i>WhatsApp Admin 2: 0851-6911-0532</a></li>
                 </ul>
             </div>
         </div>
