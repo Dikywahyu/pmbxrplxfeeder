@@ -243,8 +243,8 @@ $pmbStructuredData = [
     .pmb-landing-carousel .pmb-slider-img {
         width: 100%;
         height: auto;
-        max-height: 540px;
-        object-fit: cover;
+        max-height: 560px;
+        object-fit: contain;
         object-position: center;
         display: block;
     }
@@ -1000,28 +1000,20 @@ $pmbStructuredData = [
     }
 
     @media (max-width: 991.98px) {
-        .pmb-landing-carousel .carousel-item {
-            min-height: 440px;
-            background: linear-gradient(135deg, #7F1D1D 0%, #9E1B1F 55%, #4C0B10 100%);
-        }
         .pmb-landing-carousel .pmb-slider-img {
-            min-height: 440px;
-            height: 440px;
-            object-fit: cover;
-            object-position: center right;
-        }
-        .pmb-landing-carousel .pmb-slider-caption {
-            padding: 2.25rem 1.25rem 2.75rem;
-            background: linear-gradient(180deg, rgba(76, 11, 16, .12) 0%, rgba(76, 11, 16, .85) 65%, rgba(27, 11, 13, .95) 100%);
+            width: 100%;
+            height: auto;
+            max-height: none;
+            object-fit: contain;
         }
         .pmb-landing-carousel .carousel-indicators {
-            bottom: .85rem;
+            bottom: .5rem;
         }
         .pmb-landing-carousel .carousel-control-prev,
         .pmb-landing-carousel .carousel-control-next {
-            width: 34px;
-            height: 34px;
-            margin: 0 .45rem;
+            width: 32px;
+            height: 32px;
+            margin: 0 .4rem;
         }
         .cwcu-sec {
             padding: 3.25rem 0;
@@ -1029,6 +1021,17 @@ $pmbStructuredData = [
     }
 
     @media (max-width: 767.98px) {
+        .pmb-landing-carousel .pmb-slider-caption {
+            position: static;
+            padding: .95rem 1rem 2rem;
+            background: linear-gradient(180deg, #7F1D1D 0%, #4C0B10 100%);
+        }
+        .pmb-landing-carousel .pmb-slider-caption h2 {
+            font-size: 1.05rem;
+        }
+        .pmb-landing-carousel .pmb-slider-caption p {
+            font-size: .85rem;
+        }
         .cwcu-guide-left {
             padding: 2.5rem 1.5rem;
         }
@@ -1056,13 +1059,6 @@ $pmbStructuredData = [
     }
 
     @media (max-width: 575.98px) {
-        .pmb-landing-carousel .carousel-item {
-            min-height: 380px;
-        }
-        .pmb-landing-carousel .pmb-slider-img {
-            min-height: 380px;
-            height: 380px;
-        }
         .cwcu-sec {
             padding: 2.75rem 0;
         }
