@@ -1913,7 +1913,7 @@ class PmbController extends Controller
     public function updateRegistrationStatus(Request $request, int $registrationId)
     {
         $data = $request->validate([
-            'status' => ['required', Rule::in(['berkas_masuk', 'review', 'sudah_ujian', 'lulus', 'diterima', 'ditolak', 'mundur'])],
+            'status' => ['required', Rule::in(['draft', 'berkas_masuk', 'review', 'sudah_ujian', 'lulus', 'diterima', 'ditolak', 'mundur'])],
         ]);
 
         $registration = Registration::with('payments')->findOrFail($registrationId);

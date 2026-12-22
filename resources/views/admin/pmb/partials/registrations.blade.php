@@ -59,7 +59,7 @@
                     @csrf
                     @method('PATCH')
                     <select class="form-select form-select-sm pmb-status-select" name="status" aria-label="Status seleksi" data-current-status="{{ $registration->status }}">
-                        @foreach(['berkas_masuk' => 'Berkas masuk', 'review' => 'Dalam review', 'sudah_ujian' => 'Sudah ujian', 'lulus' => 'Lulus', 'diterima' => 'Diterima', 'ditolak' => 'Ditolak', 'mundur' => 'Mundur'] as $value => $label)
+                        @foreach(['draft' => 'Draft', 'berkas_masuk' => 'Berkas masuk', 'review' => 'Dalam review', 'sudah_ujian' => 'Sudah ujian', 'lulus' => 'Lulus', 'diterima' => 'Diterima', 'ditolak' => 'Ditolak', 'mundur' => 'Mundur'] as $value => $label)
                             <option value="{{ $value }}" @selected($registration->status === $value)>{{ $label }}</option>
                         @endforeach
                     </select>
