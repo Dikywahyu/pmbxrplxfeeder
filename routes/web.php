@@ -271,7 +271,14 @@ Route::get('/', function () {
             ->get()
         : collect();
 
-    return view('pmb.landing', compact('sliders'));
+    $programs = \Illuminate\Support\Facades\Schema::hasTable('pmb_study_programs')
+        ? \App\Models\Pmb\StudyProgram::where('is_active', true)
+            ->orderBy('jenjang')
+            ->orderBy('nama_prodi')
+            ->get()
+        : collect();
+
+    return view('pmb.landing', compact('sliders', 'programs'));
 })->name('home');
 
 // Panduan & Tutorial PMB (View & Route Resmi)

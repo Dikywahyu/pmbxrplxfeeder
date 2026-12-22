@@ -573,6 +573,55 @@ $pmbStructuredData = [
         font-size: .87rem;
     }
 
+    .pmb-prodi-card {
+        display: flex;
+        flex-direction: column;
+        height: 100%;
+        padding: 1.25rem;
+        border: 1px solid #f0e4e2;
+        border-radius: 1rem;
+        background: #fff;
+        box-shadow: 0 8px 22px rgba(70, 32, 30, .05);
+        transition: transform .18s ease, box-shadow .18s ease, border-color .18s ease;
+    }
+
+    .pmb-prodi-card:hover {
+        transform: translateY(-3px);
+        border-color: #e4b4b0;
+        box-shadow: 0 14px 28px rgba(115, 33, 31, .11);
+    }
+
+    .pmb-prodi-icon {
+        display: grid;
+        width: 44px;
+        height: 44px;
+        place-items: center;
+        border-radius: .85rem;
+        background: #fff0ee;
+        color: var(--cwcu-red);
+        font-size: 1.3rem;
+    }
+
+    .pmb-faq-accordion .accordion-item {
+        border: 1px solid #eee4e2;
+        border-radius: .9rem !important;
+        overflow: hidden;
+        margin-bottom: .75rem;
+        background: #fff;
+    }
+
+    .pmb-faq-accordion .accordion-button {
+        font-weight: 700;
+        color: var(--cwcu-ink);
+        background: #fff;
+        box-shadow: none;
+    }
+
+    .pmb-faq-accordion .accordion-button:not(.collapsed) {
+        color: var(--cwcu-red);
+        background: #fff7f6;
+    }
+
     .pmb-cta {
         position: relative;
         overflow: hidden;
@@ -816,6 +865,37 @@ $pmbStructuredData = [
         </div>
     </section>
 
+    <section class="pmb-section pt-2" id="prodi">
+        <div class="container">
+            <div class="pmb-section-heading">
+                <span class="eyebrow">PROGRAM STUDI</span>
+                <h2>Katalog Program Studi</h2>
+                <p>Pilih program studi unggulan sesuai minat dan rencana karier Anda di Universitas (UK) Cipta Wacana.</p>
+            </div>
+            @if(($programs ?? collect())->isNotEmpty())
+                <div class="row g-3">
+                    @foreach($programs as $program)
+                        <div class="col-12 col-sm-6 col-lg-4">
+                            <article class="pmb-prodi-card">
+                                <div class="d-flex align-items-start justify-content-between gap-2 mb-3">
+                                    <span class="pmb-prodi-icon"><i class="ti ti-school"></i></span>
+                                    <span class="badge rounded-pill bg-danger-subtle text-danger fw-semibold px-3 py-2">{{ $program->jenjang }}</span>
+                                </div>
+                                <h3 class="h5 fw-bold mb-1">{{ $program->nama_prodi }}</h3>
+                                <div class="small text-muted mb-3">Kode Prodi: <code>{{ $program->kode_prodi }}</code></div>
+                                <a class="btn btn-sm btn-outline-danger rounded-pill mt-auto align-self-start px-3" href="{{ $startUrl }}">
+                                    Daftar Prodi Ini <i class="ti ti-arrow-right ms-1"></i>
+                                </a>
+                            </article>
+                        </div>
+                    @endforeach
+                </div>
+            @else
+                <div class="alert alert-light border text-center text-muted mb-0">Daftar program studi sedang disiapkan oleh Admin PMB.</div>
+            @endif
+        </div>
+    </section>
+
 
     <section class="pb-5">
         <div class="container">
@@ -993,6 +1073,56 @@ $pmbStructuredData = [
                 <a href="{{ route('tutorial.index') }}" class="btn btn-outline-danger rounded-pill px-4 py-2 fw-semibold">
                     <i class="ti ti-layout-grid me-1"></i> Buka Halaman Pusat Panduan Lengkap
                 </a>
+            </div>
+        </div>
+    </section>
+
+    <section class="pb-5" id="faq">
+        <div class="container">
+            <div class="pmb-section-heading">
+                <span class="eyebrow">TANYA JAWAB</span>
+                <h2>Pertanyaan yang Sering Diajukan (FAQ)</h2>
+                <p>Jawaban cepat seputar pendaftaran online, pembayaran angsuran, berkas, dan seleksi.</p>
+            </div>
+            <?php
+                $faqItems = [
+                    [
+                        'q' => 'Bagaimana cara mendaftar mahasiswa baru secara online?',
+                        'a' => 'Klik tombol Daftar / Masuk di halaman utama, lengkapi biodata diri dan keluarga, pilih periode, jalur pendaftaran, serta program studi yang diinginkan, lalu unggah berkas persyaratan dan bukti pembayaran.',
+                    ],
+                    [
+                        'q' => 'Apakah biaya pendaftaran PMB dapat dicicil (diangsur)?',
+                        'a' => 'Ya, pembayaran dapat diangsur. Pembayaran awal minimal sebesar 50% dari total biaya pendaftaran PMB, sisanya dapat dicicil bertahap selama proses seleksi berlangsung, dan pelunasan 100% wajib diselesaikan saat dinyatakan diterima.',
+                    ],
+                    [
+                        'q' => 'Bagaimana jika saya sudah didaftarkan oleh tim Marketing?',
+                        'a' => 'Minta link klaim pribadi dari petugas Marketing Anda, buka tautan tersebut, masukkan NIK Anda untuk verifikasi, lalu tautkan ke akun Anda agar seluruh data pendaftaran otomatis muncul.',
+                    ],
+                    [
+                        'q' => 'Format file apa saja yang didukung untuk unggah berkas dan bukti transfer?',
+                        'a' => 'Unggahan dokumen persyaratan mendukung format PDF, JPG, JPEG, PNG, atau WEBP (maksimal 10 MB sesuai aturan jalur). Untuk bukti transfer mendukung PDF, JPG, JPEG, atau PNG (maksimal 5 MB).',
+                    ],
+                    [
+                        'q' => 'Apakah semua jalur wajib mengikuti ujian CBT?',
+                        'a' => 'Tidak semua jalur mewajibkan CBT. Ujian CBT hanya muncul dan wajib diikuti apabila jalur pendaftaran yang Anda pilih memiliki jadwal ujian CBT aktif.',
+                    ],
+                ];
+            ?>
+            <div class="accordion pmb-faq-accordion mx-auto" id="pmbFaqAccordion" style="max-width: 860px;">
+                @foreach($faqItems as $idx => $faq)
+                    <div class="accordion-item shadow-xs">
+                        <h3 class="accordion-header" id="pmbFaqHeading{{ $idx }}">
+                            <button class="accordion-button {{ $idx === 0 ? '' : 'collapsed' }}" type="button" data-bs-toggle="collapse" data-bs-target="#pmbFaqCollapse{{ $idx }}" aria-expanded="{{ $idx === 0 ? 'true' : 'false' }}" aria-controls="pmbFaqCollapse{{ $idx }}">
+                                {{ $faq['q'] }}
+                            </button>
+                        </h3>
+                        <div id="pmbFaqCollapse{{ $idx }}" class="accordion-collapse collapse {{ $idx === 0 ? 'show' : '' }}" aria-labelledby="pmbFaqHeading{{ $idx }}" data-bs-parent="#pmbFaqAccordion">
+                            <div class="accordion-body text-muted small lh-lg">
+                                {{ $faq['a'] }}
+                            </div>
+                        </div>
+                    </div>
+                @endforeach
             </div>
         </div>
     </section>

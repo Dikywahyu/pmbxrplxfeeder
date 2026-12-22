@@ -22,10 +22,56 @@
     <meta name="twitter:image" content="{{ asset('logo.png') }}">
     @stack('meta')
     <link rel="stylesheet" href="{{ asset('dist/assets/css/styles.css') }}">
+    <style>
+        .pmb-wa-float {
+            position: fixed;
+            right: 20px;
+            bottom: 20px;
+            z-index: 1040;
+            display: inline-flex;
+            align-items: center;
+            gap: .55rem;
+            padding: .75rem 1.15rem;
+            border-radius: 999px;
+            background: #16a34a;
+            color: #fff !important;
+            font-size: .88rem;
+            font-weight: 700;
+            text-decoration: none;
+            box-shadow: 0 10px 26px rgba(22, 163, 74, .34);
+            transition: transform .18s ease, background .18s ease, box-shadow .18s ease;
+        }
+        .pmb-wa-float:hover {
+            background: #15803d;
+            transform: translateY(-2px);
+            box-shadow: 0 14px 30px rgba(21, 128, 61, .4);
+        }
+        .pmb-wa-float i {
+            font-size: 1.35rem;
+            line-height: 1;
+        }
+        @media (max-width: 575.98px) {
+            .pmb-wa-float {
+                right: 14px;
+                bottom: 14px;
+                padding: .7rem 1rem;
+                font-size: .82rem;
+            }
+        }
+        @media print {
+            .pmb-wa-float {
+                display: none !important;
+            }
+        }
+    </style>
     @stack('styles')
 </head>
 <body>
     @yield('content')
+    <a class="pmb-wa-float" href="https://wa.me/6285947634535?text={{ urlencode('Halo Admin PMB Universitas (UK) Cipta Wacana, saya ingin bertanya mengenai pendaftaran mahasiswa baru.') }}" target="_blank" rel="noopener" aria-label="Hubungi Admin PMB via WhatsApp">
+        <i class="ti ti-brand-whatsapp" aria-hidden="true"></i>
+        <span>Tanya Admin PMB</span>
+    </a>
     <script src="{{ asset('dist/assets/libs/bootstrap/dist/js/bootstrap.bundle.min.js') }}"></script>
     @stack('scripts')
 </body>

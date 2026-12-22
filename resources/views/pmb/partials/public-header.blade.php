@@ -157,7 +157,13 @@
                         <a class="nav-link {{ request()->routeIs('pmb.admissions') ? 'active' : '' }}" href="{{ route('pmb.admissions') }}">Jalur PMB</a>
                     </li>
                     <li class="nav-item">
+                        <a class="nav-link" href="{{ $isHome ? '#prodi' : route('home').'#prodi' }}">Program Studi</a>
+                    </li>
+                    <li class="nav-item">
                         <a class="nav-link" href="{{ $isHome ? '#alur' : route('home').'#alur' }}">Alur PMB</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="{{ $isHome ? '#faq' : route('home').'#faq' }}">FAQ</a>
                     </li>
                     <li class="nav-item">
                         <a class="nav-link fw-bold text-danger {{ request()->routeIs('tutorial.*', 'panduan.*') ? 'active' : '' }}" href="{{ route('tutorial.index') }}">
