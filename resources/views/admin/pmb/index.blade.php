@@ -316,11 +316,13 @@
     const csrf = document.querySelector('meta[name="csrf-token"]')?.content;
     let activeSection = root.dataset.section;
     let chart = null;
+    let overviewProgramChart = null;
     let marketingChart = null;
     let pathReportChart = null;
     let feeBulkSelection = null;
     let feeActiveTab = '#pmb-fee-bulk-pane';
     let referralActiveTab = '#pmb-referrals-marketing-pane';
+    let overviewFilterQuery = '';
     let paymentsFilterQuery = '';
     const editModal = new bootstrap.Modal(document.getElementById('pmb-edit-modal'));
     const editForm = document.getElementById('pmb-edit-form');
@@ -785,8 +787,9 @@
         activeSection = section;
         content.innerHTML = '<div class="text-center text-muted py-5"><span class="spinner-border spinner-border-sm me-2"></span>Memuat data...</div>';
         const baseEndpoint = url || root.dataset.dataUrl.replace('__SECTION__', encodeURIComponent(section));
-        const endpoint = (!url && section === 'payments' && paymentsFilterQuery)
-            ? `${baseEndpoint}?${paymentsFilterQuery}`
+        const sectionQuery = section === 'payments' ? paymentsFilterQuery : (section === 'overview' ? overviewFilterQuery : '');
+        const endpoint = (!url && sectionQuery)
+            ? `${baseEndpoint}?${sectionQuery}`
             : baseEndpoint;
         const response = await fetch(endpoint, {
             headers: { Accept: 'application/json', 'X-Requested-With': 'XMLHttpRequest' },
@@ -883,6 +886,47 @@
                     colors: ['#94a3b8', '#4387ff', '#ffb547', '#35bfd1', '#32c995', '#a27aff', '#ff7d91', '#e34c69'],
                 });
                 chart.render();
+            }
+
+            const prodiTarget = document.getElementById('pmb-overview-prodi-chart');
+            if (prodiTarget && result.programChart) {
+                if (overviewProgramChart) overviewProgramChart.destroy();
+                const prodiLabels = result.programChart.labels || [];
+                const prodiRegs = (result.programChart.registrations || []).map(Number);
+                const prodiAccepted = (result.programChart.accepted || []).map(Number);
+                const prodiRevenue = (result.programChart.revenue || []).map(Number);
+                overviewProgramChart = new ApexCharts(prodiTarget, {
+                    chart: { type: 'bar', height: Math.max(280, prodiLabels.length * 36), toolbar: { show: false } },
+                    plotOptions: {
+                        bar: { horizontal: true, barHeight: '62%', borderRadius: 4 },
+                    },
+                    series: [
+                        { name: 'Total Pendaftar', data: prodiRegs },
+                        { name: 'Lulus / Diterima', data: prodiAccepted },
+                    ],
+                    xaxis: {
+                        categories: prodiLabels,
+                        labels: { formatter: (val) => Math.round(val) },
+                    },
+                    dataLabels: { enabled: true },
+                    legend: { position: 'top', horizontalAlign: 'left' },
+                    colors: ['#5d87ff', '#13deb9'],
+                    noData: { text: 'Belum ada data perolehan prodi' },
+                    tooltip: {
+                        shared: true,
+                        intersect: false,
+                        y: {
+                            formatter: (value, { seriesIndex, dataPointIndex }) => {
+                                if (seriesIndex === 0) {
+                                    const rev = new Intl.NumberFormat('id-ID').format(prodiRevenue[dataPointIndex] || 0);
+                                    return `${Math.round(value)} pendaftar (Terverifikasi: Rp ${rev})`;
+                                }
+                                return `${Math.round(value)} lulus / diterima`;
+                            },
+                        },
+                    },
+                });
+                overviewProgramChart.render();
             }
         }
     };
@@ -1011,6 +1055,13 @@
     });
 
     root.addEventListener('submit', (event) => {
+        const overviewFilterForm = event.target.closest('[data-overview-filter-form]');
+        if (overviewFilterForm) {
+            event.preventDefault();
+            overviewFilterQuery = new URLSearchParams(new FormData(overviewFilterForm)).toString();
+            loadSection('overview').catch((error) => message(error.message, true));
+            return;
+        }
         const filterForm = event.target.closest('[data-payment-filter-form]');
         if (!filterForm) return;
         event.preventDefault();
@@ -1019,6 +1070,11 @@
     });
 
     root.addEventListener('click', (event) => {
+        if (event.target.closest('[data-overview-filter-reset]')) {
+            overviewFilterQuery = '';
+            loadSection('overview').catch((error) => message(error.message, true));
+            return;
+        }
         if (!event.target.closest('[data-payment-filter-reset]')) return;
         paymentsFilterQuery = '';
         loadSection('payments').catch((error) => message(error.message, true));

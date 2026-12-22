@@ -860,14 +860,51 @@ class PmbController extends Controller
         if ($section === 'overview') {
             abort_unless($canViewRegistrations, 403);
 
-            $registrationCounts = Registration::query()
+            $periodId = $request->integer('period_id') ?: null;
+            $pathId = $request->integer('path_id') ?: null;
+            $periods = Period::orderByDesc('tanggal_mulai')->get();
+            $paths = PmbPath::orderBy('nama_jalur')->get();
+
+            $filteredRegistrationsQuery = Registration::query()
+                ->when($periodId, fn ($q) => $q->where('period_id', $periodId))
+                ->when($pathId, fn ($q) => $q->where('path_id', $pathId));
+
+            $registrationCounts = (clone $filteredRegistrationsQuery)
                 ->select('status', DB::raw('count(*) as total'))
                 ->groupBy('status')
                 ->pluck('total', 'status');
             $paymentCounts = Payment::query()
+                ->when($periodId || $pathId, fn ($q) => $q->whereHas('registration', function ($regQuery) use ($periodId, $pathId) {
+                    $regQuery->when($periodId, fn ($r) => $r->where('period_id', $periodId))
+                        ->when($pathId, fn ($r) => $r->where('path_id', $pathId));
+                }))
                 ->select('status', DB::raw('count(*) as total'))
                 ->groupBy('status')
                 ->pluck('total', 'status');
+
+            $filteredRegistrations = (clone $filteredRegistrationsQuery)
+                ->with(['payments.installments'])
+                ->get(['id', 'prodi_1_id', 'status']);
+            $registrationsByProdi = $filteredRegistrations->groupBy('prodi_1_id');
+
+            $programStats = StudyProgram::orderBy('nama_prodi')->get()->map(function (StudyProgram $program) use ($registrationsByProdi) {
+                $items = $registrationsByProdi->get($program->id, collect());
+                $verifiedRevenue = (float) $items->sum(fn ($reg) => $reg->payments->sum(fn ($payment) => $payment->paidAmount()));
+                $totalBilled = (float) $items->sum(fn ($reg) => $reg->payments->sum('nominal_tagihan'));
+
+                return [
+                    'id' => $program->id,
+                    'kode_prodi' => $program->kode_prodi,
+                    'nama_prodi' => $program->nama_prodi,
+                    'jenjang' => $program->jenjang,
+                    'is_active' => (bool) $program->is_active,
+                    'total_pendaftar' => $items->count(),
+                    'lulus_diterima' => $items->whereIn('status', ['lulus', 'diterima'])->count(),
+                    'diterima' => $items->where('status', 'diterima')->count(),
+                    'total_terverifikasi' => $verifiedRevenue,
+                    'total_tagihan' => $totalBilled,
+                ];
+            })->sortByDesc('total_pendaftar')->values();
 
             $activePeriod = Period::where('is_active', true)->first();
             $openSchedulesCount = $activePeriod
@@ -885,7 +922,8 @@ class PmbController extends Controller
                 'html' => view('admin.pmb.sections.overview', compact(
                     'registrationCounts', 'paymentCounts', 'activePeriod',
                     'openSchedulesCount', 'configuredFeesCount', 'requirementsCount', 'pathsCount',
-                    'candidateProfilesCount', 'candidateProfilesWithoutRegistrationCount'
+                    'candidateProfilesCount', 'candidateProfilesWithoutRegistrationCount',
+                    'periods', 'paths', 'periodId', 'pathId', 'programStats'
                 ))->render(),
                 'chart' => [
                     'labels' => ['Draft', 'Berkas masuk', 'Review', 'Sudah ujian', 'Lulus', 'Diterima', 'Ditolak', 'Mundur'],
@@ -899,6 +937,12 @@ class PmbController extends Controller
                         (int) ($registrationCounts['ditolak'] ?? 0),
                         (int) ($registrationCounts['mundur'] ?? 0),
                     ],
+                ],
+                'programChart' => [
+                    'labels' => $programStats->map(fn ($item) => $item['nama_prodi'].' ('.$item['jenjang'].')')->values()->all(),
+                    'registrations' => $programStats->pluck('total_pendaftar')->values()->all(),
+                    'accepted' => $programStats->pluck('lulus_diterima')->values()->all(),
+                    'revenue' => $programStats->pluck('total_terverifikasi')->values()->all(),
                 ],
             ]);
         }

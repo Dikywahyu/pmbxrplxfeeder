@@ -1,3 +1,34 @@
+<div class="card border shadow-sm mb-4">
+    <div class="card-body py-3">
+        <form class="row g-2 align-items-end" data-overview-filter-form>
+            <div class="col-12 col-md-4">
+                <label class="form-label small fw-semibold mb-1" for="overview-filter-period">Filter Periode</label>
+                <select class="form-select form-select-sm" id="overview-filter-period" name="period_id">
+                    <option value="">Semua Periode</option>
+                    @foreach($periods ?? [] as $period)
+                        <option value="{{ $period->id }}" @selected((int) ($periodId ?? 0) === (int) $period->id)>{{ $period->nama_periode }}{{ $period->is_active ? ' (Aktif)' : '' }}</option>
+                    @endforeach
+                </select>
+            </div>
+            <div class="col-12 col-md-4">
+                <label class="form-label small fw-semibold mb-1" for="overview-filter-path">Filter Jalur Pendaftaran</label>
+                <select class="form-select form-select-sm" id="overview-filter-path" name="path_id">
+                    <option value="">Semua Jalur</option>
+                    @foreach($paths ?? [] as $path)
+                        <option value="{{ $path->id }}" @selected((int) ($pathId ?? 0) === (int) $path->id)>{{ $path->nama_jalur }}</option>
+                    @endforeach
+                </select>
+            </div>
+            <div class="col-12 col-md-4 d-flex flex-wrap gap-2">
+                <button type="submit" class="btn btn-primary btn-sm px-3"><i class="ti ti-filter me-1"></i>Terapkan Filter</button>
+                @if(!empty($periodId) || !empty($pathId))
+                    <button type="button" class="btn btn-outline-secondary btn-sm px-3" data-overview-filter-reset><i class="ti ti-rotate me-1"></i>Reset</button>
+                @endif
+            </div>
+        </form>
+    </div>
+</div>
+
 <div class="row g-3 mb-4">
     <div class="col-6 col-md-4 col-xl-2">
         <div class="card pmb-stat-card pmb-stat-blue mb-0"><div class="card-body position-relative" style="z-index:1">
@@ -106,18 +137,112 @@
 </div>
 @endcan
 
-<div class="card pmb-overview-chart mb-0">
-    <div class="card-header px-4 py-3 d-flex flex-wrap justify-content-between align-items-center gap-2">
-        <div class="d-flex align-items-center gap-3">
-            <span class="pmb-stat-icon bg-primary-subtle text-primary rounded-3 d-grid" style="width:42px;height:42px;place-items:center"><i class="ti ti-chart-donut-3 fs-5"></i></span>
-            <div><h5 class="card-title mb-1">Perkembangan pendaftaran</h5><p class="text-muted small mb-0">Distribusi pendaftar di setiap tahap seleksi.</p></div>
+@php($totalProdiRegistrations = collect($programStats ?? [])->sum('total_pendaftar'))
+@php($totalProdiAccepted = collect($programStats ?? [])->sum('lulus_diterima'))
+@php($totalProdiRevenue = collect($programStats ?? [])->sum('total_terverifikasi'))
+
+<div class="row g-4 mb-4">
+    <div class="col-12 col-xl-5">
+        <div class="card pmb-overview-chart h-100 mb-0">
+            <div class="card-header px-4 py-3 d-flex flex-wrap justify-content-between align-items-center gap-2">
+                <div class="d-flex align-items-center gap-3">
+                    <span class="pmb-stat-icon bg-primary-subtle text-primary rounded-3 d-grid" style="width:42px;height:42px;place-items:center"><i class="ti ti-chart-donut-3 fs-5"></i></span>
+                    <div><h5 class="card-title mb-1">Perkembangan pendaftaran</h5><p class="text-muted small mb-0">Distribusi pendaftar di setiap tahap seleksi.</p></div>
+                </div>
+                <a href="{{ route('admin.pmb.section', ['section' => 'registrations']) }}" class="badge bg-info-subtle text-info text-decoration-none rounded-pill px-3 py-2">
+                    <i class="ti ti-user-edit me-1"></i>{{ $candidateProfilesCount ?? 0 }} User Isi Data Diri
+                    @if(($candidateProfilesWithoutRegistrationCount ?? 0) > 0)
+                        ({{ $candidateProfilesWithoutRegistrationCount }} belum pilih jalur)
+                    @endif
+                </a>
+            </div>
+            <div class="card-body px-4 py-3"><div id="pmb-status-chart"></div></div>
         </div>
-        <a href="{{ route('admin.pmb.section', ['section' => 'registrations']) }}" class="badge bg-info-subtle text-info text-decoration-none rounded-pill px-3 py-2">
-            <i class="ti ti-user-edit me-1"></i>{{ $candidateProfilesCount ?? 0 }} User Isi Data Diri
-            @if(($candidateProfilesWithoutRegistrationCount ?? 0) > 0)
-                ({{ $candidateProfilesWithoutRegistrationCount }} belum pilih jalur)
-            @endif
-        </a>
     </div>
-    <div class="card-body px-4 py-3"><div id="pmb-status-chart"></div></div>
+    <div class="col-12 col-xl-7">
+        <div class="card pmb-overview-chart h-100 mb-0">
+            <div class="card-header px-4 py-3 d-flex flex-wrap justify-content-between align-items-center gap-2">
+                <div class="d-flex align-items-center gap-3">
+                    <span class="pmb-stat-icon bg-success-subtle text-success rounded-3 d-grid" style="width:42px;height:42px;place-items:center"><i class="ti ti-chart-bar fs-5"></i></span>
+                    <div>
+                        <h5 class="card-title mb-1">Diagram Perolehan Setiap Prodi</h5>
+                        <p class="text-muted small mb-0">Perbandingan total pendaftar dan lulus/diterima per program studi.</p>
+                    </div>
+                </div>
+                <span class="badge bg-primary-subtle text-primary rounded-pill px-3 py-2">
+                    {{ $totalProdiRegistrations }} Pendaftar · Rp {{ number_format($totalProdiRevenue, 0, ',', '.') }}
+                </span>
+            </div>
+            <div class="card-body px-4 py-3"><div id="pmb-overview-prodi-chart"></div></div>
+        </div>
+    </div>
+</div>
+
+<div class="card border shadow-sm mb-0">
+    <div class="card-header bg-transparent px-4 py-3 d-flex flex-wrap justify-content-between align-items-center gap-2">
+        <div class="d-flex align-items-center gap-3">
+            <span class="pmb-stat-icon bg-warning-subtle text-warning rounded-3 d-grid" style="width:42px;height:42px;place-items:center"><i class="ti ti-school fs-5"></i></span>
+            <div>
+                <h5 class="card-title mb-1">Perolehan Setiap Program Studi</h5>
+                <p class="text-muted small mb-0">Rincian jumlah pendaftar, kelulusan, dan pembayaran terverifikasi berdasarkan filter periode &amp; jalur.</p>
+            </div>
+        </div>
+        <span class="badge bg-light text-dark border rounded-pill px-3 py-2">{{ collect($programStats ?? [])->count() }} Program Studi</span>
+    </div>
+    <div class="card-body p-0">
+        <div class="table-responsive">
+            <table class="table table-hover align-middle mb-0">
+                <thead class="table-light">
+                    <tr>
+                        <th class="ps-4">Program Studi</th>
+                        <th class="text-center">Jenjang</th>
+                        <th class="text-end">Total Pendaftar</th>
+                        <th class="text-end">Lulus / Diterima</th>
+                        <th style="min-width: 170px;">Porsi Perolehan</th>
+                        <th class="text-end pe-4">Pembayaran Terverifikasi</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @forelse($programStats ?? [] as $prodi)
+                        @php($sharePct = $totalProdiRegistrations > 0 ? round(($prodi['total_pendaftar'] / $totalProdiRegistrations) * 100, 1) : 0)
+                        <tr>
+                            <td class="ps-4">
+                                <div class="fw-semibold text-dark">{{ $prodi['nama_prodi'] }}</div>
+                                <small class="text-muted">Kode: {{ $prodi['kode_prodi'] }} @if(!$prodi['is_active']) <span class="badge bg-secondary-subtle text-secondary ms-1">Nonaktif</span> @endif</small>
+                            </td>
+                            <td class="text-center"><span class="badge bg-primary-subtle text-primary">{{ $prodi['jenjang'] }}</span></td>
+                            <td class="text-end fw-bold">{{ number_format($prodi['total_pendaftar'], 0, ',', '.') }}</td>
+                            <td class="text-end">
+                                <span class="badge bg-success-subtle text-success fw-semibold">{{ number_format($prodi['lulus_diterima'], 0, ',', '.') }}</span>
+                            </td>
+                            <td>
+                                <div class="d-flex align-items-center gap-2">
+                                    <div class="progress flex-grow-1" style="height: 8px;">
+                                        <div class="progress-bar bg-primary" role="progressbar" style="width: {{ $sharePct }}%;" aria-valuenow="{{ $sharePct }}" aria-valuemin="0" aria-valuemax="100"></div>
+                                    </div>
+                                    <span class="small text-muted fw-semibold" style="min-width: 42px;">{{ $sharePct }}%</span>
+                                </div>
+                            </td>
+                            <td class="text-end pe-4 fw-semibold text-success">Rp {{ number_format($prodi['total_terverifikasi'], 0, ',', '.') }}</td>
+                        </tr>
+                    @empty
+                        <tr>
+                            <td colspan="6" class="text-center text-muted py-4">Belum ada data program studi.</td>
+                        </tr>
+                    @endforelse
+                </tbody>
+                @if(collect($programStats ?? [])->isNotEmpty())
+                <tfoot class="table-light fw-bold">
+                    <tr>
+                        <td class="ps-4" colspan="2">Total Keseluruhan</td>
+                        <td class="text-end">{{ number_format($totalProdiRegistrations, 0, ',', '.') }}</td>
+                        <td class="text-end text-success">{{ number_format($totalProdiAccepted, 0, ',', '.') }}</td>
+                        <td>100%</td>
+                        <td class="text-end pe-4 text-success">Rp {{ number_format($totalProdiRevenue, 0, ',', '.') }}</td>
+                    </tr>
+                </tfoot>
+                @endif
+            </table>
+        </div>
+    </div>
 </div>
