@@ -17,9 +17,16 @@
         position: sticky;
         z-index: 30;
         top: 0;
-        border-bottom: 1px solid #eee;
-        background: rgba(255, 255, 255, .97);
+        border-bottom: 1px solid rgba(226, 232, 240, .85);
+        background: rgba(255, 255, 255, .92);
         backdrop-filter: blur(12px);
+        -webkit-backdrop-filter: blur(12px);
+        transition: box-shadow .25s ease, background .25s ease;
+    }
+
+    .pmb-public-nav.is-scrolled {
+        background: rgba(255, 255, 255, .98);
+        box-shadow: 0 10px 30px rgba(15, 23, 42, .08);
     }
 
     .pmb-public-nav .navbar {
@@ -51,27 +58,36 @@
     }
 
     .pmb-nav-links .nav-link {
-        color: #4d5c60;
-        font-size: .88rem;
+        position: relative;
+        color: #374151;
+        font-size: .92rem;
         font-weight: 600;
-        padding: .5rem .75rem;
+        padding: .5rem .8rem;
+        border-radius: .5rem;
+        transition: color .2s ease, background .2s ease;
     }
 
     .pmb-nav-links .nav-link:hover,
     .pmb-nav-links .nav-link.active {
-        color: #d71920;
+        color: #C8102E;
+        background: rgba(200, 16, 46, .06);
     }
 
     .btn-cwcu {
-        border-color: #d71920;
-        background: #d71920;
+        border-color: #C8102E;
+        background: linear-gradient(135deg, #C8102E, #991B1B);
         color: #fff;
+        font-weight: 700;
+        box-shadow: 0 4px 12px rgba(200, 16, 46, .24);
+        transition: transform .2s ease, box-shadow .2s ease, background .2s ease;
     }
 
     .btn-cwcu:hover {
-        border-color: #8d1118;
-        background: #8d1118;
+        border-color: #7F1D1D;
+        background: linear-gradient(135deg, #B91C1C, #7F1D1D);
         color: #fff;
+        transform: translateY(-1px);
+        box-shadow: 0 8px 18px rgba(127, 29, 29, .32);
     }
 
     .pmb-public-nav .navbar-toggler {
@@ -133,7 +149,7 @@
     </div>
 </div>
 
-<header class="pmb-public-nav">
+<header class="pmb-public-nav" id="pmbPublicNav">
     <div class="container">
         <nav class="navbar navbar-expand-lg">
             <a class="d-flex align-items-center gap-2 text-decoration-none me-2" href="{{ route('home') }}" aria-label="Beranda PMB">
@@ -178,3 +194,12 @@
         </nav>
     </div>
 </header>
+<script>
+    (() => {
+        const nav = document.getElementById('pmbPublicNav');
+        if (!nav) return;
+        const onScroll = () => nav.classList.toggle('is-scrolled', window.scrollY > 16);
+        window.addEventListener('scroll', onScroll, { passive: true });
+        onScroll();
+    })();
+</script>

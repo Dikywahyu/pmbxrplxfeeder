@@ -434,29 +434,30 @@ $pmbStructuredData = [
         align-items: center;
         gap: .9rem;
         height: 100%;
-        padding: 1.05rem 1.15rem;
-        border: 1px solid #f1e3e1;
+        padding: 1.1rem 1.2rem;
+        border: 1px solid rgba(226, 232, 240, .95);
+        border-top: 3px solid #C8102E;
         border-radius: 1rem;
         background: #fff;
-        box-shadow: 0 10px 26px rgba(15, 23, 42, .05);
+        box-shadow: 0 12px 28px rgba(15, 23, 42, .08);
         transition: transform .2s ease, box-shadow .2s ease;
     }
 
     .pmb-trust-item:hover {
-        transform: translateY(-3px);
-        box-shadow: 0 14px 30px rgba(215, 25, 32, .1);
+        transform: translateY(-4px);
+        box-shadow: 0 16px 34px rgba(200, 16, 46, .14);
     }
 
     .pmb-trust-icon {
         display: grid;
-        width: 46px;
-        height: 46px;
-        flex: 0 0 46px;
+        width: 48px;
+        height: 48px;
+        flex: 0 0 48px;
         place-items: center;
         border-radius: .85rem;
         background: linear-gradient(135deg, #fff0ee, #ffe0dc);
         color: var(--cwcu-red);
-        font-size: 1.35rem;
+        font-size: 1.4rem;
     }
 
     @keyframes pmbFloat {
@@ -755,10 +756,33 @@ $pmbStructuredData = [
     .pmb-cta {
         position: relative;
         overflow: hidden;
-        padding: clamp(1.5rem, 4vw, 2.7rem);
-        border-radius: 1.3rem;
-        background: linear-gradient(110deg, #94121a, #df2529);
+        padding: clamp(2rem, 4.5vw, 3.25rem);
+        border-radius: 1.5rem;
+        background: linear-gradient(120deg, #7F1D1D 0%, #B91C1C 55%, #C8102E 100%);
         color: #fff;
+        box-shadow: 0 20px 44px rgba(127, 29, 29, .24);
+    }
+
+    .pmb-cta::before {
+        position: absolute;
+        inset: 0;
+        content: '';
+        opacity: .16;
+        background: repeating-linear-gradient(135deg, transparent 0 36px, rgba(255, 255, 255, .18) 37px 39px, transparent 40px 76px);
+        pointer-events: none;
+    }
+
+    .pmb-cta::after {
+        position: absolute;
+        width: 340px;
+        height: 340px;
+        right: -90px;
+        top: -140px;
+        border-radius: 50%;
+        border: 1px solid rgba(255, 255, 255, .25);
+        box-shadow: 0 0 0 40px rgba(255, 255, 255, .05), 0 0 0 80px rgba(255, 255, 255, .04);
+        content: '';
+        pointer-events: none;
     }
 
     .pmb-cta h2 {
@@ -767,20 +791,155 @@ $pmbStructuredData = [
     }
 
     .pmb-cta p {
-        color: rgba(255, 255, 255, .8);
+        color: rgba(255, 255, 255, .92);
+        font-size: 1.05rem;
     }
 
     .pmb-public-footer {
-        padding: 2rem 0;
-        border-top: 1px solid #eee;
-        color: var(--cwcu-muted);
-        font-size: .82rem;
+        padding: 3.5rem 0 1.75rem;
+        background: #0F172A;
+        color: #CBD5E1;
+        font-size: .94rem;
     }
 
     .pmb-footer-logo {
-        width: 48px;
-        height: 48px;
+        width: 52px;
+        height: 52px;
         object-fit: contain;
+        background: #fff;
+        border-radius: .75rem;
+        padding: .25rem;
+    }
+
+    .pmb-footer-title {
+        color: #FFFFFF;
+        font-size: .95rem;
+        font-weight: 750;
+        margin-bottom: .9rem;
+        letter-spacing: .02em;
+    }
+
+    .pmb-footer-links {
+        list-style: none;
+        padding: 0;
+        margin: 0;
+    }
+
+    .pmb-footer-links li {
+        margin-bottom: .5rem;
+    }
+
+    .pmb-footer-links a {
+        color: #CBD5E1;
+        text-decoration: none;
+        transition: color .18s ease, padding-left .18s ease;
+    }
+
+    .pmb-footer-links a:hover {
+        color: #FBBF24;
+        padding-left: 4px;
+    }
+
+    .pmb-footer-bottom {
+        margin-top: 2.5rem;
+        padding-top: 1.25rem;
+        border-top: 1px solid rgba(148, 163, 184, .2);
+        font-size: .85rem;
+        color: #94A3B8;
+    }
+
+    .pmb-bg-white { background: #FFFFFF; }
+    .pmb-bg-blush { background: #FFF7F7; }
+    .pmb-bg-slate { background: #F8FAFC; }
+
+    .pmb-floating-pill {
+        position: relative;
+        z-index: 2;
+        display: inline-flex;
+        align-items: center;
+        gap: .4rem;
+        padding: .45rem .85rem;
+        border-radius: 999px;
+        background: rgba(255, 255, 255, .96);
+        border: 1px solid rgba(200, 16, 46, .16);
+        color: #111827;
+        font-size: .82rem;
+        font-weight: 700;
+        box-shadow: 0 8px 20px rgba(15, 23, 42, .1);
+    }
+
+    .pmb-floating-pill i {
+        color: #C8102E;
+    }
+
+    .pmb-prodi-cta-card {
+        display: flex;
+        flex-direction: column;
+        height: 100%;
+        padding: 1.5rem;
+        border-radius: 1rem;
+        background: linear-gradient(145deg, #7F1D1D, #B91C1C);
+        color: #fff;
+        box-shadow: 0 14px 30px rgba(127, 29, 29, .22);
+    }
+
+    .pmb-help-card {
+        position: relative;
+        overflow: hidden;
+        border-top: 4px solid #C8102E;
+    }
+
+    .pmb-help-card.is-gold { border-top-color: #F59E0B; }
+    .pmb-help-card.is-slate { border-top-color: #1E293B; }
+
+    .pmb-guide-showcase {
+        max-width: 920px;
+        margin: 0 auto;
+        border: 1px solid #F1D5D5;
+        border-radius: 1.25rem;
+        background: #FFFFFF;
+        box-shadow: 0 14px 34px rgba(15, 23, 42, .07);
+        overflow: hidden;
+    }
+
+    .pmb-guide-preview {
+        background: linear-gradient(145deg, #7F1D1D, #C8102E);
+        color: #fff;
+        padding: 2rem;
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+        align-items: flex-start;
+        height: 100%;
+        position: relative;
+        overflow: hidden;
+    }
+
+    .pmb-guide-preview::after {
+        position: absolute;
+        right: -30px;
+        bottom: -30px;
+        width: 150px;
+        height: 150px;
+        border-radius: 50%;
+        border: 18px solid rgba(255, 255, 255, .1);
+        content: '';
+    }
+
+    .pmb-faq-accordion .accordion-item {
+        border-left: 4px solid transparent;
+        transition: border-color .2s ease, box-shadow .2s ease;
+    }
+
+    .pmb-faq-accordion .accordion-item:has(.accordion-collapse.show) {
+        border-left-color: #C8102E;
+        box-shadow: 0 10px 26px rgba(200, 16, 46, .09);
+    }
+
+    @media (min-width: 992px) {
+        .pmb-trust-strip {
+            margin-top: -2.25rem;
+        }
     }
 
     @media(max-width:767.98px) {
@@ -989,26 +1148,38 @@ $pmbStructuredData = [
         </div>
     </section>
 
-    <section class="pmb-section pmb-welcome pmb-section-ornament" id="tentang">
+    <section class="pmb-section pmb-welcome pmb-bg-white pmb-section-ornament" id="tentang">
         <span class="pmb-ornament-orb pmb-ornament-orb-1" aria-hidden="true"></span>
         <span class="pmb-ornament-orb pmb-ornament-orb-2" aria-hidden="true"></span>
         <div class="container position-relative" style="z-index: 1;">
             <div class="row align-items-center g-4 g-lg-5" data-reveal>
                 <div class="col-12 col-lg-5">
-                    <div class="pmb-welcome-art"><img src="https://cwcu.ac.id/theme/assets/img/logo2.png" alt="Lambang Universitas (UK) Cipta Wacana"></div>
+                    <div class="pmb-welcome-art p-4">
+                        <img src="https://cwcu.ac.id/theme/assets/img/logo2.png" alt="Lambang Universitas (UK) Cipta Wacana">
+                        <div class="d-flex flex-wrap justify-content-center gap-2 mt-3 position-relative" style="z-index: 2;">
+                            <span class="pmb-floating-pill"><i class="ti ti-clock-24"></i>Daftar Online 24/7</span>
+                            <span class="pmb-floating-pill"><i class="ti ti-git-merge"></i>Alur Terintegrasi</span>
+                            <span class="pmb-floating-pill"><i class="ti ti-headset"></i>Pendampingan PMB</span>
+                        </div>
+                    </div>
                 </div>
                 <div class="col-12 col-lg-7 pmb-welcome-copy">
-                    <span class="pmb-section-heading eyebrow text-start d-block mb-2">SELAMAT DATANG</span>
-                    <h2>Mulai perjalanan akademik Anda bersama Cipta Wacana</h2>
-                    <p>Portal PMB membantu calon mahasiswa menjalani setiap tahap dalam satu tempat: melengkapi biodata, memilih periode dan jalur yang tersedia, mengirim dokumen, serta memantau proses seleksi.</p>
-                    <a class="btn btn-cwcu rounded-pill px-4" href="{{ $startUrl }}">Jelajahi pendaftaran <i class="ti ti-arrow-up-right ms-1"></i></a>
+                    <span class="pmb-section-heading eyebrow text-start d-inline-block mb-2">SELAMAT DATANG</span>
+                    <h2>Mulai perjalanan akademik Anda bersama Universitas (UK) Cipta Wacana</h2>
+                    <p>Portal PMB membantu calon mahasiswa dan orang tua memantau setiap tahap dalam satu tempat: melengkapi biodata, memilih periode dan jalur yang tersedia, mengirim dokumen, hingga memantau hasil seleksi.</p>
+                    <ul class="list-unstyled d-grid gap-2 my-3 text-dark fw-semibold">
+                        <li><i class="ti ti-circle-check-filled text-danger me-2"></i>Proses pendaftaran transparan dan mudah dipantau orang tua</li>
+                        <li><i class="ti ti-circle-check-filled text-danger me-2"></i>Fleksibilitas pembayaran angsuran (awal 50%, lunas saat diterima)</li>
+                        <li><i class="ti ti-circle-check-filled text-danger me-2"></i>Kwitansi resmi diterbitkan otomatis untuk setiap transaksi</li>
+                    </ul>
+                    <a class="btn btn-cwcu btn-lg rounded-pill px-4 mt-1" href="{{ $startUrl }}">Jelajahi pendaftaran <i class="ti ti-arrow-up-right ms-1"></i></a>
                 </div>
             </div>
         </div>
     </section>
 
-    <section class="pmb-section" id="alur">
-        <div class="container">
+    <section class="pmb-section pmb-bg-blush pmb-section-ornament pmb-ornament-dots" id="alur">
+        <div class="container position-relative" style="z-index: 1;" data-reveal>
             <div class="pmb-section-heading"><span class="eyebrow">LANGKAH PENDAFTARAN</span>
                 <h2>Alur penerimaan mahasiswa baru</h2>
                 <p>Ikuti tahapan pendaftaran dari awal hingga hasil seleksi. Ujian CBT hanya berlaku untuk jalur yang mewajibkannya.</p>
@@ -1040,7 +1211,7 @@ $pmbStructuredData = [
         </div>
     </section>
 
-    <section class="pmb-section pmb-section-ornament pmb-ornament-dots" id="prodi">
+    <section class="pmb-section pmb-bg-slate pmb-section-ornament pmb-ornament-dots" id="prodi">
         <span class="pmb-ornament-orb pmb-ornament-orb-1" aria-hidden="true"></span>
         <div class="container position-relative" style="z-index: 1;" data-reveal>
             <div class="pmb-section-heading">
@@ -1057,74 +1228,131 @@ $pmbStructuredData = [
                                     <span class="pmb-prodi-icon"><i class="ti ti-school"></i></span>
                                     <span class="badge rounded-pill bg-danger-subtle text-danger fw-semibold px-3 py-2">{{ $program->jenjang }}</span>
                                 </div>
-                                <h3 class="h5 fw-bold mb-1">{{ $program->nama_prodi }}</h3>
-                                <div class="small text-muted mb-3">Kode Prodi: <code>{{ $program->kode_prodi }}</code></div>
-                                <a class="btn btn-sm btn-outline-danger rounded-pill mt-auto align-self-start px-3" href="{{ $startUrl }}">
-                                    Daftar Prodi Ini <i class="ti ti-arrow-right ms-1"></i>
+                                <h3 class="h5 fw-bold mb-1 text-dark">{{ $program->nama_prodi }}</h3>
+                                <div class="small text-secondary mb-2">Kode Prodi: <code>{{ $program->kode_prodi }}</code></div>
+                                <p class="text-secondary mb-3" style="font-size: .95rem; line-height: 1.6;">Program studi jenjang {{ $program->jenjang }} dengan kurikulum terstruktur dan pendampingan akademik.</p>
+                                <a class="btn btn-sm btn-outline-danger rounded-pill mt-auto align-self-start px-3 fw-semibold" href="{{ $startUrl }}">
+                                    Daftar Prodi <i class="ti ti-arrow-right ms-1"></i>
                                 </a>
                             </article>
                         </div>
                     @endforeach
+                    @if($programs->count() % 3 !== 0)
+                        <div class="col-12 col-sm-6 col-lg-4">
+                            <article class="pmb-prodi-cta-card">
+                                <div class="d-flex align-items-start justify-content-between gap-2 mb-3">
+                                    <span class="d-grid rounded-3 bg-white bg-opacity-10 text-white" style="width:48px;height:48px;place-items:center;font-size:1.4rem;"><i class="ti ti-messages"></i></span>
+                                    <span class="badge rounded-pill bg-warning text-dark fw-bold px-3 py-2">Konsultasi Gratis</span>
+                                </div>
+                                <h3 class="h5 fw-bold mb-2 text-white">Bingung Memilih Prodi?</h3>
+                                <p class="text-white text-opacity-90 mb-3" style="font-size: .96rem; line-height: 1.65;">Diskusikan minat, prospek karier, dan rincian biaya bersama tim Admin PMB kami lewat WhatsApp.</p>
+                                <a class="btn btn-light rounded-pill mt-auto align-self-start px-4 fw-bold text-danger" href="https://wa.me/6285947634535?text={{ urlencode('Halo Admin PMB, saya ingin konsultasi mengenai pilihan Program Studi.') }}" target="_blank" rel="noopener">
+                                    <i class="ti ti-brand-whatsapp me-1"></i>Tanya Admin PMB
+                                </a>
+                            </article>
+                        </div>
+                    @endif
                 </div>
             @else
-                <div class="alert alert-light border text-center text-muted mb-0">Daftar program studi sedang disiapkan oleh Admin PMB.</div>
+                <div class="alert alert-light border text-center text-secondary mb-0">Daftar program studi sedang disiapkan oleh Admin PMB.</div>
             @endif
         </div>
     </section>
 
-
-    <section class="pb-5">
-        <div class="container">
+    <section class="pmb-section pmb-bg-white">
+        <div class="container" data-reveal>
             <div class="pmb-section-heading"><span class="eyebrow">LAYANAN PMB</span>
                 <h2>Informasi penting dalam satu portal</h2>
+                <p>Akses cepat kebutuhan utama calon mahasiswa dan orang tua selama proses penerimaan.</p>
             </div>
             <div class="row g-3">
                 <div class="col-12 col-md-4">
-                    <article class="pmb-help-card"><i class="icon ti ti-file-description"></i>
+                    <article class="pmb-help-card d-flex flex-column">
+                        <div class="d-flex justify-content-between align-items-center">
+                            <span class="pmb-prodi-icon"><i class="ti ti-file-description"></i></span>
+                            <span class="badge bg-danger-subtle text-danger fw-bold">01</span>
+                        </div>
                         <h3>Persyaratan berkas</h3>
-                        <p>Periksa dokumen yang diminta dan status verifikasinya melalui akun pendaftaran.</p>
+                        <p>Periksa daftar dokumen yang wajib diunggah dan pantau status verifikasinya secara langsung.</p>
+                        <a href="{{ route('pmb.admissions') }}" class="text-danger fw-bold text-decoration-none mt-auto">Lihat detail <i class="ti ti-arrow-right ms-1"></i></a>
                     </article>
                 </div>
                 <div class="col-12 col-md-4">
-                    <article class="pmb-help-card"><i class="icon ti ti-credit-card"></i>
-                        <h3>Pembayaran</h3>
-                        <p>Kirim bukti pembayaran dan tunggu verifikasi dari petugas PMB.</p>
+                    <article class="pmb-help-card is-gold d-flex flex-column">
+                        <div class="d-flex justify-content-between align-items-center">
+                            <span class="pmb-prodi-icon" style="background:#fef3c7;color:#b45309;"><i class="ti ti-credit-card"></i></span>
+                            <span class="badge bg-warning-subtle text-warning-emphasis fw-bold">02</span>
+                        </div>
+                        <h3>Pembayaran &amp; Angsuran</h3>
+                        <p>Unggah bukti transfer awal (min. 50%) atau cicilan lanjutan dan dapatkan kwitansi otomatis.</p>
+                        <a href="{{ $startUrl }}" class="text-danger fw-bold text-decoration-none mt-auto">Buka portal <i class="ti ti-arrow-right ms-1"></i></a>
                     </article>
                 </div>
                 <div class="col-12 col-md-4">
-                    <article class="pmb-help-card"><i class="icon ti ti-bell-ringing"></i>
-                        <h3>Status seleksi</h3>
-                        <p>Pantau perkembangan pendaftaran dan informasi tahapan berikutnya.</p>
+                    <article class="pmb-help-card is-slate d-flex flex-column">
+                        <div class="d-flex justify-content-between align-items-center">
+                            <span class="pmb-prodi-icon" style="background:#e2e8f0;color:#0f172a;"><i class="ti ti-bell-ringing"></i></span>
+                            <span class="badge bg-secondary-subtle text-dark fw-bold">03</span>
+                        </div>
+                        <h3>Jadwal &amp; Status Seleksi</h3>
+                        <p>Pantau jadwal jalur yang dibuka, jadwal ujian CBT, dan pengumuman hasil kelulusan.</p>
+                        <a href="{{ route('pmb.admissions') }}" class="text-danger fw-bold text-decoration-none mt-auto">Cek jadwal <i class="ti ti-arrow-right ms-1"></i></a>
                     </article>
                 </div>
             </div>
         </div>
     </section>
 
-    <section class="pb-5" id="tutorial">
-        <div class="container">
+    <section class="pmb-section pmb-bg-blush" id="tutorial">
+        <div class="container" data-reveal>
             <div class="pmb-section-heading">
                 <span class="eyebrow">PANDUAN &amp; TUTORIAL</span>
                 <h2>{{ auth()->check() ? 'Petunjuk Penggunaan Berdasarkan Peran' : 'Panduan Pendaftaran Calon Mahasiswa' }}</h2>
-                <p>{{ auth()->check() ? 'Panduan langkah demi langkah menjalankan sistem PMB untuk masing-masing peran pengguna.' : 'Panduan lengkap langkah demi langkah pendaftaran online untuk calon mahasiswa baru.' }}</p>
+                <p>{{ auth()->check() ? 'Panduan langkah demi langkah menjalankan sistem PMB untuk masing-masing peran pengguna.' : 'Panduan lengkap langkah demi langkah pendaftaran online untuk calon mahasiswa baru dan orang tua.' }}</p>
             </div>
-            <div class="row g-3 @guest justify-content-center @endguest">
-                <div class="col-12 col-md-6 col-lg-4">
-                    <a href="{{ route('tutorial.show', ['role' => 'calon-mahasiswa']) }}" class="text-decoration-none text-dark">
-                        <div class="card h-100 border shadow-sm rounded-3 p-3">
-                            <div class="d-flex align-items-center gap-3">
-                                <div class="rounded-circle bg-primary bg-opacity-10 text-primary p-3 d-flex align-items-center justify-content-center" style="width: 48px; height: 48px;">
-                                    <i class="ti ti-user fs-4"></i>
-                                </div>
-                                <div>
-                                    <h4 class="h6 mb-1 fw-bold">Calon Mahasiswa</h4>
-                                    <p class="small text-muted mb-0">Biodata, pilih jalur, upload berkas &amp; CBT</p>
-                                </div>
+            @guest
+                <div class="pmb-guide-showcase">
+                    <div class="row g-0 align-items-stretch">
+                        <div class="col-12 col-md-5">
+                            <div class="pmb-guide-preview">
+                                <span class="badge bg-warning text-dark fw-bold mb-3 px-3 py-2 rounded-pill">USER MANUAL RESMI</span>
+                                <h3 class="h4 fw-bold text-white mb-2">Buku Panduan Calon Mahasiswa</h3>
+                                <p class="text-white text-opacity-90 mb-0" style="font-size: .95rem; line-height: 1.65;">Dilengkapi langkah visual &amp; versi cetak PDF agar mudah dipelajari bersama keluarga.</p>
                             </div>
                         </div>
-                    </a>
+                        <div class="col-12 col-md-7 p-4 p-lg-5 d-flex flex-column justify-content-center">
+                            <h4 class="h5 fw-bold text-dark mb-3">Apa saja yang dibahas dalam panduan?</h4>
+                            <ul class="list-unstyled d-grid gap-2 mb-4 text-secondary" style="font-size: .98rem;">
+                                <li><i class="ti ti-check text-danger me-2 fw-bold"></i>Cara membuat akun &amp; melengkapi biodata pendaftar</li>
+                                <li><i class="ti ti-check text-danger me-2 fw-bold"></i>Cara memilih periode, jalur seleksi, &amp; program studi</li>
+                                <li><i class="ti ti-check text-danger me-2 fw-bold"></i>Ketentuan unggah berkas, cicilan 50%, &amp; cetak kwitansi</li>
+                                <li><i class="ti ti-check text-danger me-2 fw-bold"></i>Cara mengikuti ujian CBT online (jika jalur mewajibkan)</li>
+                            </ul>
+                            <div class="d-flex flex-wrap gap-2">
+                                <a href="{{ route('tutorial.show', ['role' => 'calon-mahasiswa']) }}" class="btn btn-cwcu rounded-pill px-4 py-2 fw-semibold">
+                                    <i class="ti ti-book-2 me-1"></i> Buka Panduan Lengkap <i class="ti ti-arrow-right ms-1"></i>
+                                </a>
+                            </div>
+                        </div>
+                    </div>
                 </div>
-                @auth
+            @else
+                <div class="row g-3">
+                    <div class="col-12 col-md-6 col-lg-4">
+                        <a href="{{ route('tutorial.show', ['role' => 'calon-mahasiswa']) }}" class="text-decoration-none text-dark">
+                            <div class="card h-100 border shadow-sm rounded-3 p-3">
+                                <div class="d-flex align-items-center gap-3">
+                                    <div class="rounded-circle bg-primary bg-opacity-10 text-primary p-3 d-flex align-items-center justify-content-center" style="width: 48px; height: 48px;">
+                                        <i class="ti ti-user fs-4"></i>
+                                    </div>
+                                    <div>
+                                        <h4 class="h6 mb-1 fw-bold">Calon Mahasiswa</h4>
+                                        <p class="small text-muted mb-0">Biodata, pilih jalur, upload berkas &amp; CBT</p>
+                                    </div>
+                                </div>
+                            </div>
+                        </a>
+                    </div>
                 <div class="col-12 col-md-6 col-lg-4">
                     <a href="{{ route('tutorial.show', ['role' => 'marketing-pmb']) }}" class="text-decoration-none text-dark">
                         <div class="card h-100 border shadow-sm rounded-3 p-3">
@@ -1245,24 +1473,19 @@ $pmbStructuredData = [
                         </div>
                     </a>
                 </div>
-                @endauth
             </div>
             <div class="text-center mt-4">
-                <a href="{{ auth()->check() ? route('tutorial.index') : route('tutorial.show', ['role' => 'calon-mahasiswa']) }}" class="btn btn-outline-danger rounded-pill px-4 py-2 fw-semibold">
-                    <i class="ti ti-layout-grid me-1"></i> {{ auth()->check() ? 'Buka Halaman Pusat Panduan Lengkap' : 'Buka Panduan Calon Mahasiswa' }}
+                <a href="{{ route('tutorial.index') }}" class="btn btn-outline-danger rounded-pill px-4 py-2 fw-semibold">
+                    <i class="ti ti-layout-grid me-1"></i> Buka Halaman Pusat Panduan Lengkap
                 </a>
             </div>
+            @endguest
         </div>
     </section>
 
-    <section class="pmb-section pmb-section-ornament pmb-ornament-dots" id="faq">
+    <section class="pmb-section pmb-bg-slate pmb-section-ornament pmb-ornament-dots" id="faq">
         <span class="pmb-ornament-orb pmb-ornament-orb-2" aria-hidden="true"></span>
         <div class="container position-relative" style="z-index: 1;" data-reveal>
-            <div class="pmb-section-heading">
-                <span class="eyebrow">TANYA JAWAB</span>
-                <h2>Pertanyaan yang Sering Diajukan (FAQ)</h2>
-                <p>Jawaban cepat seputar pendaftaran online, pembayaran angsuran, berkas, dan seleksi.</p>
-            </div>
             <?php
                 $faqItems = [
                     [
@@ -1287,40 +1510,96 @@ $pmbStructuredData = [
                     ],
                 ];
             ?>
-            <div class="accordion pmb-faq-accordion mx-auto" id="pmbFaqAccordion" style="max-width: 860px;">
-                @foreach($faqItems as $idx => $faq)
-                    <div class="accordion-item shadow-xs">
-                        <h3 class="accordion-header" id="pmbFaqHeading{{ $idx }}">
-                            <button class="accordion-button {{ $idx === 0 ? '' : 'collapsed' }}" type="button" data-bs-toggle="collapse" data-bs-target="#pmbFaqCollapse{{ $idx }}" aria-expanded="{{ $idx === 0 ? 'true' : 'false' }}" aria-controls="pmbFaqCollapse{{ $idx }}">
-                                {{ $faq['q'] }}
-                            </button>
-                        </h3>
-                        <div id="pmbFaqCollapse{{ $idx }}" class="accordion-collapse collapse {{ $idx === 0 ? 'show' : '' }}" aria-labelledby="pmbFaqHeading{{ $idx }}" data-bs-parent="#pmbFaqAccordion">
-                            <div class="accordion-body">
-                                {{ $faq['a'] }}
+            <div class="row g-4 g-lg-5 align-items-start">
+                <div class="col-12 col-lg-5">
+                    <span class="pmb-section-heading eyebrow text-start d-inline-block mb-2">TANYA JAWAB</span>
+                    <h2 class="fw-bold mb-3" style="font-size: clamp(1.75rem, 3vw, 2.3rem); color: var(--cwcu-ink);">Pertanyaan yang Sering Diajukan</h2>
+                    <p class="text-secondary mb-4" style="font-size: 1.02rem; line-height: 1.75;">Jawaban cepat seputar pendaftaran online, pembayaran angsuran 50%, berkas, dan seleksi.</p>
+                    <div class="card border-0 shadow-sm rounded-4 p-4 bg-white">
+                        <div class="d-flex align-items-center gap-3 mb-3">
+                            <span class="pmb-trust-icon"><i class="ti ti-help-circle"></i></span>
+                            <div>
+                                <h3 class="h6 fw-bold mb-0 text-dark">Masih punya pertanyaan?</h3>
+                                <small class="text-secondary">Tim Admin PMB siap membantu Anda</small>
                             </div>
                         </div>
+                        <a class="btn btn-success rounded-pill fw-semibold w-100" href="https://wa.me/6285947634535?text={{ urlencode('Halo Admin PMB Universitas (UK) Cipta Wacana, saya ingin bertanya mengenai pendaftaran.') }}" target="_blank" rel="noopener">
+                            <i class="ti ti-brand-whatsapp me-1"></i> Chat WhatsApp Admin (0859-4763-4535)
+                        </a>
                     </div>
-                @endforeach
+                </div>
+                <div class="col-12 col-lg-7">
+                    <div class="accordion pmb-faq-accordion" id="pmbFaqAccordion">
+                        @foreach($faqItems as $idx => $faq)
+                            <div class="accordion-item">
+                                <h3 class="accordion-header" id="pmbFaqHeading{{ $idx }}">
+                                    <button class="accordion-button {{ $idx === 0 ? '' : 'collapsed' }}" type="button" data-bs-toggle="collapse" data-bs-target="#pmbFaqCollapse{{ $idx }}" aria-expanded="{{ $idx === 0 ? 'true' : 'false' }}" aria-controls="pmbFaqCollapse{{ $idx }}">
+                                        {{ $faq['q'] }}
+                                    </button>
+                                </h3>
+                                <div id="pmbFaqCollapse{{ $idx }}" class="accordion-collapse collapse {{ $idx === 0 ? 'show' : '' }}" aria-labelledby="pmbFaqHeading{{ $idx }}" data-bs-parent="#pmbFaqAccordion">
+                                    <div class="accordion-body">
+                                        {{ $faq['a'] }}
+                                    </div>
+                                </div>
+                            </div>
+                        @endforeach
+                    </div>
+                </div>
             </div>
         </div>
     </section>
 
-    <section class="pb-5">
-        <div class="container">
+    <section class="py-5 pmb-bg-white">
+        <div class="container" data-reveal>
             <div class="pmb-cta d-flex flex-column flex-md-row align-items-md-center justify-content-between gap-3">
-                <div>
+                <div class="position-relative" style="z-index: 1;">
                     <h2 class="h3 mb-2">Siap memulai langkah Anda?</h2>
                     <p class="mb-0">Masuk ke portal dan lihat informasi penerimaan yang sedang dibuka.</p>
-                </div><a class="btn btn-light btn-lg rounded-pill fw-semibold flex-shrink-0" href="{{ $startUrl }}">{{ auth()->check() ? 'Lanjutkan pendaftaran' : 'Masuk / Daftar' }} <i class="ti ti-arrow-up-right ms-1"></i></a>
+                </div>
+                <a class="btn btn-light btn-lg rounded-pill fw-bold flex-shrink-0 position-relative text-danger px-4" style="z-index: 1;" href="{{ $startUrl }}">{{ auth()->check() ? 'Lanjutkan pendaftaran' : 'Masuk / Daftar' }} <i class="ti ti-arrow-up-right ms-1"></i></a>
             </div>
         </div>
     </section>
 </main>
 
 <footer class="pmb-public-footer">
-    <div class="container d-flex flex-column flex-sm-row align-items-sm-center justify-content-between gap-3">
-        <div class="d-flex align-items-center gap-2"><img class="pmb-footer-logo" src="{{ asset('logo.png') }}" alt=""><span>Portal Penerimaan Mahasiswa Baru<br><strong>Universitas (UK) Cipta Wacana</strong></span></div><span>Jl. Karel Satsuit Tubun No. 28A, Malang</span>
+    <div class="container">
+        <div class="row g-4">
+            <div class="col-12 col-lg-5">
+                <div class="d-flex align-items-center gap-3 mb-3">
+                    <img class="pmb-footer-logo" src="{{ asset('logo.png') }}" alt="Logo Universitas (UK) Cipta Wacana">
+                    <div>
+                        <div class="fw-bold text-white fs-6">Universitas (UK) Cipta Wacana</div>
+                        <div class="small text-warning fw-semibold">Penerimaan Mahasiswa Baru</div>
+                    </div>
+                </div>
+                <p class="mb-2" style="max-width: 380px; line-height: 1.7;">Portal resmi pendaftaran mahasiswa baru online, layanan informasi jalur seleksi, program studi, dan pembayaran terpadu.</p>
+                <div class="small"><i class="ti ti-map-pin me-1 text-warning"></i>Jl. Karel Satsuit Tubun No. 28A, Malang</div>
+            </div>
+            <div class="col-6 col-md-4 col-lg-3">
+                <h3 class="pmb-footer-title">Tautan Cepat</h3>
+                <ul class="pmb-footer-links">
+                    <li><a href="#tentang">Tentang PMB</a></li>
+                    <li><a href="{{ route('pmb.admissions') }}">Jalur &amp; Jadwal PMB</a></li>
+                    <li><a href="#prodi">Katalog Program Studi</a></li>
+                    <li><a href="#alur">Alur Pendaftaran</a></li>
+                    <li><a href="#faq">FAQ / Tanya Jawab</a></li>
+                </ul>
+            </div>
+            <div class="col-6 col-md-8 col-lg-4">
+                <h3 class="pmb-footer-title">Layanan &amp; Kontak PMB</h3>
+                <ul class="pmb-footer-links">
+                    <li><a href="{{ $startUrl }}"><i class="ti ti-login me-1"></i>Portal Pendaftaran Mahasiswa</a></li>
+                    <li><a href="{{ auth()->check() ? route('tutorial.index') : route('tutorial.show', ['role' => 'calon-mahasiswa']) }}"><i class="ti ti-book me-1"></i>Panduan Calon Mahasiswa</a></li>
+                    <li><a href="https://wa.me/6285947634535" target="_blank" rel="noopener"><i class="ti ti-brand-whatsapp me-1 text-success"></i>WhatsApp Admin: 0859-4763-4535</a></li>
+                </ul>
+            </div>
+        </div>
+        <div class="pmb-footer-bottom d-flex flex-column flex-sm-row justify-content-between align-items-sm-center gap-2">
+            <span>&copy; {{ date('Y') }} Universitas (UK) Cipta Wacana. Seluruh hak cipta dilindungi.</span>
+            <span>Portal PMB Resmi</span>
+        </div>
     </div>
 </footer>
 @endsection
