@@ -1212,7 +1212,7 @@ $pmbStructuredData = [
                                     <span class="badge rounded-pill px-3 py-2 fw-bold tabular-nums" style="background: #FEF2F2; color: var(--cwcu-red-dark);">{{ $program->jenjang }} · {{ $program->kode_prodi }}</span>
                                 </div>
                                 <h3 class="h5 fw-bold mb-2" style="color: var(--cwcu-ink);">{{ $program->nama_prodi }}</h3>
-                                <p class="mb-4" style="color: var(--cwcu-secondary); font-size: .95rem; line-height: 1.6;">Program studi jenjang {{ $program->jenjang }} dengan kurikulum terstruktur dan pendampingan akademik.</p>
+                                <p class="mb-4" style="color: var(--cwcu-secondary); font-size: .95rem; line-height: 1.6;">Program studi jenjang {{ $program->jenjang }} {{ $program->nama_prodi }}.</p>
                                 <a class="cwcu-prodi-btn" href="{{ $startUrl }}">
                                     Lihat Detail &amp; Daftar <i class="ti ti-arrow-right"></i>
                                 </a>
