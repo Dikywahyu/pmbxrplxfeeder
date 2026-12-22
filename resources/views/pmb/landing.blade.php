@@ -244,6 +244,29 @@ $pmbStructuredData = [
         backdrop-filter: blur(4px);
     }
 
+    .pmb-slider-progress {
+        width: 100%;
+        height: 5px;
+        background: rgba(141, 17, 24, .18);
+        overflow: hidden;
+    }
+
+    .pmb-slider-progress-bar {
+        width: 0%;
+        height: 100%;
+        background: linear-gradient(90deg, #d71920, #ff6b4a);
+        transform-origin: left center;
+    }
+
+    .pmb-slider-progress-bar.is-running {
+        animation: pmbSliderProgress 5s linear forwards;
+    }
+
+    @keyframes pmbSliderProgress {
+        from { width: 0%; }
+        to { width: 100%; }
+    }
+
     .pmb-section {
         padding: 4.4rem 0;
     }
@@ -661,7 +684,7 @@ $pmbStructuredData = [
 <main>
     @if(($sliders ?? collect())->isNotEmpty())
         <section class="pmb-landing-carousel" aria-label="Slider Informasi PMB">
-            <div id="pmbLandingCarousel" class="carousel slide" data-bs-ride="carousel" data-bs-interval="5000">
+            <div id="pmbLandingCarousel" class="carousel slide" data-bs-ride="carousel" data-bs-interval="5000" data-bs-wrap="true" data-bs-pause="false">
                 @if($sliders->count() > 1)
                     <div class="carousel-indicators">
                         @foreach($sliders as $index => $slider)
@@ -697,6 +720,11 @@ $pmbStructuredData = [
                     </button>
                 @endif
             </div>
+            @if($sliders->count() > 1)
+                <div class="pmb-slider-progress" aria-hidden="true">
+                    <div class="pmb-slider-progress-bar is-running" id="pmbSliderProgressBar"></div>
+                </div>
+            @endif
         </section>
     @else
         <section class="pmb-hero">
@@ -961,3 +989,30 @@ $pmbStructuredData = [
     </div>
 </footer>
 @endsection
+
+@push('scripts')
+<script>
+    document.addEventListener('DOMContentLoaded', () => {
+        const carouselEl = document.getElementById('pmbLandingCarousel');
+        const progressBar = document.getElementById('pmbSliderProgressBar');
+        if (!carouselEl || !progressBar || !window.bootstrap?.Carousel) return;
+
+        const restartProgress = () => {
+            progressBar.classList.remove('is-running');
+            void progressBar.offsetWidth;
+            progressBar.classList.add('is-running');
+        };
+
+        const carousel = window.bootstrap.Carousel.getOrCreateInstance(carouselEl, {
+            interval: 5000,
+            wrap: true,
+            pause: false,
+            ride: 'carousel',
+        });
+        carousel.cycle();
+        restartProgress();
+
+        carouselEl.addEventListener('slide.bs.carousel', restartProgress);
+    });
+</script>
+@endpush
